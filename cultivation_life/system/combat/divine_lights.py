@@ -119,7 +119,7 @@ class DivineLights(BodyEffects):
         self._light_resists[pair]=success
         if rate:
             name=self.units[target].unit.name;source=self.units[owner].unit.name
-            text=f'{name}以{self._body_name(target,"seal_resist")}抵抗{source}的邻域封禁（轮首概率{rate:.0%}）：'+('抵抗成功，本轮保留普通行动与退路。' if success else '抵抗未成，按原封禁规则结算。')
+            text=f'{name}以{self._body_name(target,"seal_resist")}抵抗{source}的邻域封禁（轮首概率{rate:.0%}）：'+('抵抗成功，本轮保留普通行动与退路。' if success else '未能挣脱封禁。')
             self._light_note('kun_resist',target,text,source=owner,probability=rate,success=success)
         return success
 

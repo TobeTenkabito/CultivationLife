@@ -3,7 +3,7 @@ window.SoulPanel=(()=>{
   let game,send,pending=false,activation=null;
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
   const personal=el('section',undefined,'soul-panel');personal.id='soul-details';
-  document.querySelector('#player-details-content').append(personal);
+  document.querySelector('#profile-practice').append(personal);
   async function run(action,extra){if(pending)return;const revision=game.soul.revision;pending=true;draw();try{await send({action,revision,...extra});}finally{pending=false;draw();}}
   function button(text,action,extra={},disabled=false){const b=el('button',text);b.type='button';b.dataset.soulAction=action;const unavailable=action==='resist'?!game.soul.can_resist:game.soul.blocked||!!game.soul.crisis;b.dataset.available=pending||unavailable||(action==='refine'&&!game.soul.can_refine)||disabled?'0':'1';b.disabled=b.dataset.available==='0';b.onclick=()=>run(action,extra);return b;}
   function secretArts(s){
@@ -35,7 +35,7 @@ window.SoulPanel=(()=>{
       if(why)host.append(el('p',why,'secret-art-reason'));
       if(activated&&!why){const card=el('div',undefined,'soul-card');card.dataset.soulConversion=target.id;
         const qi={spirit:'灵气',demon:'魔气',yin:'阴气'}[target.qi]||target.qi;
-        card.append(el('h4','转修'+target.name),el('p',`消耗${target.cost}级${qi}（现有${target.available}级）。不足时按比例折损修为；转修后：${target.realm_name}，第${target.layer}层。`),el('p','确认后机缘清零；转换道途不会移动所在地。','soul-warning'),button('确认转修'+target.name,'convert',{id:target.id,quote:target.quote}));host.append(card);
+        card.append(el('h4','转修'+target.name),el('p',`消耗${target.cost}级${qi}（现有${target.available}级）。不足时按比例折损修为；转修后：${target.realm_name}，第${target.layer}层。`),el('p','转修后机缘清零。','soul-warning'),button('确认转修'+target.name,'convert',{id:target.id,quote:target.quote}));host.append(card);
       }
       return;
     }

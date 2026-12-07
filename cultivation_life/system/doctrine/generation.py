@@ -130,6 +130,8 @@ def generate(seed: int, config: Mapping[str, Any], realm_power: Mapping[int, flo
         effect = mechanics.choice(["strike", "suppress"]) if primary == "execution" else mechanics.choice(["strike", "suppress", "seal"])
         voisinage_name = names.choice(words["prefixes"]) + names.choice(theme["images"]) + names.choice(words["voisinage_suffixes"])
         stages = []
+        images = names.sample(words["practice_images"], 9)
+        endings = names.sample(words["practice_endings"], 9) if len(words["practice_endings"]) >= 9 else names.choices(words["practice_endings"], k=9)
         for level in range(1, 10):
             stage_rng = rng_for(local_seed, version, f"{key}:stage:{level}")
             growth = 1.48 ** max(0, level - 4)
@@ -151,23 +153,27 @@ def generate(seed: int, config: Mapping[str, Any], realm_power: Mapping[int, flo
             title = names.choice(words["stage_titles"][level - 1])
             stages.append(dict(level=level, title=title, years=config["level_years"][level - 1],
                                realm=config["level_realms"][level - 1], voisinage=voisinage,
-                               description=(f"{names.choice(words['practice_images'])}，{names.choice(words['practice_endings'])}。"
+                               description=(f"{images[level - 1]}，{endings[level - 1]}。"
                                             + ("此层凝成仙域。" if level == 4 else "此层将确定唯一的本源归属。" if level == 5 else "")),
                                ability_name=names.choice(theme["images"]) + names.choice(words["ability_verbs"]),
                                features=feature_descriptions))
         book_rng = rng_for(local_seed, version, f"{key}:manuals")
         manuals = []
         manual_origins = {}
+        prefixes = names.sample(words["prefixes"], len(words["prefixes"]))
         for index in range(book_rng.randint(3, 8)):
             grade = 9 if index == 0 else book_rng.choice([9, 10, 11, 12])
             preference = ("main", "support", "combat")[index % 3]
-            title = names.choice(words["prefixes"]) + names.choice(theme["images"]) + names.choice(words["manual_verbs"]) + names.choice(words["manual_suffixes"])
-            for attempt in range(16):
-                if title not in used_names:
-                    break
-                title = names.choice(words["prefixes"]) + names.choice(theme["images"]) + names.choice(words["manual_verbs"]) + names.choice(words["manual_suffixes"])
+            verb = names.choice(words["manual_verbs"])
+            suffix = names.choice(words["manual_suffixes"])
+            image = names.choice(theme["images"])
+            # Rotate the shape of adjacent titles and draw distinct prefixes within this lineage.
+            opening = prefixes[index]
+            title = (image + verb + suffix, opening + verb + suffix, opening + image + suffix)[index % 3]
             if title in used_names:
-                title = f"{title}·{slot['id']}-{index + 1}"
+                candidates = (prefix + image + action + suffix for prefix in prefixes
+                              for action in words["manual_verbs"])
+                title = next(candidate for candidate in candidates if candidate not in used_names)
             used_names.add(title)
             base = float(realm_power[grade])
             from ...combat_attributes import profile_for

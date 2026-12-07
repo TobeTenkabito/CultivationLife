@@ -42,9 +42,12 @@ TRAIT_TESTS = SOCIETY_TESTS + [
     'tests/test_upper_voisinages.py', 'tests/test_field_discipline_boundaries.py',
     'tests/test_dungeon_spatial_exploration.py', 'tests/test_tutorial_walkthrough.py',
     'tests/test_ghost_system.py', 'tests/test_merchant_commissions.py', 'tests/test_merchant_execution.py',
-    'tests/test_intrigue_system.py',
+    'tests/test_intrigue_system.py', 'tests/test_content_naming.py', 'tests/test_doctrines.py',
+    'tests/test_npc_development_352.py', 'tests/test_soul_secret_stories.py',
+    'tests/test_building_visits.py', 'tests/test_heavens_campaign.py',
 ]
-TRAIT_BROWSERS = ['browser_trait_attributes', 'browser_seeded_dungeons', 'browser_events_212']
+TRAIT_BROWSERS = ['browser_trait_attributes', 'browser_seeded_dungeons', 'browser_events_212',
+                  'browser_person_pages', 'browser_npc_art', 'browser_duel_techniques']
 
 AUTHORED_TESTS = [
     'tests/test_authored_techniques.py','tests/test_technique_leveling.py','tests/test_common_elemental_techniques.py',

@@ -91,7 +91,7 @@ def _care(game):
         quoted = construction.quote(game, 'rebuild', row)
         if not construction.owns(game, row) and not (row['type']=='city' and row.get('public')):
             continue
-        result = ('按原规则重建为一级城，发展与公共设施清空；权属及旧领取记录保留'
+        result = ('重建为一级城，城中设施须重新置办。城池仍归旧主，已领的物资不能再领'
                   if row['type'] == 'city' else '原址重建；原权属、旧次数与库存保留')
         yield dict(kind='care', target_id=row['id'], title=row['name'], result=result,
             cost=construction.bill_text(quoted), reason=quoted['reason'], stamp=fingerprint([row,quoted]))

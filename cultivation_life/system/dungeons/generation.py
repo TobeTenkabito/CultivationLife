@@ -40,6 +40,7 @@ def generate(game, location, slot, legends):
     if not factions:factions=[(None,'散修')]
     roles={}
     count,near=ecology.POPULATIONS[quality]
+    person_names = stream(game.seed, identity, 'person-names').sample(tuple(dict.fromkeys(NAMES)), count)
     for number in range(count):
         rr=stream(game.seed,identity,'role',number);key=identity+':person:'+str(number)
         sect_id,sect_name=rr.choice(factions)
@@ -59,7 +60,7 @@ def generate(game, location, slot, legends):
         if true_realm==12 and layer>=7 and rr.random() < (.65 if quality=='legendary' and number==count-1 else .05):domain_rank=13
         # Claimed purpose is not a code for the private purpose, even across runs.
         story=rr.choice(prose.STORIES)
-        roles[key]=dict(id=key,name=NAMES[(rr.randrange(len(NAMES))+number)%len(NAMES)],sect_id=sect_id,
+        roles[key]=dict(id=key,name=person_names[number],sect_id=sect_id,
             sect_name=sect_name,realm=role_realm,layer=layer,true_realm=true_realm,
             path=game.sects[sect_id].path if sect_id in game.sects else {'demon':'demonic','true_demon':'demonic','asura':'demonic','nether':'monster','reincarnation':'ghost','hell':'ghost','phantom_underworld':'monster','monster_realm':'monster'}.get(world,'dao'),
             purpose=purpose,desire=rr.randint(45,100),resolve=95 if purpose=='assassinate' else rr.randint(30,75),

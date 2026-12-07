@@ -458,6 +458,8 @@ async function mutate(path, payload) {
 }
 
 function showStart() {
+  window.NpcMentions?.reset();
+  window.PersonPages?.select('overview');
   window.NpcDevelopment?.reset();
   window.UtilityPanels?.reset();
   window.AuthoredTechniques?.lineages();
@@ -485,6 +487,7 @@ function render(data) {
   game = data;
   window.BuildingAffairs?.bind(data,payload=>mutate(`/api/games/${data.id}/yaochi-action`,payload),payload=>mutate(`/api/games/${data.id}/upper-institution`,payload));
   window.NpcArt?.context(data);
+  window.NpcMentions?.update(data);
   window.NpcDevelopment?.context(data,{api,mutate,busy:()=>busy});
   window.TrialSitePanel?.update(data, mutate, () => busy);
   window.DungeonPanel?.update(data, mutate, () => busy);
@@ -1277,7 +1280,7 @@ function paintNatalArtifact(system) {
   const progress=document.createElement('div');progress.className='natal-level-progress';const fill=document.createElement('i');fill.style.width=`${Math.min(100,Number(system.experience)/Math.max(1,Number(system.experience_required))*100)}%`;const label=document.createElement('span');label.textContent=`祭炼经验 ${system.experience}/${system.experience_required}`;progress.append(fill,label);root.appendChild(progress);
   const bonuses=document.createElement('div');bonuses.className='natal-bonuses';[['战斗力',number(system.bonuses.combat_bonus)],['下一级战力增益',`+${number(system.bonuses.next_level_combat_gain)}`],['最大 HP',number(system.bonuses.hp_bonus)],['最大 MP',number(system.bonuses.mp_bonus)],['机缘效率',`+${Math.round(system.bonuses.opportunity_bonus*100)}%`],['雷劫减免',`+${Math.round(system.bonuses.tribulation_reduction*100)}%`]].forEach(([name,value])=>{const row=document.createElement('span'),small=document.createElement('small'),strong=document.createElement('b');small.textContent=name;strong.textContent=value;row.append(small,strong);bonuses.appendChild(row);});root.appendChild(bonuses);
   if(system.pricing_description){const pricing=document.createElement('p');pricing.className='muted';pricing.textContent=system.pricing_description;root.appendChild(pricing);}
-  if(system.is_tianji){const note=document.createElement('p');note.className='muted natal-tianji-cap';note.textContent=`神机原始战力 ${number(system.bonuses.base_combat_bonus)}；培养与镶嵌加成 +${number(system.bonuses.cultivation_combat_bonus)}；合计 ${number(system.bonuses.raw_combat_bonus)}；${system.bonuses.combat_cap==null?'当前界面完全解放':`当前界面单件上限 ${number(system.bonuses.combat_cap)}`}，实际计入 ${number(system.bonuses.combat_bonus)}。继续温养不会绕过界面上限，其他属性与器理 Buff 不受压制。`;root.appendChild(note);}
+  if(system.is_tianji){const note=document.createElement('p');note.className='muted natal-tianji-cap';note.textContent=`神机原始战力 ${number(system.bonuses.base_combat_bonus)}；培养与镶嵌加成 +${number(system.bonuses.cultivation_combat_bonus)}；合计 ${number(system.bonuses.raw_combat_bonus)}；${system.bonuses.combat_cap==null?'当前界面完全解放':`当前界面单件上限 ${number(system.bonuses.combat_cap)}`}，实际计入 ${number(system.bonuses.combat_bonus)}。此上限只限制战力加成。`;root.appendChild(note);}
   const unbind=document.createElement('button');unbind.className='natal-action';unbind.textContent='移除本命 · 下次突破 −10%';unbind.onclick=()=>openGameConfirm({title:'移除本命法宝',body:'法宝与镶材归还，温养等级清除。损耗大量本源，下次修为突破概率降低10个百分点，重复移除累加。是否继续？',confirmText:'损耗本源并移除',onConfirm:()=>mutate(`/api/games/${game.id}/natal-artifact`,{action:'unbind'})});refineTools.appendChild(unbind);
   const visual=document.createElement('div');visual.className='natal-artifact-visual';
   const swordShadow=document.createElement('img');swordShadow.className='natal-sword-shadow';swordShadow.alt='';swordShadow.setAttribute('aria-hidden','true');
@@ -2261,14 +2264,9 @@ function paintWorldNpcs(npcs) {
   npcs.forEach(npc => {
     const row = document.createElement('div'); row.className = `world-npc-row${npc.perceived_alive ? '' : ' absent'}`;
     const info = document.createElement('div');
-    const name = document.createElement('b'); name.textContent = `${npc.name} · ${npc.title}${npc.wounds ? `（负伤${npc.wounds}级）` : ''}`;
+    const name = document.createElement('b'); name.textContent = [npc.name,npc.title].filter(Boolean).join(' · ');
     const detail = document.createElement('small');
-    detail.textContent = `${npc.gender_name || '性别未明'} · ${npc.realm_name} · ${cultivationIdentity(npc)} · ${npc.race_name} · ${npc.spirit_root_name} · ${npc.age}岁/寿元${npc.lifespan == null ? '无尽' : npc.lifespan}${npc.cultivation_ranks ? ` · 炼体 ${npc.cultivation_ranks.body.name} · 神识 ${npc.cultivation_ranks.sense.name}` : ''}`;
-    const combat = npc.combat_power == null ? '' : ` · 战力 ${number(npc.combat_power)} · 好感 ${number(npc.affinity)} / ${npc.attitude}`;
-    detail.textContent += combat;
-    if (npc.social_hint?.companion_name) detail.textContent += ` · 道侣 ${npc.social_hint.companion_name}`;
-    if (npc.social_hint?.concubine_count) detail.textContent += ` · 侍妾 ${npc.social_hint.concubine_count} 人`;
-    if (npc.formation) detail.textContent += ` · 阵法 ${npc.formation.name}（完整度 ${Number(npc.formation.durability).toFixed(0)}%，离屏战力 +${Number(npc.formation.bonus).toFixed(2)}%）`;
+    detail.textContent = npc.perceived_alive ? [npc.realm_name, cultivationIdentity(npc), npc.attitude].filter(Boolean).join(' · ') : npc.status;
     const controls = document.createElement('div'); controls.className = 'world-npc-controls';
     const status = document.createElement('span'); status.textContent = npc.status; controls.appendChild(status);
     if (npc.in_party || npc.can_invite_party) {
@@ -3500,7 +3498,7 @@ function renderDemonicSystem(system) {
     const available = puppet.usable !== false;
     const control = puppet.type === 'living' ? ` · 控制度 ${number(puppet.control)}%` : '';
     const contribution = puppet.type === 'clone' ? '独立参战，不计入本体与组队战力；不占队友名额' : `${puppet.battle_contribution_mode || '战力贡献'} ${number(puppet.battle_contribution || 0)}（${percent(puppet.battle_contribution_ratio || 0)}）`;
-    row.innerHTML = htmlText`<b>${puppet.type_name} · ${puppet.name}</b><small>${puppet.realm_name} · 自身战力 ${number(puppet.combat_power)} · ${contribution} · 主修《${puppet.main_technique_name}》${control}</small><small>能源耐久 ${number(puppet.operating_energy || 0)}/100 · 在培养窗口更换能源；能源阶差决定消耗，仙阶能源不能用于凡阶傀儡；玩家垫付受战斗设置控制。</small><small>下次培养机缘减免 ${percent(puppet.breakthrough_bonus || 0)}${puppet.annual_opportunity ? ` · 每年机缘 +${Number(puppet.annual_opportunity).toFixed(1)}` : ''}</small>`;
+    row.innerHTML = htmlText`<b>${puppet.type_name} · ${puppet.name}</b><small>${puppet.realm_name} · 自身战力 ${number(puppet.combat_power)} · ${contribution} · ${puppet.main_technique_name ? `主修《${puppet.main_technique_name}》` : "主修未明"}${control}</small><small>能源耐久 ${number(puppet.operating_energy || 0)}/100 · 在培养窗口更换能源；能源阶差决定消耗，仙阶能源不能用于凡阶傀儡；玩家垫付受战斗设置控制。</small><small>下次培养机缘减免 ${percent(puppet.breakthrough_bonus || 0)}${puppet.annual_opportunity ? ` · 每年机缘 +${Number(puppet.annual_opportunity).toFixed(1)}` : ''}</small>`;
     const tools = document.createElement('div'); tools.className = 'puppet-tools';
 
     if (!available) { const status=document.createElement('small');status.textContent='已毁坏或陨落 · 可解除';row.appendChild(status); }
@@ -3623,7 +3621,7 @@ function renderDuelTechniques() {
   const label = document.createElement('b'); label.textContent = '斗法功法';
   const count = document.createElement('span'); count.textContent = `${state.selected.length} / ${state.limit}`;
   title.append(label, count);
-  const hint = document.createElement('small'); hint.textContent = '先在已悟功法中装备为「战斗」，再从中选取斗法功法。仅所选功法参与新效果结算。';
+  const hint = document.createElement('small'); hint.textContent = '在「已悟功法」中装备战斗功法，再选入斗法栏。';
   const grid = document.createElement('div'); grid.className = 'duel-slots';
   const disabled = () => busy || state.can_configure === false;
   state.selected.forEach((id, index) => {
@@ -3659,7 +3657,7 @@ function renderDuelTechniques() {
     const art = state.candidates.find(row => row.id === select.value);
     add.dataset.unavailable = full || !art?.active ? '1' : '0';
     add.disabled = disabled() || add.dataset.unavailable === '1';
-    preview.textContent = art ? (art.description || '暂无额外斗法效果；既有属性加成保持。') : '';
+    preview.textContent = art ? (art.description || '仅提供属性加成。') : '';
   };
   add.onclick = () => mutate(`/api/games/${game.id}/equip-technique`, {technique_id:select.value, slot:'duel'});
   controls.append(select, add); panel.append(title, hint, grid, controls, preview);
@@ -3674,25 +3672,31 @@ function renderPersonalTraits(p, data) {
   if (!host) return;
   host.replaceChildren();
   const info = p.attribute_setup || {};
+  window.PersonPages.combat(p, damageNames, percent);
+  const wards = document.querySelector('#profile-wards');
+  wards.replaceChildren();
   const post = (action,key) => mutate('/api/games/'+data.id+'/trait-config',{action,key});
   const disabled = !!(data.pending_event || data.active_trial || !p.alive || p.imprisonment || p.ghost_captor);
   const button = (target,text,fn) => {
     const b=document.createElement('button'); b.textContent=text; b.disabled=disabled; b.onclick=fn; target.append(b);
   };
+  const sourceName = key => p.artifact_source_names?.[key] || (p.known_techniques || []).find(b=>b.id===key)?.name || ({'light:kan':'坎道玄光','light:li':'离上朱光','light:qian':'乾古素光'}[key]) || (key === '先天' ? '先天' : '传承');
   if (!(p.traits || []).length) host.append('暂无特质');
   for (const t of p.traits || []) {
     const row=document.createElement('div');
     const name=document.createElement('strong'); name.textContent=t.rarity+' · '+t.name+' Lv.'+t.level;
     name.textContent+=' · '+t.family;
     name.className='trait-grade-'+({'绿':'green','蓝':'blue','紫':'purple','橙':'orange'}[t.rarity]);
-    const sourceName = key => p.artifact_source_names?.[key] || (p.known_techniques || []).find(b=>b.id===key)?.name || ({'light:kan':'坎道玄光','light:li':'离上朱光','light:qian':'乾古素光'}[key]) || key;
-    row.append(name,'　'+t.effect); row.title='来源 '+t.sources.map(sourceName).join('、');
+    row.className='profile-trait';
+    const effect=document.createElement('p'); effect.textContent=t.effect;
+    const sources=document.createElement('small'); sources.textContent='来源 · '+t.sources.map(sourceName).join('、');
+    row.append(name,effect,sources); row.title=sources.textContent;
     button(row,'洗去',()=>{if(window.confirm('洗去「'+t.name+'」？'+(t.sources.includes('先天')?'先天来源无法重抽。':'功法大成可重炼，法宝来源须再次持有参悟。'))) post('wash',t.id);});
     host.append(row);
   }
   for (const [source,key] of Object.entries(p.trait_state?.mastery || {})) {
     if (p.trait_state.owned?.[key]?.includes(source)) continue;
-    const name=(p.known_techniques || []).find(t=>t.id===source)?.name || source;
+    const name=sourceName(source);
     button(host,'重炼 · '+name,()=>post('refine',source));
   }
   GameUi.traitStudy(host, p.trait_study, disabled, key => post('study',key));
@@ -3701,10 +3705,8 @@ function renderPersonalTraits(p, data) {
     const label=document.createElement('label'), select=document.createElement('select');
     label.append(title,select); select.disabled=disabled;
     for (const key of values) select.add(new Option(damageNames[key],key));
-    select.value=current; select.onchange=()=>post(action,select.value); host.append(label);
+    select.value=current; select.onchange=()=>post(action,select.value); wards.append(label);
   }
-  const resistance=Object.entries(p.attribute_resistances || {}).map(([k,v])=>damageNames[k]+'抗 '+percent(v));
-  if (resistance.length) {const row=document.createElement('div');row.textContent=resistance.join('、');host.append(row);}
   selector('ward','护身属性',info.wards,info.ward);
   if (info.traits?.includes('five_flame')) selector('flame','五行之焰',['metal','wood','water','fire','earth'],info.flame);
 }
@@ -4021,7 +4023,7 @@ function renderDaoCompanion(companion, inventory, techniques, conceptionBonus = 
   }
   const row = document.createElement('div'); row.className = `companion-row${companion.alive ? '' : ' fallen'}`;
   const same = companion.same_cultivation ? ` · 同法同境，突破 +${percent(companion.breakthrough_bonus)}` : '';
-  row.innerHTML = htmlText`<b>${companion.name}${relationshipStateLabel(companion)}</b><small>${companion.gender_name || '性别未明'} · ${companion.realm_name} · ${companion.spirit_root_name} · ${companion.age} 岁 / 寿元 ${companion.lifespan == null ? '无尽' : companion.lifespan}</small><small>战力 ${number(companion.combat_power || 0)} · 主修《${companion.main_technique_name}》 · 好感 ${number(companion.affinity || 0)}${same}</small>`;
+  row.innerHTML = htmlText`<b>${companion.name}${relationshipStateLabel(companion)}</b><small>${companion.gender_name || '性别未明'} · ${companion.realm_name} · ${companion.spirit_root_name} · ${companion.age} 岁 / 寿元 ${companion.lifespan == null ? '无尽' : companion.lifespan}</small><small>战力 ${number(companion.combat_power || 0)} · ${companion.main_technique_name ? `主修《${companion.main_technique_name}》` : "主修未明"} · 好感 ${number(companion.affinity || 0)}${same}</small>`;
   window.NpcArt?.avatar(row,companion);
   if (game?.player?.guaranteed_progeny) {
     const medicine = document.createElement('p'); medicine.className = 'section-note';
@@ -4096,7 +4098,7 @@ function renderDaoFriends(friends) {
   friends.forEach(friend => {
     const row = document.createElement('div'); row.className = `friend-row${friend.alive ? '' : ' fallen'}`;
     const status = friend.alive ? (friend.world === game.player.world ? '' : ` · 身在${friend.world === 'spirit' ? '灵界' : '人界'}`) : ` · ${friend.death_reason || '已经陨落'}`;
-    row.innerHTML = htmlText`<b>${friend.name}${relationshipStateLabel(friend)}</b><small>${friend.gender_name || '性别未明'} · ${friend.realm_name} · ${friend.spirit_root_name || '灵根未明'} · ${friend.age} 岁 / 寿元 ${friend.lifespan == null ? '无尽' : friend.lifespan}${status}</small><small>战力 ${number(friend.combat_power)} · 主修《${friend.main_technique_name}》 · 好感 ${number(friend.affinity || 0)}</small>`;
+    row.innerHTML = htmlText`<b>${friend.name}${relationshipStateLabel(friend)}</b><small>${friend.gender_name || '性别未明'} · ${friend.realm_name} · ${friend.spirit_root_name || '灵根未明'} · ${friend.age} 岁 / 寿元 ${friend.lifespan == null ? '无尽' : friend.lifespan}${status}</small><small>战力 ${number(friend.combat_power)} · ${friend.main_technique_name ? `主修《${friend.main_technique_name}》` : "主修未明"} · 好感 ${number(friend.affinity || 0)}</small>`;
     window.NpcArt?.avatar(row,friend);
     if (isFreeRelationship(friend) && friend.world === game.player.world) {
       const tools = document.createElement('div'); tools.className = 'friend-tools';

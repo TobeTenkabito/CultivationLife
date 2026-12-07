@@ -316,6 +316,11 @@ class SectNpc:
     trait_state: dict[str, Any] | None = None
     birth_seed: InitVar[int | None] = None
 
+    @property
+    def reputation(self) -> int:
+        from .reputation import npc_reputation
+        return npc_reputation(self.id, self.tribulation_count)
+
     def __post_init__(self, birth_seed=None) -> None:
         from .traits import birth, validate as validate_traits
         if self.trait_state is None:

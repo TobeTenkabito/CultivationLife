@@ -455,8 +455,8 @@ class VoisinageBattle(CombatSemantics, VoisinageEffects, DivineLights, BodyEvent
                      if trait in stats.get("traits", ())), None)
 
     def attribute_damage(self, source, target, amount, book=None):
-        from ...combat_attributes import PHYSICAL, components
-        from ...traits import MASTERY, SPECIAL_EFFECTS
+        from ...combat_attributes import PHYSICAL
+        from ...traits import attack_components
         attacker = self.units[source]
         stats = attacker.unit.capabilities.attributes
         defense = self.units[target].unit.capabilities.attributes
@@ -473,11 +473,8 @@ class VoisinageBattle(CombatSemantics, VoisinageEffects, DivineLights, BodyEvent
         else:
             profile = book.get("damage_profile", PHYSICAL)
             name, identity = book["name"], book["id"]
-        traits = stats.get("traits", ())
-        if MASTERY.get(identity) == SPECIAL_EFFECTS["selectable_flame"] and SPECIAL_EFFECTS["selectable_flame"] in traits:
-            profile = {stats.get("flame", SPECIAL_EFFECTS["default_flame"]): 1.}
         ward = self.active_element_ward(target)
-        parts = components(profile, traits, ward, defense.get("traits", ()), self.active_element_ward(source))
+        parts = attack_components(profile, identity, stats, ward, defense.get("traits", ()), self.active_element_ward(source))
         loss = amount * sum(part["multiplier"] for part in parts.values())
         self.attribute_hits.append(dict(source=source,target=target,name=name,base=amount,
                                         ward=ward,components=parts,adjusted=loss))

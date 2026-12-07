@@ -123,7 +123,7 @@ class VoisinageEffects:
                 else:
                     keys = [k for k in keys if self.units[k].field_strain > 1-threshold and self.units[k].active_voisinage]
                 if not keys and threshold<1 and not allowance.source:
-                    self.frame.events.append(f'{owner.unit.name}的【{field.definition.name}】未达{threshold:.0%}自动修复阈值，本次不施疗，普通出手仍按原资格结算。')
+                    self.frame.events.append(f'{owner.unit.name}的【{field.definition.name}】未达{threshold:.0%}自动修复阈值，此轮未施疗。')
                 priority = 0 if any(self.units[k].body < .5 or self.units[k].vitality < .5 for k in keys) else 2
             keys=self._field_option_targets(field,option,keys)
             if keys and (not option.action or self._field_action_path(field.owner,option.action,allowance.chain) is not None):

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from playwright.sync_api import sync_playwright
 from cultivation_life import server
 from cultivation_life.engine import GameEngine
-from cultivation_life.rules import learn_technique, QI_SOURCE_NAMES
+from cultivation_life.rules import learn_technique, QI_SOURCE_NAMES, technique_special_effect
 from cultivation_life.content_registry import TECHNIQUE_CATALOG
 from test_duel_techniques import books
 from scripts.browser_navigation import reveal_subpage, set_theme
@@ -22,6 +22,7 @@ from scripts.browser_navigation import reveal_subpage, set_theme
 def reveal(page):
     if not page.locator('#player-details-dialog').evaluate('n=>n.open'):
         page.locator('.hud-identity').click()
+    page.locator('[data-profile-page=practice]').click()
     summary = page.locator('details.techniques > summary')
     reveal_subpage(page, summary)
     if not summary.evaluate('n=>n.parentElement.open'):
@@ -101,7 +102,7 @@ def main():
                     page.wait_for_function('id=>!busy && game.player.duel_techniques.candidates.some(t=>t.id===id)',arg=fixed.id)
                     reveal(page)
                     page.locator('#duel-technique-select').select_option(fixed.id)
-                    assert fixed.description == page.locator('#duel-technique-panel .duel-preview').text_content()
+                    assert technique_special_effect(fixed) == page.locator('#duel-technique-panel .duel-preview').text_content()
                     for width in (1440,390):
                         page.set_viewport_size(dict(width=width,height=960))
                         panel=page.locator('#duel-technique-panel')

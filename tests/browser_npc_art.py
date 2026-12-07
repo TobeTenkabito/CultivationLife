@@ -27,7 +27,7 @@ def main():
         game = engine.store.load(identity)
         game.player.faction_id = 'tianjian'
         npc = SectNpc(id='art-generic', name='游历女修', title='散修', realm_index=1, layer=1,
-                      age=26, lifespan=150, gender='female', path='demonic', race='human', world='human', affinity=10,
+                      age=26, lifespan=150, gender='female', path='dao', race='human', world='human', affinity=10,
                       body_training=100, immortal_body_level=20)
         game.notable_npcs[npc.id] = npc
         game.pending_event = engine._instantiate_event(engine.events_by_id['EVT_XIANG_NODE_001'], game, random.Random(1))
@@ -58,17 +58,17 @@ def main():
                     page.locator('.roster-identity .npc-art-avatar').first.wait_for(state='attached')
                     assert page.locator('.roster-identity .npc-art-avatar').count() > 0
 
-                    def toggle(value):
+                    def palette(value):
                         # Close utility panels through their real navigation before opening appearance.
                         for panel in page.locator('.utility-panel.panel-open').all():
                             if panel.is_visible():
                                 page.locator('#' + panel.get_attribute('id').removesuffix('-card') + '-toggle').click()
                         page.locator('#theme-open').click()
-                        page.locator('#theme-dialog [data-pixel-setting]').set_checked(value)
+                        page.locator(f'#theme-dialog [data-pixel-theme-choice={value}]').click()
                         page.evaluate('GameThemes.saved')
                         page.locator('[data-close-dialog=theme-dialog]').click()
 
-                    toggle(True)
+                    palette('light')
                     page.locator('#npc-event-art img').wait_for(state='visible')
                     before = page.evaluate('JSON.stringify(game)')
                     saved = engine.store._path(identity).read_bytes()
@@ -90,7 +90,7 @@ def main():
                       }
                       for(const path of ['dao','demonic'])for(const gender of ['male','female']) {
                         const n={id:'stable-person',name:'甲',race:'human',path,gender,age:22},key=NpcArt.select(n);
-                        if(!c.pools[`human.${path}.${gender}`].includes(key))return false;
+                        if(!NpcArt.image(n,'portrait',null,true) || !key)return false;
                         if(NpcArt.select({...n,name:'乙',world:'spirit',age:300})!==key)return false;
                         for(const invalid of [{age:12},{race:'monster'},{gender:undefined},{path:'unknown'},{ghost_host_body:{id:'host'}},{transformed:true},{identity_known:false},{lineage_race:'monster'}])
                           if(NpcArt.select({...n,...invalid})!==null)return false;
@@ -103,7 +103,7 @@ def main():
                     page.locator('.npc-event-participants button').nth(1).click()
                     page.locator('#npc-event-art .npc-art-figure').wait_for(state='visible')
                     generic_key = page.locator('#npc-event-art .npc-art-figure').get_attribute('data-art')
-                    assert generic_key.startswith('generic-') and not submits
+                    assert generic_key == page.evaluate("NpcArt.select(game.world_npcs.find(n=>n.id==='art-generic'))") and not submits
                     page.evaluate("NpcArt.event({id:'unpublished-fixture',runtime:{npc_id:'rank_lingxi'}})")
                     assert page.locator('#npc-event-art').is_hidden()
                     page.evaluate('renderEvent()')
@@ -140,13 +140,13 @@ def main():
                     assert page.evaluate('JSON.stringify(game)') == before
                     assert engine.store._path(identity).read_bytes() == saved
 
-                    toggle(False)
-                    # Sect portraits are available in the original interface too.
+                    palette('dark')
+                    # Both pixel palettes keep the same portraits.
                     assert page.locator('.roster-identity .npc-art-avatar').count() > 0
                     # Inactive utility pages retain their DOM under lazy rendering.
                     assert all(not art.is_visible() for art in page.locator('.npc-art-contact-figure').all())
-                    assert page.locator('#npc-event-art').is_hidden()
-                    toggle(True)
+                    assert page.locator('#npc-event-art').is_visible()
+                    palette('light')
                     page.locator('#npc-event-art .npc-art-figure').wait_for(state='visible')
                     page.screenshot(path=str(output / 'event-320.png'))
                     # Real choice endpoint and original follow-through.
@@ -178,7 +178,8 @@ def main():
                     avatar = roster.get_by_role('button', name=f'查看{member["name"]}的人物卡', exact=True)
                     avatar.locator('img').wait_for(state='visible')
                     member_key = avatar.locator('img').get_attribute('data-art')
-                    own_avatar = roster.get_by_role('button', name='查看自己的人物详情', exact=True)
+                    own_avatar = roster.locator('.roster-row.self .npc-art-avatar')
+                    reveal_subpage(page,own_avatar)
                     own_avatar.locator('img').wait_for(state='visible')
                     assert own_avatar.locator('img').get_attribute('src') == page.locator('.pixel-portrait').get_attribute('src')
                     assert own_avatar.locator('img').get_attribute('data-art') == 'actor.human.dao.male'
@@ -187,6 +188,7 @@ def main():
                     controls = roster.locator('.relationship-actions').evaluate_all('(rows)=>rows.map(r=>r.innerHTML)')
                     for width, height in [(1440,960),(390,844),(320,740)]:
                         page.set_viewport_size({'width':width,'height':height})
+                        reveal_subpage(page,roster.locator('.roster-row').filter(has=page.locator('button[aria-label="查看'+member['name']+'的人物卡"]')).first)
                         avatar.click()
                         page.locator('#npc-art-dialog img').wait_for(state='visible')
                         assert page.locator('#npc-art-dialog img').get_attribute('data-art') == member_key
@@ -196,7 +198,7 @@ def main():
                         page.screenshot(path=str(output / f'sect-roster-{width}.png'))
                         # The unchanged self-row intentionally extends 8px beyond the list.
                         assert roster.locator('.roster-row:not(.self)').evaluate_all('(rows)=>rows.every(r=>r.scrollWidth<=r.clientWidth+1)'), width
-                        own_avatar.click()
+                        reveal_subpage(page,own_avatar).click()
                         page.locator('#player-details-dialog .pixel-details-art').wait_for(state='visible')
                         assert page.locator('.pixel-details-art canvas').get_attribute('data-actor') == 'actor.human.dao.male'
                         assert page.locator('#npc-art-dialog').is_hidden()
@@ -207,9 +209,9 @@ def main():
                     assert controls == roster.locator('.relationship-actions').evaluate_all('(rows)=>rows.map(r=>r.innerHTML)')
                     assert page.evaluate('JSON.stringify(game)') == before
                     assert engine.store._path(identity).read_bytes() == saved
-                    toggle(False)
+                    palette('dark')
                     assert roster.locator('.npc-art-avatar').count() > 0
-                    toggle(True)
+                    palette('light')
                     navigation_locator(page, '[data-panel-target=relationship]').click()
                     reveal_subpage(page, search)
                     search.fill(member['name'])

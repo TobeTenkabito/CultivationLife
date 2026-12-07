@@ -78,7 +78,17 @@ def prepare_view(deps: ViewPreparationDependencies, game: GameState) -> dict[str
     player_data["trait_study"] = options(game, game.player)
     player_data["artifact_source_names"] = {s: source_name(s) for trait in player_data["traits"]
                                             for s in trait["sources"] if s.startswith("artifact:")}
-    from ..combat_attributes import LABELS, resistance
+    from ..combat_attributes import LABELS, PHYSICAL, resistance
+    from ..traits import attack_components
+    setup = player_data["attribute_setup"]
+    # Preview the equipped sources before battle against an unwarded target.
+    sources = setup["attacks"] or {"body": {"name": "本体出手", "profile": PHYSICAL}}
+    player_data["attack_preview"] = []
+    for kind, source in sources.items():
+        parts = attack_components(source["profile"], source.get("id"), setup, None, (), setup["ward"])
+        player_data["attack_preview"].append(dict(kind=kind, name=source["name"],
+            elements=[dict(element=key, share=row["share"], bonus=row["bonus"], multiplier=row["multiplier"])
+                      for key, row in parts.items()]))
     player_data["attribute_resistances"] = {element:value for element in LABELS
         if (value := resistance(element, player_data["attribute_setup"]["traits"]))}
     from ..system.duel_techniques import public as public_duel

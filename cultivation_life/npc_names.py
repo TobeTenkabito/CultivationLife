@@ -2,13 +2,19 @@
 from .definition_data import definition as _content_definition
 
 SURNAMES = _content_definition(__name__, "SURNAMES")
+_SURNAMES = frozenset(SURNAMES)
 GIVEN_NAMES = _content_definition(__name__, "GIVEN_NAMES")
 
 
 def person_name(rng, used=()):
     occupied = set(used)
+    given_names = GIVEN_NAMES
+    if occupied:
+        used_given = {name[length:] for name in occupied for length in (1, 2)
+                      if name[:length] in _SURNAMES}
+        given_names = [given for given in GIVEN_NAMES if given not in used_given] or GIVEN_NAMES
     for _ in range(64):
-        name = rng.choice(SURNAMES) + rng.choice(GIVEN_NAMES)
+        name = rng.choice(SURNAMES) + rng.choice(given_names)
         if name not in occupied:
             return name
     # Bounded deterministic fallback, without visible serial numbers.

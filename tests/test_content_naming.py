@@ -267,3 +267,18 @@ def test_stale_procurement_request_keeps_qualification_and_delivers_once(api):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+
+def test_local_names_draw_distinct_given_names_before_reuse():
+    import random
+    from cultivation_life.npc_names import GIVEN_NAMES, SURNAMES, person_name
+    rng = random.Random(19)
+    names, given = set(), set()
+    surnames = sorted(SURNAMES, key=len, reverse=True)
+    for _ in range(80):
+        name = person_name(rng, names)
+        suffix = name[len(next(prefix for prefix in surnames if name.startswith(prefix))):]
+        assert name not in names and suffix not in given and suffix in GIVEN_NAMES
+        names.add(name)
+        given.add(suffix)

@@ -1,7 +1,7 @@
 """Shared personal traits, mastery sources and birth weights."""
 from .definition_data import definition as _content_definition
 import random
-from .combat_attributes import LABELS, read
+from .combat_attributes import LABELS, components, read
 from .trait_mechanics import SIGNATURES
 from .trait_lineages import ARTIFACT_TRAITS, LINEAGES, LINEAGE_BODY_TRAITS
 
@@ -197,3 +197,11 @@ def validate(record):
             or type(failed.get("count")) is not int or not 1 <= failed["count"] <= BREAKTHROUGH["retry_cap"]):
         raise ValueError("特质突破记录无效")
     return record
+
+
+def attack_components(profile, identity, setup, ward, defense_traits, own_ward):
+    traits = setup.get("traits", ())
+    flame = SPECIAL_EFFECTS["selectable_flame"]
+    if MASTERY.get(identity) == flame and flame in traits:
+        profile = {setup.get("flame", SPECIAL_EFFECTS["default_flame"]): 1.}
+    return components(profile, traits, ward, defense_traits, own_ward)

@@ -1,6 +1,13 @@
 """Independent punitive infamy and factual renown; no catalog or model dependency."""
 import math
+from hashlib import blake2s
 from .cultivation_coordinates import rank_for, body_rank
+
+
+def npc_reputation(identity, tribulations=0):
+    """Stable personal renown, increased by a person's completed tribulations."""
+    seed = blake2s(str(identity).encode("utf-8"), person=b"npc-fame", digest_size=4).digest()
+    return min(100, int.from_bytes(seed, "big") % 90 + 5 * max(0, int(tribulations or 0)))
 
 
 def decode_player(data):

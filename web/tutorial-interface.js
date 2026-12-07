@@ -25,7 +25,7 @@
       ui_search:mobile?{target:'#navigation-search',title:'找不到时，搜名字',text:'请在搜索框输入“行囊”。搜索覆盖所有已开放分类；未解锁的功能不会被搜索提前开放。',input:true,prepare:()=>{if(!GameNavigation.isOpen())GameNavigation.open('craft');},complete:()=>$('#navigation-search').value.trim()==='行囊'}:
         {target:'#inventory-card h2',context:'inventory',title:'打开后再看细分内容',text:'行囊窗口内按原栏目查看物品与用途。桌面侧栏可直接打开，手机则通过底栏分类进入。',read:true},
       ui_inventory:mobile?{target:'[data-panel-target="inventory"]',title:'从搜索结果打开',text:'请点搜索结果中的“行囊”。功能旁的星标可以加入“常用”，最多八项；不想改常用列表，可以保留原样。',click:true,prepare:()=>{if(!GameNavigation.isOpen())GameNavigation.reveal('inventory');},complete:()=>opened('inventory')}:
-        {target:'#inventory-card h2',context:'inventory',title:'行囊与物品',text:'资源、装备与玉简都有各自用途。这里只认识窗口；需要配置主修时，请回人物详情查看已悟功法。',read:true},
+        {target:'#inventory-card h2',context:'inventory',title:'行囊与物品',text:'资源、装备与玉简都有各自用途。配置主修请到人物详情的「修持」页。',read:true},
       ui_close_inventory:close('inventory'),
       ui_map:panel('map','远行前先打开地图',mobile?'“诸界”分类里有地图。请点高亮入口，查看当前位置与路线。':'请点右侧“地图”。在这里查看当前位置、路线和势力信息。'),
       ui_roads:{target:'#map-current',context:'map',title:'选择路线并启程后，人物才会抵达目的地',text:'当前地点显示在这里。地图内可切换名录和可视页面；真正行路需要另选路线并承担耗时与条件。本次不用选择目的地。',read:true},

@@ -100,7 +100,7 @@ def quote(deps, game, action, target_id, options):
     if not ruins or not facts['inside']:
         raise ValueError('须先从人界无棣原进入因果遗址')
     if action == 'ruins_leave':
-        return dict(years=0, costs={}, refundable={}, deadline=None, warning='保留所得与记录；退出不会自动抹迹，也不自动生成追兵。')
+        return dict(years=0, costs={}, refundable={}, deadline=None, warning='退出后带走所得，沿途留下的痕迹仍在。')
     if facts['activity_reason']:
         raise ValueError(facts['activity_reason'])
     core, definition = ruins['core'], ruins['definition']

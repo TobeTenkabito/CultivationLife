@@ -167,7 +167,7 @@ def event(game):
             choices=[_choice('back','返回')]
         elif node=='qi' and row.get('subtype')=='cave':
             bonus=config()['cave_bonus'][row['quality']][row['level']-1]
-            body += f'\n\n此处聚气使本地图原有气收益提高{bonus:.0%}，不增加气种，不与其他洞府叠加。修炼仍须离开建筑，按原年份结算。'
+            body += f'\n\n聚气可使本地已有的气收益提高{bonus:.0%}。多座洞府的增益不叠加，出府后即可修炼。'
             choices=[_choice('back','返回洞府')]
         elif node=='temple' and row.get('subtype')=='temple' and buddhist_active(game):
             level=row['level'];cfg=buddhist_config()

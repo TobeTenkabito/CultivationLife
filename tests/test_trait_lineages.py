@@ -194,7 +194,8 @@ def test_npc_trait_visibility_follows_current_person_across_views(tmp_path):
     initial = engine.create_game("观相", "supreme_water", "dao", 19)
     game = engine.store.load(initial["id"])
     npc = SectNpc("hidden_disciple", "林澜", "", 3, 1, 32, 180, world="human",
-                  concealed_realm_index=1, concealed_layer=1)
+                  concealed_realm_index=1, concealed_layer=1, treasure_item_id="soul_lamp",
+                  combat_artifact_id="green_bamboo_sword", main_technique_id="TECH_BASIC_QI")
     game.world_npcs[npc.id] = npc
     game.player.disciples = [game.link_relationship({"id": npc.id})]
     game.player.offspring = [{"id": npc.id, "name": npc.name, "world": npc.world}]
@@ -208,6 +209,11 @@ def test_npc_trait_visibility_follows_current_person_across_views(tmp_path):
         for row in [*rows, rows[-1]["portrait"]]:
             assert row.get("traits") == expected
             assert "trait_state" not in row
+            assert not {"reputation", "treasure_item_id", "combat_artifact_id", "technique_levels"} & row.keys()
+            if expected is None:
+                assert all(value is None for value in row["known_profile"].values())
+            else:
+                assert row["known_profile"]["valuables"] == [ITEM_CATALOG["soul_lamp"].name]
     check(None)
     game.player.divine_sense_rank = 99
     check([dict(traits.public(npc)[0], source_names=["坎道玄光"])])
@@ -218,3 +224,42 @@ def test_npc_trait_visibility_follows_current_person_across_views(tmp_path):
     npc.departed_age = game.player.age
     check(None)
     assert traits.active(npc) == {traits.MASTERY["light:li"]: ["light:li"]}
+
+
+def test_reputation_and_perception_disclose_existing_possessions():
+    from cultivation_life.reputation import npc_reputation
+    from cultivation_life.system.npc_concealment import concealed_rank
+    from cultivation_life.system.npc_trait_view import known_profile
+
+    game = game_with_player()
+    game.player.realm_index = 1
+    game.player.divine_sense_rank = 0
+    for index in range(500):
+        npc = SectNpc(f"rumor-{index}", "岑泊", "散修", 3, 1, 60, 400,
+                      main_technique_id="TECH_BASIC_QI", main_technique_level=3,
+                      combat_artifact_id="green_bamboo_sword", treasure_item_id="soul_lamp")
+        if npc.reputation < 25 and concealed_rank(npc) is None:
+            break
+    assert npc.reputation < 25 and concealed_rank(npc) is None
+    traits.mastery(npc, "light:kan")
+    assert npc.reputation == npc_reputation(npc.id)
+    assert all(value is None for value in known_profile(game, npc).values())
+    npc.tribulation_count = 15
+    saved = npc.to_dict()
+    assert SectNpc.from_dict(saved).reputation == npc.reputation
+    profile = known_profile(game, npc)
+    assert profile["artifacts"] == [ITEM_CATALOG["green_bamboo_sword"].name]
+    assert profile["valuables"] == [ITEM_CATALOG["soul_lamp"].name]
+    assert profile["techniques"] == [dict(name=TECHNIQUE_CATALOG["TECH_BASIC_QI"].name, level=3, main=True)]
+    assert profile["traits"] is None
+    assert npc.to_dict() == saved and "reputation" not in saved
+    game.player.realm_index = 3
+    assert known_profile(game, npc)["traits"][0]["name"] == "鱼鳞之体"
+    npc.treasure_looted = True
+    assert known_profile(game, npc)["valuables"] == []
+    npc.concealed_realm_index = 1
+    assert all(value is None for value in known_profile(game, npc).values())
+    game.player.divine_sense_rank = 99
+    assert known_profile(game, npc)["traits"]
+    npc.world = "spirit"
+    assert all(value is None for value in known_profile(game, npc).values())

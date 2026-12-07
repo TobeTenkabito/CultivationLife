@@ -53,6 +53,7 @@ def main():
                     page.wait_for_function("!!configData")
                     page.evaluate("id=>loadGame(id)",game.id)
                     page.locator(".hud-identity").click()
+                    page.locator('[data-profile-page="traits"]').click()
                     panel=page.locator("#personal-traits")
                     assert "鱼鳞之体" in panel.inner_text()
                     panel.get_by_role("button",name="洗去").click()

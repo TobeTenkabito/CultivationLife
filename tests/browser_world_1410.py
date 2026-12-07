@@ -42,6 +42,7 @@ def main():
                     page.evaluate('id=>loadGame(id)',gid)
                     assert page.evaluate('game.map.locations.some(p=>p.factions.length>0)')
                     page.evaluate("document.querySelector('#player-details-dialog').showModal();document.querySelector('#known-technique-list').closest('details').open=true")
+                    page.locator('[data-profile-page=practice]').click()
                     with page.expect_response(lambda response:'/technique-upgrade' in response.url) as result:
                         page.locator('#known-technique-list .technique-upgrade').click()
                     assert result.value.status==200, result.value.text()

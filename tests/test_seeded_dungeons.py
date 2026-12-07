@@ -43,6 +43,9 @@ def test_replacement_seed_freeze_zero_time_and_cooldown(local):
     view=discover(engine,game)
     assert view['dungeons']['sites'][0]['quality']=='未探明'
     frozen=copy.deepcopy(engine.store.load(game.id).dungeon_state)
+    for site in frozen['instances'].values():
+        names = [role['name'] for role in site['roles'].values()]
+        assert len(set(names)) == len(names)
     for _ in range(3):engine.get_game(game.id)
     assert engine.store.load(game.id).dungeon_state==frozen
     assert not engine.store.load(game.id).relationship_npcs

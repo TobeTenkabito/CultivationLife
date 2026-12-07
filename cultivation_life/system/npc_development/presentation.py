@@ -41,10 +41,12 @@ def public(game,power=None):
         row['facts']={k:facts.get(k,0) for k in ('body_training','immortal_body_level','divine_sense_rank')}
         row['facts']['conversion']=float((facts.get('transcendence') or {}).get('conversion',0))
         if target.kind != 'puppet' or (target.owner.get('type') == 'living' and target.person):
-            from ..npc_trait_view import visible_traits
-            row['traits'] = visible_traits(game, target.person or facts)
+            from ..npc_trait_view import known_profile
+            row['known_profile'] = known_profile(game, target.person or facts)
+            row['traits'] = row['known_profile']['traits']
             if row['portrait']:
                 row['portrait']['traits'] = row['traits']
+                row['portrait']['known_profile'] = row['known_profile']
         if target.kind != 'puppet' and row.get('traits') is not None and not row.get('reason'):
             from ...traits import active, TRAITS
             from ..trait_study import options
@@ -78,7 +80,8 @@ def public(game,power=None):
                 d.update(active=record.get('active')==key,rank=record.get('progress',{}).get(key,{}).get('level',0) if game.player.world=='celestial' else record.get('levels',{}).get(key,0))
             row['domains'].sort(key=lambda d:not d['active'])
             from .techniques import options as technique_options
-            row['learned_techniques']=technique_options(game,facts) if target.kind!='puppet' else []
+            books_known = row.get('known_profile', {}).get('techniques') is not None
+            row['learned_techniques']=technique_options(game,facts) if target.kind!='puppet' and books_known else []
             axes=['cultivation','body','sense','conversion','domain']+[r['axis'] for r in row['specializations']+row['domains']+row['learned_techniques']]
             for axis in axes:
                 for method in (('material','infuse','inherit_material','inherit_infuse') if row.get('precision_remaining') else ('material','infuse')):
@@ -89,12 +92,12 @@ def public(game,power=None):
                         except ValueError as e:
                             row['quotes'].append(dict(axis=axis,method=method,batches=batches,can_train=False,reason=str(e)))
             from ..npc_techniques import levels
-            known=levels(facts)
+            known=levels(facts) if books_known or target.kind=='puppet' else {}
             row['techniques']=[dict(id=t.id,name=t.name,category=t.category) for t in game.player.known_techniques if t.id not in known]
         rows.append(row)
     return dict(revision=game.updated_at,targets=rows,materials=[dict(r,quantity=sum(i.quantity for i in game.player.inventory if i.id==r['id'])) for r in definitions().values()],
                 note=('独立空间内可查看人物、当面传法；主动升阶、专材培养与能源更换暂不开放。' if game.player.world in {'lost','rift'} else
-                      '高阶修为每轮一层，转化每轮一重；不代替迁界，不补满资源。邻域每轮一阶，受修为与界面限制。'))
+                      '每轮最多提升一层高阶修为或一重元力转化。邻域每轮一阶，受修为与界面限制。'))
 
 def legacy_quotes(game,kind,identity):
     result={}

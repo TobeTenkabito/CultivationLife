@@ -96,7 +96,7 @@
         return `${participants[e.owner]?.name??'施域者'} → ${participants[e.target]?.name??'目标'} · ${kind}`;
       });
       const relations=Object.entries(field.relations??{}).map(([id,r])=>`${participants[id]?.name??'参战者'} · ${{dominated:'庇护被突破',contested:'邻域相持',pressed:'承压但仍有庇护'}[r.relation]??'未受侵夺'}`);
-      lane('邻域交锋',names.join(' · '),'沿原场域与支配关系',confirmed?(domainEvents.length?domainEvents:'本轮无施权效果记录'):'展开、相持与施权随战场时钟推进',
+      lane('邻域交锋',names.join(' · '),'当前场域与支配关系',confirmed?(domainEvents.length?domainEvents:'本轮无施权效果记录'):'展开、相持与施权随战场时钟推进',
         confirmed?[...relations,`施权记录 ${field.animation?.effects?.length??0} · 介入记录 ${field.animation?.interventions?.length??0}`]:'本轮尚在演绎','domain-lane');
     }
     if(!timeline.childElementCount)timeline.append(element('p','此轮没有可展示的功法机制记录；原始过程可在下方逐轮演算中查看。','mechanism-empty'));

@@ -18,11 +18,12 @@ window.NpcContacts = (() => {
     target.replaceChildren();
     const n = people.find(r=>r.id===selected);
     if (!n) { target.append(el('p','点选人物，展开交往。','empty')); return; }
+    window.NpcMentions?.scope(target,n);
     const header = el('div',undefined,'contact-hero');
     header.append(el('span',n.name.slice(0,1),'contact-seal'));
     const title = el('div'); title.append(el('small',n.contact_source==='institution'?`机构往来 · ${n.institution_name||'机构'}`:n.contact_source==='fixed'?'世间留名 · 重要人物':n.contact_source==='sect'?'同门问道 · 宗门同道':n.contact_source==='important'?'故人留名 · 重要人物':'萍水相逢 · 一面之缘'),el('h3',n.name),el('p',`${n.realm_name} · ${n.path_name} · ${n.gender_name}`));header.append(title);target.append(header);
     target.append(el('p',`${relation(n) || '相识'} · 好感 ${Number(n.affinity || 0).toFixed(0)} · ${n.status}`,'contact-standing'));
-    target.append(el('p',`身魂状态：${n.spirit_state?.mode==='wandering'?'神游':'普通'}`,'muted'));
+    if(n.perceived_alive && n.spirit_state) target.append(el('p',`身魂状态：${n.spirit_state.mode==='wandering'?'神游':'普通'}`,'muted'));
     target.append(el('p',n.contact_whereabouts || '行踪未明','contact-standing'));
     if(n.cultivation_ranks) target.append(el('p',`炼体 ${n.cultivation_ranks.body.name} · 神识 ${n.cultivation_ranks.sense.name}`,'muted'));
     window.NpcArt?.traits(target,n);
@@ -32,12 +33,12 @@ window.NpcContacts = (() => {
       const danger = ['slay','capture','worsen'].includes(action);
       const button = el('button',undefined,`contact-action${danger?' danger':''}`); button.type='button';button.dataset.contactAction=action;
       button.append(el('b',action==='party'&&n.in_party?'离开队伍':label));
-      const hint = reason || (action==='promise'?'选择同地点目标，每行动单位一次':action==='improve'||action==='worsen'?'本行动单位共一次':action==='slay'||action==='capture'?'立即交锋，后果自负':'依双方状况回应');
+      const hint = reason || (action==='promise'?'选择同地点目标，每行动单位一次':action==='improve'||action==='worsen'?'本行动单位共一次':action==='slay'||action==='capture'?'立即交锋，双方均可能负伤':'依双方状况回应');
       button.append(el('small',hint));button.title=hint;button.dataset.available=reason?'0':'1';
       button.disabled=!!reason || !!data.pending_event || !data.player.alive;
       button.onclick=()=>{
         if(action==='promise'){drawPromise(target,n);return;}
-        if(danger && !confirm(`对${n.name}执行「${label}」？${action==='worsen'?'这会降低好感。':'将按现有交锋与背叛规则结算，可能危及性命。'}`)) return;
+        if(danger && !confirm(`对${n.name}执行「${label}」？${action==='worsen'?'这会降低好感。':'交手可能负伤或陨落。'}`)) return;
         send({npc_id:n.id,action});
       };tools.append(button);
     }
@@ -47,7 +48,7 @@ window.NpcContacts = (() => {
   function drawPromise(target,n){
     target.querySelector('.contact-promise')?.remove();
     const form=el('form',undefined,'contact-promise');
-    form.append(el('h4',`${n.name} · 要求承诺`),el('p','双方须在同一地点。交战结果随双方实力与临阵选择结算，可能负伤、元婴脱出或陨落。','muted'));
+    form.append(el('h4',`${n.name} · 要求承诺`),el('p','选一位与对方同地的修士。交手可能负伤、元婴脱出或陨落。','muted'));
     const label=el('label','指定交战目标'),select=el('select');select.name='target_id';select.setAttribute('aria-label','指定交战目标');
     const targets=people.filter(row=>row.id!==n.id&&row.perceived_alive&&!row.contact_promise_target_reason&&n.contact_location_id&&row.contact_location_id===n.contact_location_id);
     for(const row of targets){const option=el('option',`${row.name} · ${row.realm_name}`);option.value=row.id;select.append(option);}
@@ -71,7 +72,7 @@ window.NpcContacts = (() => {
     const focused=root.contains(document.activeElement)&&document.activeElement.type==='search';
     root.replaceChildren();
     const head=el('div',undefined,'contact-heading');head.append(el('h3','故人笺'),el('span','人物往来'));root.append(head);
-    root.append(el('p','重要人物、游历相识、宗门同道与机构人物尽收此笺。同一人可见于多个分类；灰色操作会说明缘由，更多亲随事务可在下方名册办理。','muted'));
+    root.append(el('p','按姓名寻人，或从下方名册选一位交谈。','muted'));
     const search=el('input');search.type='search';search.placeholder='寻姓名、称号、境界…';search.setAttribute('aria-label','搜索重要人物');search.value=query;search.className='contact-search';root.append(search);
     const tabs=el('div',undefined,'contact-filters');
     for(const [key,label] of [['all','全部'],['important','重要人物'],['pool','一面之缘'],['sect','宗门同道'],['institution','机构人物'],['close','亲近之人'],['absent','去向已远']]){

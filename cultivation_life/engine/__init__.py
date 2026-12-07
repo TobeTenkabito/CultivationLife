@@ -1394,7 +1394,7 @@ class GameEngine:
             holder.pop('contemplation', None)
             game.active_trial = dict(kind='soul_contemplation', cause=cause, event_ids=['EVT_SOUL_CONTEMPLATION'])
             template = dict(self.events_by_id['EVT_SOUL_CONTEMPLATION'])
-            template['body'] = f"围绕【{soul.catalog()['causes'][cause]}】完成一单位照魂。此为内景试炼，不改写真实经历。选择归真道路后蓝图永久锁定，领悟另付正常费用。" + template['body']
+            template['body'] = f"你以内景照见【{soul.catalog()['causes'][cause]}】，已修满一个行动单位。归真道路一经选定便不能更改，领悟时另需付费。" + template['body']
             game.pending_event = self._instantiate_event(template, game, rng)
         game.rng_state = encode_rng(rng)
         game.updated_at = now_iso()

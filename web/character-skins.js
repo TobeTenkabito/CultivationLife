@@ -32,7 +32,7 @@ window.CharacterSkins = (() => {
   document.getElementById('player-details-dialog').addEventListener('close', () => section.close());
   function draw() {
     const state = current.player.character_skins || {};
-    help.textContent = state.blocked ? '寄身、附身或变化期间暂不能切换。' : '随时换回曾经解锁的形貌，修为与战力保持原值。';
+    help.textContent = state.blocked ? '寄身、附身或变化期间暂不能切换。' : '选一套形貌换上。';
     gallery.replaceChildren();
     const options = [{id: '', name: '随成长变化'}, ...(state.available || []),
       ...(state.locked || []).map(skin => ({...skin, locked: true}))];

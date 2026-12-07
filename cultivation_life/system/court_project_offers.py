@@ -96,6 +96,6 @@ def deliver(game,row):
         from .npc_development.service import apply
         target,_=training(game,offer['target'],row['cargo'])
         return apply(game,'npc',offer['target'],'cultivation','material',1,_target=target,stock=row['cargo'])
-    if offer['policy']=='service':return '原庙公开与新增护民成果已核验；原神位、香火、产权及个人投入保持原规则。'
+    if offer['policy']=='service':return '庙门已开。护民事迹经查属实，准予交差。'
     from .court_bureau_projects import deliver as original
     return original(game,row)

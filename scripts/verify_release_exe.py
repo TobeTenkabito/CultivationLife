@@ -56,6 +56,12 @@ def verify(with_dlc):
                     assert isinstance(player['player']['traits'], list)
                     assert player['player']['traits'] == repeat['player']['traits']
                     assert 'traits' in player['player']['attribute_setup']
+                    assert all('multiplier' in part for source in player['player']['attack_preview'] for part in source['elements'])
+                    assert any(set(n.get('known_profile', {})) == {'traits', 'artifacts', 'techniques', 'valuables'}
+                               for n in player['world_npcs'])
+                    for asset in ('person-pages.js', 'person-pages.css', 'npc-mentions.js'):
+                        with urllib.request.urlopen(base+'/'+asset, timeout=10) as response:
+                            assert response.read() == (ROOT/'web'/asset).read_bytes()
                 sent = submit('/'+player['id']+'/dungeon-action', action='ask_location', actor_id='xiang_zhili',
                               world='human', expected_age=player['player']['age'])
                 letter = sent['dungeons']['mail'][-1]

@@ -1574,6 +1574,11 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                 python(assetText("dungeon_release.py")+"\nfrom cultivation_life import server\nprepare_dungeon_player(server.ENGINE,"+JSONObject.quote(id)+")");
                 async("loadGame("+JSONObject.quote(id)+")");
                 tapSelector(".hud-identity");
+                tapSelector("[data-profile-page=combat]");
+                waitForJs("document.querySelector('#profile-damage-total').innerText.includes('点') && document.querySelector('#profile-attributes .attribute-track').getBoundingClientRect().width>0","Native elemental damage and resistance bars");
+                tapSelector(".attack-details summary");
+                waitForJs("document.querySelector('#profile-attacks').getBoundingClientRect().height>0","Attack sources expanded");
+                tapSelector("[data-profile-page=traits]");
                 waitForJs("Array.isArray(game.player.traits)&&!!game.player.attribute_setup&&document.querySelector('#personal-traits').innerText.length>0","Loaded character traits");
                 tapSelector("[data-close-dialog=player-details-dialog]");
                 result.putString("trait_scope","open-character-read-traits-and-attribute-setup");

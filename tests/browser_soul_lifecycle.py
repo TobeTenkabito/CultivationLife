@@ -83,6 +83,7 @@ def main():
                     assert page.locator('[data-soul-action=leave]').is_disabled()
                     page.locator('#secret-art-toggle').click()
                     page.locator('.hud-identity').click()
+                    page.locator('[data-profile-page=practice]').click()
                     page.locator('[data-soul-action=return]').click();page.wait_for_function('!busy&&game.soul.mode==="普通"')
                     page.locator('[data-close-dialog=player-details-dialog]').click()
                     navigation_locator(page,'[data-panel-target=secret-art]').click()
@@ -138,6 +139,7 @@ def main():
                                 raise AssertionError((theme,width))
                             if theme=='light':page.screenshot(path=str(output/f'nascent-{width}.png'))
                     page.locator('#nascent-toggle').click();page.locator('.hud-identity').click()
+                    page.locator('[data-profile-page=practice]').click()
                     assert page.locator('#soul-details progress').count()==2
                     assert page.locator('#player-details-dialog').evaluate('n=>n.scrollWidth<=n.clientWidth+2')
                     page.screenshot(path=str(output/'details-320.png'))
@@ -188,6 +190,7 @@ def main():
                         page.evaluate('async id=>loadGame(id)',crisis.id)
                         page.wait_for_function('!busy&&game.soul.crisis==="possession"')
                         page.locator('.hud-identity').click()
+                        page.locator('[data-profile-page=practice]').click()
                         resist=page.locator('#soul-details [data-soul-action=resist]')
                         assert resist.is_enabled()
                         page.evaluate('renderButtons()');assert resist.is_enabled()

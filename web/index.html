@@ -80,37 +80,73 @@
 
     <section id="game-screen" class="game-grid hidden">
       <aside class="paper character-card">
-        <div class="character-head"><div class="avatar" id="avatar">修</div><div><h2 id="player-name"></h2><p id="player-subtitle"></p></div></div>
-        <div class="realm"><span>当前境界</span><strong id="realm-name"></strong><small id="age-line"></small><small id="tribulation-line" class="tribulation-line hidden"></small></div>
-        <div class="meter-block"><div><span>机缘</span><b id="opportunity-text"></b></div><div class="meter gold"><i id="opportunity-bar"></i></div></div>
-        <div id="qi-mastery" class="qi-mastery" aria-label="四气经验等级"></div>
-        <details class="art-mastery compact-library"><summary>百艺经验</summary><div id="art-mastery" class="art-mastery-grid"></div></details>
-        <div class="meter-block"><div><span>HP</span><b id="hp-text"></b></div><div class="meter red"><i id="hp-bar"></i></div></div>
-        <div class="meter-block"><div><span id="mp-label">MP</span><b id="mp-text"></b></div><div id="mp-meter" class="meter blue"><i id="mp-bar"></i></div></div>
-        <dl class="stats">
-          <div><dt>战斗力</dt><dd id="combat-power" tabindex="0"></dd></div>
-          <div><dt>因果</dt><dd id="karma"></dd></div>
-          <div><dt>煞气</dt><dd id="sha-qi"></dd></div>
-          <div><dt>威名</dt><dd id="renown" title="实力与已确认事迹形成的威望"></dd></div>
-          <div><dt>凶名</dt><dd id="infamy"></dd></div>
-          <div><dt>组队战力</dt><dd id="battle-power"></dd></div>
-          <div id="heart-demon-stat" class="hidden"><dt>心魔 Debug</dt><dd id="heart-demon"></dd></div>
-          <div><dt>有效因果</dt><dd id="effective-karma"></dd></div>
-          <div><dt>特质与护身</dt><dd id="personal-traits"></dd></div>
-          <div><dt>主修功法</dt><dd id="technique"></dd></div>
-          <div><dt>机缘效率</dt><dd id="root-efficiency"></dd></div>
-          <div><dt>气环境</dt><dd id="qi-environment"></dd></div>
-          <div><dt>炼体</dt><dd id="body-training"></dd></div>
-          <div><dt>神识</dt><dd id="divine-sense"></dd></div>
-          <div id="immortal-power-stat" class="hidden"><dt>仙灵力</dt><dd id="immortal-power-state"></dd></div>
-          <div id="ghost-erosion-stat" class="hidden"><dt>魂蚀率</dt><dd id="ghost-erosion"></dd></div>
-          <div id="ghost-wangsheng-stat" class="hidden"><dt>往生</dt><dd id="ghost-wangsheng"></dd></div>
-          <div><dt>种族</dt><dd id="player-race"></dd></div>
-          <div><dt>性别</dt><dd id="player-gender"></dd></div>
-        </dl>
-        <details class="techniques compact-library"><summary>功法配置 <span id="equipped-technique-count"></span></summary><div id="duel-technique-panel"></div><div id="technique-list"></div></details>
-        <details class="technique-library compact-library"><summary>已悟功法 <span id="known-technique-count"></span></summary><div id="known-technique-list"></div></details>
-        <div class="wanted"><h3>势力敌对</h3><div id="wanted-list"></div></div>
+        <nav id="profile-nav" aria-label="人物详情分页">
+          <button type="button" data-profile-page="overview" aria-controls="profile-overview" aria-pressed="true">概况</button>
+          <button type="button" data-profile-page="combat" aria-controls="profile-combat" aria-pressed="false">斗法</button>
+          <button type="button" data-profile-page="traits" aria-controls="profile-traits" aria-pressed="false">特质</button>
+          <button type="button" data-profile-page="practice" aria-controls="profile-practice" aria-pressed="false">修持</button>
+        </nav>
+        <section id="profile-overview" class="profile-page" aria-label="概况">
+          <div class="character-head"><div class="avatar" id="avatar">修</div><div><h2 id="player-name"></h2><p id="player-subtitle"></p></div></div>
+          <div class="realm"><span>当前境界</span><strong id="realm-name"></strong><small id="age-line"></small><small id="tribulation-line" class="tribulation-line hidden"></small></div>
+          <div class="profile-vitals">
+          <div class="meter-block"><div><span>机缘</span><b id="opportunity-text"></b></div><div class="meter gold"><i id="opportunity-bar"></i></div></div>
+          <div class="meter-block"><div><span>气血</span><b id="hp-text"></b></div><div class="meter red"><i id="hp-bar"></i></div></div>
+          <div class="meter-block"><div><span id="mp-label">MP</span><b id="mp-text"></b></div><div id="mp-meter" class="meter blue"><i id="mp-bar"></i></div></div>
+          </div>
+          <dl class="stats">
+            <div><dt>种族</dt><dd id="player-race"></dd></div>
+            <div><dt>性别</dt><dd id="player-gender"></dd></div>
+            <div><dt>机缘效率</dt><dd id="root-efficiency"></dd></div>
+          </dl>
+          <details class="compact-library"><summary>声望与因果</summary>
+          <dl class="stats">
+            <div><dt>威名</dt><dd id="renown" title="实力与已确认事迹形成的威望"></dd></div>
+            <div><dt>凶名</dt><dd id="infamy"></dd></div>
+            <div><dt>因果</dt><dd id="karma"></dd></div>
+            <div><dt>有效因果</dt><dd id="effective-karma"></dd></div>
+            <div><dt>煞气</dt><dd id="sha-qi"></dd></div>
+            <div id="heart-demon-stat" class="hidden"><dt>心魔 Debug</dt><dd id="heart-demon"></dd></div>
+          </dl>
+          <div class="wanted"><h3>势力敌对</h3><div id="wanted-list"></div></div>
+          </details>
+        </section>
+        <section id="profile-combat" class="profile-page" aria-label="斗法" hidden>
+          <dl class="stats">
+            <div><dt>战斗力</dt><dd id="combat-power" tabindex="0"></dd></div>
+            <div><dt>组队战力</dt><dd id="battle-power"></dd></div>
+          </dl>
+          <section class="profile-block combat-attributes" aria-labelledby="attribute-heading">
+            <div class="attribute-heading"><h3 id="attribute-heading">属性攻防</h3><span>伤害合计 <strong id="profile-damage-total"></strong></span></div>
+            <p class="attribute-basis" id="profile-damage-basis"></p>
+            <table class="attribute-table" aria-labelledby="attribute-heading" aria-describedby="profile-damage-basis">
+              <thead><tr><th scope="col">属性</th><th scope="col">伤害（点）</th><th scope="col">抵抗</th></tr></thead>
+              <tbody id="profile-attributes"></tbody>
+            </table>
+            <small id="profile-zero-attributes"></small>
+            <details class="attack-details"><summary>出手明细</summary><div id="profile-attacks"></div></details>
+          </section>
+          <div id="profile-wards" class="profile-wards"></div>
+        </section>
+        <section id="profile-traits" class="profile-page" aria-label="特质" hidden>
+          <h3>所具特质</h3>
+          <div id="personal-traits"></div>
+        </section>
+        <section id="profile-practice" class="profile-page" aria-label="修持" hidden>
+          <dl class="stats">
+            <div><dt>主修功法</dt><dd id="technique"></dd></div>
+            <div><dt>炼体</dt><dd id="body-training"></dd></div>
+            <div><dt>神识</dt><dd id="divine-sense"></dd></div>
+            <div><dt>气环境</dt><dd id="qi-environment"></dd></div>
+            <div id="immortal-power-stat" class="hidden"><dt>仙灵力</dt><dd id="immortal-power-state"></dd></div>
+            <div id="ghost-erosion-stat" class="hidden"><dt>魂蚀率</dt><dd id="ghost-erosion"></dd></div>
+            <div id="ghost-wangsheng-stat" class="hidden"><dt>往生</dt><dd id="ghost-wangsheng"></dd></div>
+          </dl>
+          <details class="techniques compact-library"><summary>功法配置 <span id="equipped-technique-count"></span></summary><div id="duel-technique-panel"></div><div id="technique-list"></div></details>
+          <details class="technique-library compact-library"><summary>已悟功法 <span id="known-technique-count"></span></summary><div id="known-technique-list"></div></details>
+          <div id="qi-mastery" class="qi-mastery" aria-label="四气经验等级"></div>
+          <details class="art-mastery compact-library"><summary>百艺经验</summary><div id="art-mastery" class="art-mastery-grid"></div></details>
+        </section>
       </aside>
 
       <section class="main-column">
@@ -634,7 +670,7 @@
     <p class="theme-save-status" role="status" aria-live="polite"></p>
   </dialog>
   <dialog id="player-details-dialog" class="appearance-dialog player-details-dialog" aria-labelledby="player-details-title">
-    <div class="dialog-heading"><div><p class="eyebrow">此身道途</p><h2 id="player-details-title">人物详情</h2></div><button type="button" data-close-dialog="player-details-dialog">返回主界面</button></div>
+    <div class="dialog-heading"><div><h2 id="player-details-title">人物详情</h2></div><button type="button" data-close-dialog="player-details-dialog">返回主界面</button></div>
     <div id="player-details-content"></div>
   </dialog>
   <div id="theme-feedback" aria-hidden="true"></div>
@@ -806,6 +842,9 @@
   <script src="/building-affairs.js?v=governorship-1"></script>
   <script src="/immortal-navigation.js?v=361"></script>
   <script src="/race-council.js"></script>
+  <link rel="stylesheet" href="/person-pages.css?v=2">
+  <script src="/person-pages.js?v=2"></script>
+  <script src="/npc-mentions.js?v=1"></script>
   <script src="/app.js?v=race-council-1"></script>
   <script src="/save-transfer.js?v=1.45.0"></script>
 </body>

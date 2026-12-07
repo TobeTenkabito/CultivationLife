@@ -11,7 +11,6 @@ from typing import Any
 from ...content_registry import (
     FACTION_REWARDS,
     FACTION_SYSTEMS,
-    ITEM_CATALOG,
     PATH_NAMES,
     RACE_DEFINITIONS,
     WORLD_SYSTEMS,
@@ -196,17 +195,9 @@ def _public_faction(deps: FactionViewDependencies, game: GameState) -> dict[str,
         perception = deps._npc_cultivation_perception(game, npc)
         entry["combat_power"] = perception["display_power"] or deps._npc_power(npc)
         entry["breakthrough_chance"] = deps._npc_breakthrough_probability(npc)
-        entry["treasure_name"] = ITEM_CATALOG[npc.treasure_item_id].name if npc.treasure_item_id in ITEM_CATALOG else None
-        from ...system.combat_loadout import public_loadout
-        from ...system.npc_trait_view import visible_traits
-        entry.pop("trait_state", None)
-        if perception.get("revealed", True):
-            entry["traits"] = visible_traits(game, npc)
-        if not perception.get('revealed', True):
-            entry.pop('technique_levels', None)
-            entry.pop('technique_slots', None)
-        entry.update(public_loadout(game, npc) if perception.get('revealed', True) else
-                     dict(main_technique_name=None, combat_artifact_name=None))
+        from ...system.npc_trait_view import known_profile
+        entry["known_profile"] = known_profile(game, npc if perception.get("revealed", True) else None)
+        entry.update(treasure_name=None, combat_artifact_name=None, learned_techniques=None)
         entry["in_party"] = any(member.get("id") == npc.id for member in player.party)
         entry["can_invite_party"] = bool(
             not entry["in_party"]

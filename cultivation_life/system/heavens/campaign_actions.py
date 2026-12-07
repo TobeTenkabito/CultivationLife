@@ -161,7 +161,7 @@ def complete(deps, game, task, rng):
         row['aid'] = dict(status='declined', authorization=None, material=None, progress=0, duration=16,
                           spent=0, refunded=AID_BUDGET, owner='donor', last_year=now,
                           notice_progress=0, notice_delivered=False)
-        campaign.report(game, 'aid', '你婉拒了此次有限物资援助；不会因此获得另一份储备或替代援军。', now)
+        campaign.report(game, 'aid', '你谢过来使，婉拒了这批物资。', now)
 
 
 def project(deps, game):
@@ -177,11 +177,14 @@ def project(deps, game):
         result['gate'] = dict(state=row['gate']['state'], target_progress=row['gate']['target_progress'],
                               duration=BUILD_YEARS, stability=row['gate']['stability'])
         from ...relationship_records import find_person
-        from ..npc_trait_view import visible_traits
-        result['people'] = [dict(id=u['person_id'], name=deps.campaign_facts(game, u)['name'],
-                                traits=visible_traits(game, find_person(game, u['person_id'])),
-                                side='本地守备' if u['faction_id'] != SOURCE else '来方驻守')
-                            for u in row['units'] if u['observed'] and located(deps, game, u, 'human', TARGET_SITE)]
+        from ..npc_trait_view import known_profile
+        result['people'] = []
+        for unit in row['units']:
+            if unit['observed'] and located(deps, game, unit, 'human', TARGET_SITE):
+                profile = known_profile(game, find_person(game, unit['person_id']))
+                result['people'].append(dict(id=unit['person_id'], name=deps.campaign_facts(game, unit)['name'],
+                        known_profile=profile, traits=profile['traits'],
+                        side='本地守备' if unit['faction_id'] != SOURCE else '来方驻守'))
     if row['aid']:
         # Public application facts are kept; distant transport clocks and offices are not.
         aid = row['aid']

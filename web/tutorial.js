@@ -120,7 +120,7 @@
     const entry=document.querySelector(step.target)?.dataset.panelTarget;
     if(entry&&!interfaceGuide)window.GameNavigation?.reveal(entry);
     if(['handbook','ui_handbook'].includes(guideInfo()?.step))resetHandbookFilter();
-    if(step.context==='details'){if(!$('#player-details-dialog').open)$('#player-details-dialog').showModal();}
+    if(step.context==='details'){window.PersonPages.reveal(document.querySelector(step.target));if(!$('#player-details-dialog').open)$('#player-details-dialog').showModal();}
     else if(['living','daily'].includes(step.context))$(`#tab-${step.context}`).click();
     else if(step.context&&!$(`#${step.context}-card`).classList.contains('panel-open'))UtilityPanels.open(step.context);
     if(!interfaceGuide&&['equip','art_result'].includes(data.tutorial.guide.step))$('.technique-library').open=true;

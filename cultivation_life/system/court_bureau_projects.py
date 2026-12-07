@@ -91,7 +91,7 @@ def deliver(game,job):
         if bill['token']!=offer['building_token']:raise ValueError('原工程报价已经变化，请交接余款与公物')
         from .building_destruction import rebuild
         rebuild(game,row,None,payer=job['wallet'],stock=job['cargo']);job['engineering']=bill['coins']
-        return '原公开城市复建，沿原规则回到一级；旧权属和活动次数保留。'
+        return '城池在原址重建为一级城，仍归旧主。已用的活动次数照旧。'
     if kind=='works':
         market=local_market(game)
         if not market or market['id']!=offer['destination_market']:raise ValueError('原交付市场已失效')

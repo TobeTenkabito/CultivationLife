@@ -34,6 +34,7 @@
     for(const n of data.targets){
       const b=el('button',null,'npc-development-person');b.type='button';b.dataset.targetId=n.id;b.setAttribute('aria-pressed',String(selected===`${n.kind}:${n.id}`));
       const img=n.portrait&&window.NpcArt?.image(n.portrait,'portrait',null,true);if(img)b.append(img);
+      window.NpcMentions?.scope(b,n);
       const text=el('span',n.name);text.append(el('small',n.relations.join(' · ')));b.append(text);b.onclick=()=>{selected=`${n.kind}:${n.id}`;paint();};list.append(b);
     }
     window.PanelPages?.paginate(list,{key:'npc-development-targets',label:'培养对象',size:()=>innerWidth<=600?2:5,activeIndex:data.targets.findIndex(n=>selected===`${n.kind}:${n.id}`)});
@@ -41,6 +42,7 @@
     const n=data.targets.find(r=>`${r.kind}:${r.id}`===selected);
     if(!n){detail.append(el('p','此人当前不具备培养关系，或已离开培养名册。'));return;}
     const profile=el('div',null,'npc-development-profile'),art=el('div',null,'npc-development-art'),info=el('div');
+    window.NpcMentions?.scope(profile,n);
     const figure=n.portrait&&window.NpcArt?.image(n.portrait,'figure',null,true);
     if(figure){const b=el('button');b.type='button';b.setAttribute('aria-label',`查看${n.name}完整立绘`);b.append(figure);b.onclick=()=>window.NpcArt.open(n.portrait,true);art.append(b);}
     else art.append(el('p','暂无适用形象','muted'));

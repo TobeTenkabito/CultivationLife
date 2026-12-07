@@ -82,7 +82,7 @@ def act(engine, game_id, action, npc_id='', rank='', rival_id=''):
         item_id = next((key for key, count in inventory.items() if count > 0 and key in ITEM_CATALOG), None)
         treasure = not item_id and npc.treasure_item_id in ITEM_CATALOG and not npc.treasure_looted
         if treasure: item_id = npc.treasure_item_id
-        if not item_id: raise ValueError('弟子暂无实际贡物，不会凭空生成收益')
+        if not item_id: raise ValueError('弟子眼下没有可交的贡物。')
         row = school.admit(game, 'player', npc_id)
         if treasure:
             npc.treasure_looted = True
