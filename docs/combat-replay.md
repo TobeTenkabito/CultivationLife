@@ -96,8 +96,12 @@ alpha.3 正式接入邻域回放。`voisinage.animation` 记录真实建立的�
 
 ## 关键验证
 
+v3.18.0 的主角战斗回放使用 180 套六姿图。每套图由本体或提供该形貌的 DLC 登记，六帧共用足底锚点。战前记录形貌与动作编号；多种早期狐形共用动作时，按当时的形貌取图。先前只记录动作编号的战报使用该动作的默认画稿。普通交锋、邻域与装扮沿用各自的命中与发招时刻。
+
 - `python -m pytest tests/test_combat_replay.py tests/test_player_combat_system.py tests/test_domain_combat.py tests/test_combat_semantics.py tests/test_visual_release.py tests/test_pixel_assets.py tests/test_ui_preferences.py tests/test_save_transfer.py tests/test_base_game_version.py tests/test_release_212.py -q`
 - `python tests/browser_combat_replay.py`：真实猎杀按钮／提交、三类对手、真实态势终值、人物对阵、本命图标、关闭／重开／重播、四种宽度与存档／RNG不变。
+- 新战报中的普通成年修士和同行修士使用 20 套斗法画稿。选图先取对应流派和性别，同场有重复时再从同级候选中分配。魔修借用其他衣装时仍保留魔修的施法和护体动作。专属外观按原登记选取，旧战报仍按战前记录的外观播放。
+- `python tests/browser_duelist_cast.py`：20 位成年修士各有出招和倒地帧图，战败后停在各自的伏地姿势。20 种术法共用一张图集。浏览器用同一条施法记录核对玩家、同伴及两位敌方修士的实际绘制，并检查全部倒地片段。
 - `python tests/browser_events_212.py` 与三个合同／依赖／文档门禁。
 - `python -m pytest tests/test_visual_selection.py tests/test_combat_replay.py -q`：通用无副作用选择策略、合法集合耗尽才复用、来源性别、实际名单上限、帧哈希与解码上界。
 - `python tests/browser_combat_groups.py`：七组真实多人结算及三组真实败方随行阵容、1对3／3对1／3对3、四宽度接触和倒地边界、六种单／多人地形选图与人工条件叠层、总态势、无接口／写档和释放检查；覆盖五套随行单位倒地与胜方攻击衔接，输出 `build/combat-replay/groups/`。测试过程使用隔离档，不修写原档。

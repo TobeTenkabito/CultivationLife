@@ -6777,6 +6777,9587 @@
       "requires": [
         "official.monster-bloodlines"
       ]
+    },
+    "combat.hero-art.ape-integration-new-ancestor-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-integration-new-ancestor-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "192d20628f9a4472552d6ecfe4d576e770f6dd311933ed2fa207b9255fefec49",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-integration-new-ancestor-female",
+      "hero_form": "actor.monster.ape-integration-new-ancestor-female",
+      "rects": [
+        [
+          67,
+          26,
+          153,
+          199,
+          67,
+          26
+        ],
+        [
+          335,
+          29,
+          193,
+          196,
+          47,
+          29
+        ],
+        [
+          616,
+          43,
+          208,
+          182,
+          40,
+          43
+        ],
+        [
+          906,
+          48,
+          204,
+          177,
+          42,
+          48
+        ],
+        [
+          1183,
+          89,
+          225,
+          136,
+          31,
+          89
+        ],
+        [
+          1445,
+          152,
+          278,
+          73,
+          5,
+          152
+        ]
+      ],
+      "release_point": [
+        236,
+        85
+      ]
+    },
+    "combat.hero-art.ape-integration-new-ancestor-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-integration-new-ancestor-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "4cb7aee637304edebf797db6a1d0d90231f2bdc9ec1dd93a98ed6b0fade9595d",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-integration-new-ancestor-male",
+      "hero_form": "actor.monster.ape-integration-new-ancestor-male",
+      "rects": [
+        [
+          53,
+          17,
+          182,
+          208,
+          53,
+          17
+        ],
+        [
+          340,
+          31,
+          183,
+          194,
+          52,
+          31
+        ],
+        [
+          609,
+          25,
+          221,
+          200,
+          33,
+          25
+        ],
+        [
+          917,
+          54,
+          182,
+          171,
+          53,
+          54
+        ],
+        [
+          1197,
+          95,
+          198,
+          130,
+          45,
+          95
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        242,
+        69
+      ]
+    },
+    "combat.hero-art.ape-integration-primordial-battle-ancestor-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-integration-primordial-battle-ancestor-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "f9548aca9d22b7742d154ccf4e54f6e992271e1a51353b7532cdaae47522fca6",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-integration-primordial-battle-ancestor-female",
+      "hero_form": "actor.monster.ape-integration-primordial-battle-ancestor-female",
+      "rects": [
+        [
+          55,
+          17,
+          177,
+          208,
+          55,
+          17
+        ],
+        [
+          347,
+          25,
+          170,
+          200,
+          59,
+          25
+        ],
+        [
+          611,
+          30,
+          218,
+          195,
+          35,
+          30
+        ],
+        [
+          917,
+          46,
+          182,
+          179,
+          53,
+          46
+        ],
+        [
+          1190,
+          89,
+          211,
+          136,
+          38,
+          89
+        ],
+        [
+          1445,
+          160,
+          278,
+          65,
+          5,
+          160
+        ]
+      ],
+      "release_point": [
+        240,
+        71
+      ]
+    },
+    "combat.hero-art.ape-integration-primordial-battle-ancestor-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-integration-primordial-battle-ancestor-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "956d8f4940cc60a4e9a2bb6466835c841d7f3aa4f6718016fa273a8271d2a771",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-integration-primordial-battle-ancestor-male",
+      "hero_form": "actor.monster.ape-integration-primordial-battle-ancestor-male",
+      "rects": [
+        [
+          54,
+          17,
+          179,
+          208,
+          54,
+          17
+        ],
+        [
+          335,
+          32,
+          193,
+          193,
+          47,
+          32
+        ],
+        [
+          601,
+          32,
+          238,
+          193,
+          25,
+          32
+        ],
+        [
+          915,
+          40,
+          186,
+          185,
+          51,
+          40
+        ],
+        [
+          1193,
+          95,
+          205,
+          130,
+          41,
+          95
+        ],
+        [
+          1445,
+          160,
+          278,
+          65,
+          5,
+          160
+        ]
+      ],
+      "release_point": [
+        252,
+        71
+      ]
+    },
+    "combat.hero-art.ape-low-ancient-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-ancient-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "90eb0576161423b81c635bb721c0f27658772bae91d8a2b940b6e764272f811f",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-ancient-female",
+      "hero_form": "actor.monster.ape-low-ancient-female",
+      "rects": [
+        [
+          64,
+          23,
+          159,
+          202,
+          64,
+          23
+        ],
+        [
+          356,
+          17,
+          152,
+          208,
+          68,
+          17
+        ],
+        [
+          612,
+          35,
+          216,
+          190,
+          36,
+          35
+        ],
+        [
+          917,
+          40,
+          182,
+          185,
+          53,
+          40
+        ],
+        [
+          1198,
+          92,
+          196,
+          133,
+          46,
+          92
+        ],
+        [
+          1445,
+          154,
+          278,
+          71,
+          5,
+          154
+        ]
+      ],
+      "release_point": [
+        242,
+        79
+      ]
+    },
+    "combat.hero-art.ape-low-ancient-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-ancient-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "924bf83759f349d8780e9a3a0dd7b38d6411a285e528851c960139ecb3de9e88",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-ancient-male",
+      "hero_form": "actor.monster.ape-low-ancient-male",
+      "rects": [
+        [
+          72,
+          17,
+          144,
+          208,
+          72,
+          17
+        ],
+        [
+          354,
+          19,
+          156,
+          206,
+          66,
+          19
+        ],
+        [
+          613,
+          42,
+          213,
+          183,
+          37,
+          42
+        ],
+        [
+          932,
+          29,
+          152,
+          196,
+          68,
+          29
+        ],
+        [
+          1196,
+          89,
+          200,
+          136,
+          44,
+          89
+        ],
+        [
+          1445,
+          151,
+          278,
+          74,
+          5,
+          151
+        ]
+      ],
+      "release_point": [
+        236,
+        78
+      ]
+    },
+    "combat.hero-art.ape-low-earthshaker-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-earthshaker-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "73889e59686813b8fa571dca373eed4039c45782eac5599ce1366e439240758d",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-earthshaker-female",
+      "hero_form": "actor.monster.ape-low-earthshaker-female",
+      "rects": [
+        [
+          65,
+          17,
+          158,
+          208,
+          65,
+          17
+        ],
+        [
+          350,
+          19,
+          164,
+          206,
+          62,
+          19
+        ],
+        [
+          610,
+          29,
+          219,
+          196,
+          34,
+          29
+        ],
+        [
+          922,
+          32,
+          171,
+          193,
+          58,
+          32
+        ],
+        [
+          1212,
+          82,
+          168,
+          143,
+          60,
+          82
+        ],
+        [
+          1445,
+          152,
+          278,
+          73,
+          5,
+          152
+        ]
+      ],
+      "release_point": [
+        245,
+        87
+      ]
+    },
+    "combat.hero-art.ape-low-earthshaker-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-earthshaker-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "cf2821c6eb605c3426054b1765d91b78daac052c38c05fa49540d0cd64a07c86",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-earthshaker-male",
+      "hero_form": "actor.monster.ape-low-earthshaker-male",
+      "rects": [
+        [
+          69,
+          17,
+          150,
+          208,
+          69,
+          17
+        ],
+        [
+          352,
+          20,
+          160,
+          205,
+          64,
+          20
+        ],
+        [
+          616,
+          27,
+          208,
+          198,
+          40,
+          27
+        ],
+        [
+          923,
+          33,
+          169,
+          192,
+          59,
+          33
+        ],
+        [
+          1195,
+          88,
+          202,
+          137,
+          43,
+          88
+        ],
+        [
+          1445,
+          158,
+          278,
+          67,
+          5,
+          158
+        ]
+      ],
+      "release_point": [
+        233,
+        74
+      ]
+    },
+    "combat.hero-art.ape-low-forest-sage-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-forest-sage-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1482053c0af693d9c9ce44f2da5d85e8f13d385a866cd980400dba72d45534bb",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-forest-sage-female",
+      "hero_form": "actor.monster.ape-low-forest-sage-female",
+      "rects": [
+        [
+          63,
+          17,
+          162,
+          208,
+          63,
+          17
+        ],
+        [
+          344,
+          21,
+          175,
+          204,
+          56,
+          21
+        ],
+        [
+          613,
+          35,
+          214,
+          190,
+          37,
+          35
+        ],
+        [
+          926,
+          28,
+          163,
+          197,
+          62,
+          28
+        ],
+        [
+          1186,
+          77,
+          220,
+          148,
+          34,
+          77
+        ],
+        [
+          1445,
+          142,
+          278,
+          83,
+          5,
+          142
+        ]
+      ],
+      "release_point": [
+        239,
+        75
+      ]
+    },
+    "combat.hero-art.ape-low-forest-sage-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-forest-sage-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e6e8198061f0e2eaa48aa99cd25dbe39beae0c022b3223969608473e22946fb1",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-forest-sage-male",
+      "hero_form": "actor.monster.ape-low-forest-sage-male",
+      "rects": [
+        [
+          62,
+          19,
+          163,
+          206,
+          62,
+          19
+        ],
+        [
+          350,
+          43,
+          163,
+          182,
+          62,
+          43
+        ],
+        [
+          610,
+          25,
+          220,
+          200,
+          34,
+          25
+        ],
+        [
+          929,
+          51,
+          158,
+          174,
+          65,
+          51
+        ],
+        [
+          1202,
+          95,
+          188,
+          130,
+          50,
+          95
+        ],
+        [
+          1445,
+          158,
+          278,
+          67,
+          5,
+          158
+        ]
+      ],
+      "release_point": [
+        241,
+        65
+      ]
+    },
+    "combat.hero-art.ape-low-king-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-king-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "375f08126e7ae4c8db186a5e2f6c005475c15b4123d7f4a5d6043f27380be4fa",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-king-female",
+      "hero_form": "actor.monster.ape-low-king-female",
+      "rects": [
+        [
+          59,
+          17,
+          170,
+          208,
+          59,
+          17
+        ],
+        [
+          342,
+          28,
+          180,
+          197,
+          54,
+          28
+        ],
+        [
+          610,
+          37,
+          219,
+          188,
+          34,
+          37
+        ],
+        [
+          912,
+          44,
+          191,
+          181,
+          48,
+          44
+        ],
+        [
+          1192,
+          81,
+          208,
+          144,
+          40,
+          81
+        ],
+        [
+          1445,
+          139,
+          278,
+          86,
+          5,
+          139
+        ]
+      ],
+      "release_point": [
+        241,
+        75
+      ]
+    },
+    "combat.hero-art.ape-low-king-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-king-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8eef4c0991077d090ab359d5667b8a5c039be378b9a4e8bca9632198912f4f85",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-king-male",
+      "hero_form": "actor.monster.ape-low-king-male",
+      "rects": [
+        [
+          60,
+          17,
+          167,
+          208,
+          60,
+          17
+        ],
+        [
+          341,
+          25,
+          181,
+          200,
+          53,
+          25
+        ],
+        [
+          611,
+          32,
+          217,
+          193,
+          35,
+          32
+        ],
+        [
+          912,
+          35,
+          191,
+          190,
+          48,
+          35
+        ],
+        [
+          1186,
+          78,
+          219,
+          147,
+          34,
+          78
+        ],
+        [
+          1445,
+          154,
+          278,
+          71,
+          5,
+          154
+        ]
+      ],
+      "release_point": [
+        241,
+        83
+      ]
+    },
+    "combat.hero-art.ape-low-mountain-king-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-mountain-king-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "74ac53c7e95e11ab72dcebea7efb742ee119efa32af5f706025eeb2f8377bc28",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-mountain-king-female",
+      "hero_form": "actor.monster.ape-low-mountain-king-female",
+      "rects": [
+        [
+          64,
+          17,
+          160,
+          208,
+          64,
+          17
+        ],
+        [
+          349,
+          38,
+          166,
+          186,
+          61,
+          38
+        ],
+        [
+          617,
+          22,
+          206,
+          203,
+          41,
+          22
+        ],
+        [
+          924,
+          41,
+          166,
+          183,
+          60,
+          41
+        ],
+        [
+          1198,
+          83,
+          196,
+          141,
+          46,
+          83
+        ],
+        [
+          1446,
+          159,
+          276,
+          65,
+          6,
+          159
+        ]
+      ],
+      "release_point": [
+        235,
+        64
+      ]
+    },
+    "combat.hero-art.ape-low-mountain-king-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-mountain-king-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "737f25e1512400ef529755ceac437e992ba6f8d3aa973aae5d54f9e901d514b7",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-mountain-king-male",
+      "hero_form": "actor.monster.ape-low-mountain-king-male",
+      "rects": [
+        [
+          66,
+          17,
+          155,
+          208,
+          66,
+          17
+        ],
+        [
+          341,
+          27,
+          182,
+          198,
+          53,
+          27
+        ],
+        [
+          607,
+          27,
+          226,
+          198,
+          31,
+          27
+        ],
+        [
+          920,
+          39,
+          176,
+          186,
+          56,
+          39
+        ],
+        [
+          1192,
+          82,
+          207,
+          143,
+          40,
+          82
+        ],
+        [
+          1446,
+          155,
+          275,
+          70,
+          6,
+          155
+        ]
+      ],
+      "release_point": [
+        246,
+        74
+      ]
+    },
+    "combat.hero-art.ape-low-self-ancestor-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-self-ancestor-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "f4f4572d138291235c031dc508bee04a6178cbd936465eb4c549ef0345fd2363",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-self-ancestor-female",
+      "hero_form": "actor.monster.ape-low-self-ancestor-female",
+      "rects": [
+        [
+          74,
+          17,
+          140,
+          208,
+          74,
+          17
+        ],
+        [
+          347,
+          21,
+          170,
+          204,
+          59,
+          21
+        ],
+        [
+          619,
+          31,
+          201,
+          194,
+          43,
+          31
+        ],
+        [
+          918,
+          31,
+          180,
+          194,
+          54,
+          31
+        ],
+        [
+          1197,
+          80,
+          198,
+          145,
+          45,
+          80
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        235,
+        80
+      ]
+    },
+    "combat.hero-art.ape-low-self-ancestor-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-self-ancestor-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "db29a505cfc88fc6b43454d0bdc6e0abbe4881b6476258955844874ebb86efa2",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-self-ancestor-male",
+      "hero_form": "actor.monster.ape-low-self-ancestor-male",
+      "rects": [
+        [
+          56,
+          17,
+          175,
+          208,
+          56,
+          17
+        ],
+        [
+          354,
+          28,
+          155,
+          197,
+          66,
+          28
+        ],
+        [
+          616,
+          25,
+          207,
+          200,
+          40,
+          25
+        ],
+        [
+          921,
+          44,
+          174,
+          181,
+          57,
+          44
+        ],
+        [
+          1197,
+          81,
+          197,
+          144,
+          45,
+          81
+        ],
+        [
+          1445,
+          158,
+          278,
+          67,
+          5,
+          158
+        ]
+      ],
+      "release_point": [
+        236,
+        67
+      ]
+    },
+    "combat.hero-art.ape-low-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-low-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b048257c4a0b72abb8974de90966a32ebf4b6f5407aa65b2876f378e47a1c98b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-low-spirit-shared",
+      "hero_form": "actor.monster.ape-low-spirit-shared",
+      "rects": [
+        [
+          53,
+          25,
+          181,
+          200,
+          53,
+          25
+        ],
+        [
+          354,
+          17,
+          156,
+          208,
+          66,
+          17
+        ],
+        [
+          600,
+          34,
+          239,
+          191,
+          24,
+          34
+        ],
+        [
+          930,
+          26,
+          155,
+          199,
+          66,
+          26
+        ],
+        [
+          1191,
+          97,
+          209,
+          128,
+          39,
+          97
+        ],
+        [
+          1445,
+          165,
+          278,
+          60,
+          5,
+          165
+        ]
+      ],
+      "release_point": [
+        255,
+        80
+      ]
+    },
+    "combat.hero-art.ape-nascent-mountain-sovereign-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-nascent-mountain-sovereign-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "2e11067cc2ec393d9c857d7833d399f6a4031b48fd3fe3ae96dc692afe62e324",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-nascent-mountain-sovereign-female",
+      "hero_form": "actor.monster.ape-nascent-mountain-sovereign-female",
+      "rects": [
+        [
+          55,
+          17,
+          177,
+          208,
+          55,
+          17
+        ],
+        [
+          338,
+          27,
+          187,
+          198,
+          50,
+          27
+        ],
+        [
+          609,
+          33,
+          222,
+          192,
+          33,
+          33
+        ],
+        [
+          919,
+          34,
+          178,
+          191,
+          55,
+          34
+        ],
+        [
+          1187,
+          88,
+          218,
+          137,
+          35,
+          88
+        ],
+        [
+          1445,
+          151,
+          278,
+          74,
+          5,
+          151
+        ]
+      ],
+      "release_point": [
+        244,
+        76
+      ]
+    },
+    "combat.hero-art.ape-nascent-mountain-sovereign-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-nascent-mountain-sovereign-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "6d9d3e04593eac579714929a97edb6a79391250d6a8f66c62404c5c55f1d53cd",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-nascent-mountain-sovereign-male",
+      "hero_form": "actor.monster.ape-nascent-mountain-sovereign-male",
+      "rects": [
+        [
+          64,
+          17,
+          160,
+          208,
+          64,
+          17
+        ],
+        [
+          347,
+          21,
+          169,
+          204,
+          59,
+          21
+        ],
+        [
+          614,
+          30,
+          212,
+          195,
+          38,
+          30
+        ],
+        [
+          936,
+          32,
+          143,
+          193,
+          72,
+          32
+        ],
+        [
+          1194,
+          81,
+          204,
+          144,
+          42,
+          81
+        ],
+        [
+          1445,
+          143,
+          278,
+          82,
+          5,
+          143
+        ]
+      ],
+      "release_point": [
+        241,
+        87
+      ]
+    },
+    "combat.hero-art.ape-nascent-primordial-sovereign-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-nascent-primordial-sovereign-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "52780d3b625df19d7c14f2eee353d687af1af1b369b54bc19bc49bfdf19f5b77",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-nascent-primordial-sovereign-female",
+      "hero_form": "actor.monster.ape-nascent-primordial-sovereign-female",
+      "rects": [
+        [
+          57,
+          17,
+          174,
+          208,
+          57,
+          17
+        ],
+        [
+          342,
+          20,
+          180,
+          205,
+          54,
+          20
+        ],
+        [
+          608,
+          34,
+          223,
+          191,
+          32,
+          34
+        ],
+        [
+          924,
+          31,
+          168,
+          194,
+          60,
+          31
+        ],
+        [
+          1199,
+          81,
+          194,
+          144,
+          47,
+          81
+        ],
+        [
+          1445,
+          159,
+          278,
+          66,
+          5,
+          159
+        ]
+      ],
+      "release_point": [
+        242,
+        70
+      ]
+    },
+    "combat.hero-art.ape-nascent-primordial-sovereign-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-nascent-primordial-sovereign-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "f8a8fe947731a3221f22d4245176d74337ef1d402236005dd64e880bd5ea7172",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-nascent-primordial-sovereign-male",
+      "hero_form": "actor.monster.ape-nascent-primordial-sovereign-male",
+      "rects": [
+        [
+          60,
+          17,
+          168,
+          208,
+          60,
+          17
+        ],
+        [
+          338,
+          33,
+          188,
+          192,
+          50,
+          33
+        ],
+        [
+          615,
+          41,
+          209,
+          184,
+          39,
+          41
+        ],
+        [
+          921,
+          32,
+          174,
+          193,
+          57,
+          32
+        ],
+        [
+          1190,
+          95,
+          212,
+          130,
+          38,
+          95
+        ],
+        [
+          1445,
+          158,
+          278,
+          67,
+          5,
+          158
+        ]
+      ],
+      "release_point": [
+        229,
+        101
+      ]
+    },
+    "combat.hero-art.ape-nascent-wisdom-sovereign-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-nascent-wisdom-sovereign-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "03a2536e2c40710f27d7899882c56f7ad948755a5708fc853c53e0561e0486fc",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-nascent-wisdom-sovereign-female",
+      "hero_form": "actor.monster.ape-nascent-wisdom-sovereign-female",
+      "rects": [
+        [
+          66,
+          46,
+          155,
+          179,
+          66,
+          46
+        ],
+        [
+          348,
+          47,
+          167,
+          178,
+          60,
+          47
+        ],
+        [
+          622,
+          54,
+          196,
+          171,
+          46,
+          54
+        ],
+        [
+          915,
+          50,
+          186,
+          175,
+          51,
+          50
+        ],
+        [
+          1205,
+          92,
+          182,
+          133,
+          53,
+          92
+        ],
+        [
+          1445,
+          154,
+          278,
+          71,
+          5,
+          154
+        ]
+      ],
+      "release_point": [
+        233,
+        98
+      ]
+    },
+    "combat.hero-art.ape-nascent-wisdom-sovereign-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/ape-nascent-wisdom-sovereign-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1a2ba93bee3eb4f8a5ecbd3ef819c1fc0430c16b1fcb36d14266c79b1c8f3b9a",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "ape-nascent-wisdom-sovereign-male",
+      "hero_form": "actor.monster.ape-nascent-wisdom-sovereign-male",
+      "rects": [
+        [
+          59,
+          17,
+          169,
+          208,
+          59,
+          17
+        ],
+        [
+          345,
+          35,
+          174,
+          190,
+          57,
+          35
+        ],
+        [
+          605,
+          37,
+          230,
+          188,
+          29,
+          37
+        ],
+        [
+          921,
+          51,
+          173,
+          174,
+          57,
+          51
+        ],
+        [
+          1196,
+          100,
+          200,
+          125,
+          44,
+          100
+        ],
+        [
+          1445,
+          148,
+          278,
+          77,
+          5,
+          148
+        ]
+      ],
+      "release_point": [
+        247,
+        79
+      ]
+    },
+    "combat.hero-art.aquatic-abyss-whale-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-abyss-whale-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e694a3c0dad5b47efeadbd3469d44b89c0a23bf8987fc13cecfbf7f3ffdc8561",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-abyss-whale-shared",
+      "hero_form": "actor.monster.aquatic-abyss-whale-shared",
+      "rects": [
+        [
+          25,
+          88,
+          238,
+          137,
+          25,
+          88
+        ],
+        [
+          313,
+          42,
+          238,
+          183,
+          25,
+          42
+        ],
+        [
+          585,
+          71,
+          270,
+          153,
+          9,
+          71
+        ],
+        [
+          894,
+          52,
+          228,
+          173,
+          30,
+          52
+        ],
+        [
+          1180,
+          76,
+          232,
+          149,
+          28,
+          76
+        ],
+        [
+          1450,
+          149,
+          266,
+          76,
+          10,
+          149
+        ]
+      ],
+      "release_point": [
+        270,
+        124
+      ]
+    },
+    "combat.hero-art.aquatic-dragon-koi-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-dragon-koi-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a8e17f5de63df2ebbb58a53a0754132be97de31804121cd6df2738d4eb16ba60",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-dragon-koi-shared",
+      "hero_form": "actor.monster.aquatic-dragon-koi-shared",
+      "rects": [
+        [
+          44,
+          43,
+          199,
+          182,
+          44,
+          43
+        ],
+        [
+          358,
+          54,
+          148,
+          171,
+          70,
+          54
+        ],
+        [
+          585,
+          92,
+          270,
+          133,
+          9,
+          92
+        ],
+        [
+          920,
+          49,
+          175,
+          176,
+          56,
+          49
+        ],
+        [
+          1188,
+          105,
+          215,
+          120,
+          36,
+          105
+        ],
+        [
+          1453,
+          145,
+          261,
+          80,
+          13,
+          145
+        ]
+      ],
+      "release_point": [
+        265,
+        150
+      ]
+    },
+    "combat.hero-art.aquatic-glacial-whale-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-glacial-whale-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "4b498c8af8253077fa5600e5586b95cb3da580e44874d2cede13e30b55a46291",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-glacial-whale-shared",
+      "hero_form": "actor.monster.aquatic-glacial-whale-shared",
+      "rects": [
+        [
+          35,
+          83,
+          217,
+          142,
+          35,
+          83
+        ],
+        [
+          326,
+          55,
+          211,
+          170,
+          38,
+          55
+        ],
+        [
+          585,
+          113,
+          270,
+          112,
+          9,
+          113
+        ],
+        [
+          897,
+          56,
+          221,
+          169,
+          33,
+          56
+        ],
+        [
+          1184,
+          79,
+          224,
+          146,
+          32,
+          79
+        ],
+        [
+          1450,
+          144,
+          267,
+          81,
+          10,
+          144
+        ]
+      ],
+      "release_point": [
+        266,
+        137
+      ]
+    },
+    "combat.hero-art.aquatic-golden-leaper-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-golden-leaper-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "57b329d0a1feda2393079b879e4a2dcc6e4a97945216437d8579a056b0d3c03c",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-golden-leaper-shared",
+      "hero_form": "actor.monster.aquatic-golden-leaper-shared",
+      "rects": [
+        [
+          32,
+          17,
+          224,
+          208,
+          32,
+          17
+        ],
+        [
+          349,
+          48,
+          166,
+          177,
+          61,
+          48
+        ],
+        [
+          589,
+          98,
+          261,
+          127,
+          13,
+          98
+        ],
+        [
+          908,
+          43,
+          199,
+          182,
+          44,
+          43
+        ],
+        [
+          1187,
+          98,
+          218,
+          127,
+          35,
+          98
+        ],
+        [
+          1451,
+          153,
+          265,
+          72,
+          11,
+          153
+        ]
+      ],
+      "release_point": [
+        265,
+        130
+      ]
+    },
+    "combat.hero-art.aquatic-integration-koi-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-integration-koi-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "5155c4940377064ab502774196f9b599f5db8f942df9ccc3e4833e50b78ac4e8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-integration-koi-female",
+      "hero_form": "actor.monster.aquatic-integration-koi-female",
+      "rects": [
+        [
+          49,
+          16,
+          189,
+          209,
+          49,
+          16
+        ],
+        [
+          339,
+          28,
+          186,
+          197,
+          51,
+          28
+        ],
+        [
+          607,
+          20,
+          225,
+          205,
+          31,
+          20
+        ],
+        [
+          909,
+          36,
+          197,
+          189,
+          45,
+          36
+        ],
+        [
+          1187,
+          82,
+          218,
+          143,
+          35,
+          82
+        ],
+        [
+          1446,
+          147,
+          275,
+          78,
+          6,
+          147
+        ]
+      ],
+      "release_point": [
+        240,
+        60
+      ]
+    },
+    "combat.hero-art.aquatic-integration-koi-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-integration-koi-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "91b389d401a4a14669dd21b5feef951552cdef662705fc50060d50697d5839ee",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-integration-koi-male",
+      "hero_form": "actor.monster.aquatic-integration-koi-male",
+      "rects": [
+        [
+          42,
+          18,
+          203,
+          207,
+          42,
+          18
+        ],
+        [
+          325,
+          15,
+          214,
+          210,
+          37,
+          15
+        ],
+        [
+          609,
+          27,
+          222,
+          198,
+          33,
+          27
+        ],
+        [
+          899,
+          35,
+          218,
+          190,
+          35,
+          35
+        ],
+        [
+          1181,
+          83,
+          229,
+          142,
+          29,
+          83
+        ],
+        [
+          1446,
+          137,
+          276,
+          88,
+          6,
+          137
+        ]
+      ],
+      "release_point": [
+        240,
+        67
+      ]
+    },
+    "combat.hero-art.aquatic-integration-kun-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-integration-kun-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "94e6352fa21015913b2f274eaf32e013377cd0fd5d8326c9a7967fcb95493854",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-integration-kun-female",
+      "hero_form": "actor.monster.aquatic-integration-kun-female",
+      "rects": [
+        [
+          62,
+          27,
+          164,
+          198,
+          62,
+          27
+        ],
+        [
+          340,
+          24,
+          184,
+          201,
+          52,
+          24
+        ],
+        [
+          605,
+          34,
+          229,
+          191,
+          29,
+          34
+        ],
+        [
+          915,
+          38,
+          185,
+          187,
+          51,
+          38
+        ],
+        [
+          1183,
+          81,
+          226,
+          144,
+          31,
+          81
+        ],
+        [
+          1445,
+          145,
+          278,
+          80,
+          5,
+          145
+        ]
+      ],
+      "release_point": [
+        238,
+        70
+      ]
+    },
+    "combat.hero-art.aquatic-integration-kun-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-integration-kun-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "2033b06c9e48180bf8b1cb6d99d7f03aef2735b98d7cb4ec2d793e22fa7171b2",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-integration-kun-male",
+      "hero_form": "actor.monster.aquatic-integration-kun-male",
+      "rects": [
+        [
+          61,
+          29,
+          166,
+          196,
+          61,
+          29
+        ],
+        [
+          333,
+          33,
+          197,
+          192,
+          45,
+          33
+        ],
+        [
+          609,
+          48,
+          221,
+          177,
+          33,
+          48
+        ],
+        [
+          912,
+          48,
+          192,
+          177,
+          48,
+          48
+        ],
+        [
+          1187,
+          95,
+          217,
+          130,
+          35,
+          95
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        238,
+        83
+      ]
+    },
+    "combat.hero-art.aquatic-integration-whale-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-integration-whale-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "6267d232d738e70d98c7bb5b2a8cfa3d601882bda13881e6284056b2282acc93",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-integration-whale-female",
+      "hero_form": "actor.monster.aquatic-integration-whale-female",
+      "rects": [
+        [
+          59,
+          17,
+          169,
+          208,
+          59,
+          17
+        ],
+        [
+          348,
+          24,
+          167,
+          201,
+          60,
+          24
+        ],
+        [
+          604,
+          25,
+          232,
+          200,
+          28,
+          25
+        ],
+        [
+          920,
+          51,
+          176,
+          174,
+          56,
+          51
+        ],
+        [
+          1192,
+          88,
+          208,
+          137,
+          40,
+          88
+        ],
+        [
+          1445,
+          152,
+          278,
+          73,
+          5,
+          152
+        ]
+      ],
+      "release_point": [
+        248,
+        83
+      ]
+    },
+    "combat.hero-art.aquatic-integration-whale-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-integration-whale-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "c285c47f987449a91fed5fb20197769d5e4dd7b4ac1cd7c29235c46b5fd958bb",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-integration-whale-male",
+      "hero_form": "actor.monster.aquatic-integration-whale-male",
+      "rects": [
+        [
+          59,
+          17,
+          170,
+          208,
+          59,
+          17
+        ],
+        [
+          333,
+          27,
+          197,
+          198,
+          45,
+          27
+        ],
+        [
+          601,
+          30,
+          238,
+          195,
+          25,
+          30
+        ],
+        [
+          906,
+          39,
+          203,
+          186,
+          42,
+          39
+        ],
+        [
+          1191,
+          83,
+          210,
+          142,
+          39,
+          83
+        ],
+        [
+          1445,
+          151,
+          278,
+          74,
+          5,
+          151
+        ]
+      ],
+      "release_point": [
+        250,
+        94
+      ]
+    },
+    "combat.hero-art.aquatic-mirage-whale-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-mirage-whale-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "34f4c96f9129eb70fd015b50b34840b68d26317e3f48ebbc79d3837147e1ab6c",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-mirage-whale-shared",
+      "hero_form": "actor.monster.aquatic-mirage-whale-shared",
+      "rects": [
+        [
+          35,
+          66,
+          217,
+          159,
+          35,
+          66
+        ],
+        [
+          324,
+          51,
+          216,
+          174,
+          36,
+          51
+        ],
+        [
+          585,
+          108,
+          270,
+          117,
+          9,
+          108
+        ],
+        [
+          904,
+          79,
+          208,
+          146,
+          40,
+          79
+        ],
+        [
+          1180,
+          104,
+          231,
+          121,
+          28,
+          104
+        ],
+        [
+          1455,
+          157,
+          258,
+          68,
+          15,
+          157
+        ]
+      ],
+      "release_point": [
+        262,
+        131
+      ]
+    },
+    "combat.hero-art.aquatic-nascent-koi-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-nascent-koi-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "5a7e32ba8454c74ee75d2d829ef22b4d874ce317338e72592dc9b8dc358f7300",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-nascent-koi-female",
+      "hero_form": "actor.monster.aquatic-nascent-koi-female",
+      "rects": [
+        [
+          62,
+          30,
+          164,
+          195,
+          62,
+          30
+        ],
+        [
+          350,
+          34,
+          163,
+          191,
+          62,
+          34
+        ],
+        [
+          606,
+          34,
+          227,
+          191,
+          30,
+          34
+        ],
+        [
+          929,
+          45,
+          158,
+          180,
+          65,
+          45
+        ],
+        [
+          1188,
+          85,
+          216,
+          140,
+          36,
+          85
+        ],
+        [
+          1445,
+          143,
+          278,
+          82,
+          5,
+          143
+        ]
+      ],
+      "release_point": [
+        243,
+        76
+      ]
+    },
+    "combat.hero-art.aquatic-nascent-koi-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-nascent-koi-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b2833491f686dbc72e757187a3cdf8ec9542bfb8762249d6938dc041b9fb4cc2",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-nascent-koi-male",
+      "hero_form": "actor.monster.aquatic-nascent-koi-male",
+      "rects": [
+        [
+          51,
+          33,
+          185,
+          192,
+          51,
+          33
+        ],
+        [
+          338,
+          24,
+          187,
+          201,
+          50,
+          24
+        ],
+        [
+          609,
+          41,
+          221,
+          184,
+          33,
+          41
+        ],
+        [
+          918,
+          43,
+          180,
+          182,
+          54,
+          43
+        ],
+        [
+          1184,
+          86,
+          223,
+          139,
+          32,
+          86
+        ],
+        [
+          1445,
+          140,
+          278,
+          85,
+          5,
+          140
+        ]
+      ],
+      "release_point": [
+        239,
+        77
+      ]
+    },
+    "combat.hero-art.aquatic-nascent-kun-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-nascent-kun-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "fa5e2bb57df29e8a55cb4fa58497178553d27de4278a4c9686e8e9154b1927e7",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-nascent-kun-female",
+      "hero_form": "actor.monster.aquatic-nascent-kun-female",
+      "rects": [
+        [
+          63,
+          30,
+          161,
+          195,
+          63,
+          30
+        ],
+        [
+          339,
+          32,
+          186,
+          193,
+          51,
+          32
+        ],
+        [
+          605,
+          40,
+          229,
+          185,
+          29,
+          40
+        ],
+        [
+          913,
+          44,
+          189,
+          181,
+          49,
+          44
+        ],
+        [
+          1195,
+          87,
+          202,
+          138,
+          43,
+          87
+        ],
+        [
+          1445,
+          150,
+          278,
+          75,
+          5,
+          150
+        ]
+      ],
+      "release_point": [
+        242,
+        77
+      ]
+    },
+    "combat.hero-art.aquatic-nascent-kun-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-nascent-kun-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9562445ee4d8f169f46ec5fca6fc7771a009333a570c5c5d18c5f91b4193f1f1",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-nascent-kun-male",
+      "hero_form": "actor.monster.aquatic-nascent-kun-male",
+      "rects": [
+        [
+          68,
+          46,
+          151,
+          179,
+          68,
+          46
+        ],
+        [
+          334,
+          47,
+          196,
+          178,
+          46,
+          47
+        ],
+        [
+          620,
+          48,
+          199,
+          177,
+          44,
+          48
+        ],
+        [
+          919,
+          57,
+          178,
+          168,
+          55,
+          57
+        ],
+        [
+          1196,
+          100,
+          200,
+          125,
+          44,
+          100
+        ],
+        [
+          1445,
+          149,
+          278,
+          76,
+          5,
+          149
+        ]
+      ],
+      "release_point": [
+        231,
+        85
+      ]
+    },
+    "combat.hero-art.aquatic-nascent-whale-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-nascent-whale-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e86ef3370fff8f9773692b6b6232eba7b7edd59e252b7d52c274bfeec4699919",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-nascent-whale-female",
+      "hero_form": "actor.monster.aquatic-nascent-whale-female",
+      "rects": [
+        [
+          56,
+          17,
+          176,
+          208,
+          56,
+          17
+        ],
+        [
+          338,
+          35,
+          188,
+          190,
+          50,
+          35
+        ],
+        [
+          607,
+          32,
+          225,
+          193,
+          31,
+          32
+        ],
+        [
+          912,
+          51,
+          192,
+          174,
+          48,
+          51
+        ],
+        [
+          1189,
+          91,
+          214,
+          134,
+          37,
+          91
+        ],
+        [
+          1445,
+          153,
+          278,
+          72,
+          5,
+          153
+        ]
+      ],
+      "release_point": [
+        241,
+        69
+      ]
+    },
+    "combat.hero-art.aquatic-nascent-whale-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-nascent-whale-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1374b0e56fa4b72bda0ce16981ecbffa8c7e6e28f956c52987c5fdcff68b72a3",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-nascent-whale-male",
+      "hero_form": "actor.monster.aquatic-nascent-whale-male",
+      "rects": [
+        [
+          48,
+          17,
+          191,
+          208,
+          48,
+          17
+        ],
+        [
+          335,
+          20,
+          193,
+          205,
+          47,
+          20
+        ],
+        [
+          605,
+          30,
+          229,
+          195,
+          29,
+          30
+        ],
+        [
+          905,
+          26,
+          205,
+          199,
+          41,
+          26
+        ],
+        [
+          1173,
+          26,
+          245,
+          199,
+          21,
+          26
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        220,
+        65
+      ]
+    },
+    "combat.hero-art.aquatic-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "3af1207eeef9c8f66917443b1aa0aa5abf3295a20c1f1e2a4a31b7456d8345b1",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-spirit-shared",
+      "hero_form": "actor.monster.aquatic-spirit-shared",
+      "rects": [
+        [
+          26,
+          42,
+          235,
+          182,
+          26,
+          42
+        ],
+        [
+          356,
+          29,
+          151,
+          196,
+          68,
+          29
+        ],
+        [
+          585,
+          103,
+          269,
+          122,
+          9,
+          103
+        ],
+        [
+          927,
+          32,
+          162,
+          193,
+          63,
+          32
+        ],
+        [
+          1192,
+          96,
+          206,
+          129,
+          40,
+          96
+        ],
+        [
+          1450,
+          141,
+          267,
+          84,
+          10,
+          141
+        ]
+      ],
+      "release_point": [
+        270,
+        146
+      ]
+    },
+    "combat.hero-art.aquatic-young-kun-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/aquatic-young-kun-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "6e1f5fad12076b9c285243c8e9f1ca47e228345d493c1ed3e44944c64992f8a8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "aquatic-young-kun-shared",
+      "hero_form": "actor.monster.aquatic-young-kun-shared",
+      "rects": [
+        [
+          35,
+          74,
+          217,
+          151,
+          35,
+          74
+        ],
+        [
+          326,
+          51,
+          211,
+          174,
+          38,
+          51
+        ],
+        [
+          593,
+          89,
+          253,
+          136,
+          17,
+          89
+        ],
+        [
+          903,
+          65,
+          209,
+          160,
+          39,
+          65
+        ],
+        [
+          1186,
+          115,
+          220,
+          110,
+          34,
+          115
+        ],
+        [
+          1449,
+          149,
+          270,
+          76,
+          9,
+          149
+        ]
+      ],
+      "release_point": [
+        256,
+        136
+      ]
+    },
+    "combat.hero-art.avian-integration-ancestral-phoenix-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-integration-ancestral-phoenix-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "6033feaa11f87b145a21136b2aabab4f97c82e611779ca283414e95b29c74a52",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-integration-ancestral-phoenix-female",
+      "hero_form": "actor.monster.avian-integration-ancestral-phoenix-female",
+      "rects": [
+        [
+          54,
+          26,
+          180,
+          199,
+          54,
+          26
+        ],
+        [
+          333,
+          29,
+          197,
+          196,
+          45,
+          29
+        ],
+        [
+          608,
+          30,
+          223,
+          195,
+          32,
+          30
+        ],
+        [
+          909,
+          40,
+          197,
+          185,
+          45,
+          40
+        ],
+        [
+          1180,
+          77,
+          231,
+          148,
+          28,
+          77
+        ],
+        [
+          1445,
+          130,
+          278,
+          95,
+          5,
+          130
+        ]
+      ],
+      "release_point": [
+        228,
+        67
+      ]
+    },
+    "combat.hero-art.avian-integration-ancestral-phoenix-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-integration-ancestral-phoenix-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "0a7db7fdc0509bb8c2f959e3a3d08b1ca9a8ce7ee9686874eff5f38c161e71c9",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-integration-ancestral-phoenix-male",
+      "hero_form": "actor.monster.avian-integration-ancestral-phoenix-male",
+      "rects": [
+        [
+          55,
+          31,
+          178,
+          194,
+          55,
+          31
+        ],
+        [
+          331,
+          31,
+          202,
+          194,
+          43,
+          31
+        ],
+        [
+          609,
+          44,
+          222,
+          181,
+          33,
+          44
+        ],
+        [
+          906,
+          40,
+          203,
+          185,
+          42,
+          40
+        ],
+        [
+          1193,
+          77,
+          205,
+          148,
+          41,
+          77
+        ],
+        [
+          1445,
+          139,
+          278,
+          86,
+          5,
+          139
+        ]
+      ],
+      "release_point": [
+        239,
+        80
+      ]
+    },
+    "combat.hero-art.avian-integration-primordial-peng-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-integration-primordial-peng-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b872a0cb058dffcc1063e708eedf7923061ce2400ff52011c8f63fa36bd61927",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-integration-primordial-peng-female",
+      "hero_form": "actor.monster.avian-integration-primordial-peng-female",
+      "rects": [
+        [
+          53,
+          31,
+          181,
+          194,
+          53,
+          31
+        ],
+        [
+          336,
+          28,
+          192,
+          197,
+          48,
+          28
+        ],
+        [
+          599,
+          30,
+          241,
+          195,
+          23,
+          30
+        ],
+        [
+          911,
+          45,
+          194,
+          180,
+          47,
+          45
+        ],
+        [
+          1191,
+          85,
+          209,
+          140,
+          39,
+          85
+        ],
+        [
+          1445,
+          136,
+          278,
+          89,
+          5,
+          136
+        ]
+      ],
+      "release_point": [
+        248,
+        72
+      ]
+    },
+    "combat.hero-art.avian-integration-primordial-peng-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-integration-primordial-peng-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "2d64471c9c78683ddd57f0cfdb914395f10c263d45186a4e10ee9ca3446b3913",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-integration-primordial-peng-male",
+      "hero_form": "actor.monster.avian-integration-primordial-peng-male",
+      "rects": [
+        [
+          57,
+          42,
+          173,
+          183,
+          57,
+          42
+        ],
+        [
+          333,
+          42,
+          198,
+          183,
+          45,
+          42
+        ],
+        [
+          604,
+          47,
+          232,
+          178,
+          28,
+          47
+        ],
+        [
+          901,
+          50,
+          212,
+          175,
+          37,
+          50
+        ],
+        [
+          1191,
+          93,
+          210,
+          132,
+          39,
+          93
+        ],
+        [
+          1445,
+          145,
+          278,
+          80,
+          5,
+          145
+        ]
+      ],
+      "release_point": [
+        245,
+        87
+      ]
+    },
+    "combat.hero-art.avian-low-peng-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-peng-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "0452f970ea781f9bc60528e2f913ea95e2bc35374b58de6cdbfac1111a7a12c3",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-peng-shared",
+      "hero_form": "actor.monster.avian-low-peng-shared",
+      "rects": [
+        [
+          42,
+          42,
+          204,
+          183,
+          42,
+          42
+        ],
+        [
+          322,
+          32,
+          219,
+          193,
+          34,
+          32
+        ],
+        [
+          585,
+          29,
+          270,
+          196,
+          9,
+          29
+        ],
+        [
+          900,
+          45,
+          216,
+          180,
+          36,
+          45
+        ],
+        [
+          1183,
+          100,
+          226,
+          125,
+          31,
+          100
+        ],
+        [
+          1456,
+          141,
+          255,
+          84,
+          16,
+          141
+        ]
+      ],
+      "release_point": [
+        264,
+        125
+      ]
+    },
+    "combat.hero-art.avian-low-phoenix-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-phoenix-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8bc142f78301f4e07518a3a0404bb437d6a6a551d0e8b638d8d59f69e38665c8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-phoenix-shared",
+      "hero_form": "actor.monster.avian-low-phoenix-shared",
+      "rects": [
+        [
+          44,
+          33,
+          199,
+          192,
+          44,
+          33
+        ],
+        [
+          337,
+          19,
+          189,
+          206,
+          49,
+          19
+        ],
+        [
+          591,
+          43,
+          257,
+          182,
+          15,
+          43
+        ],
+        [
+          912,
+          39,
+          192,
+          186,
+          48,
+          39
+        ],
+        [
+          1175,
+          93,
+          241,
+          132,
+          23,
+          93
+        ],
+        [
+          1445,
+          145,
+          278,
+          80,
+          5,
+          145
+        ]
+      ],
+      "release_point": [
+        256,
+        85
+      ]
+    },
+    "combat.hero-art.avian-low-sky-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-sky-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "279566ef2a0e7cec8f0bc687b52562a7c4bfcfdd3c7913d3ae5864325231916a",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-sky-shared",
+      "hero_form": "actor.monster.avian-low-sky-shared",
+      "rects": [
+        [
+          53,
+          21,
+          182,
+          203,
+          53,
+          21
+        ],
+        [
+          322,
+          41,
+          219,
+          184,
+          34,
+          41
+        ],
+        [
+          587,
+          42,
+          265,
+          183,
+          11,
+          42
+        ],
+        [
+          904,
+          32,
+          208,
+          193,
+          40,
+          32
+        ],
+        [
+          1174,
+          101,
+          243,
+          124,
+          22,
+          101
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        261,
+        117
+      ]
+    },
+    "combat.hero-art.avian-low-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "fce538b56f6a8ae29ebc3affd1742a81399d6a1030c24fe3d13b87b8fb16eb95",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-spirit-shared",
+      "hero_form": "actor.monster.avian-low-spirit-shared",
+      "rects": [
+        [
+          55,
+          24,
+          177,
+          201,
+          55,
+          24
+        ],
+        [
+          337,
+          30,
+          189,
+          195,
+          49,
+          30
+        ],
+        [
+          591,
+          48,
+          257,
+          177,
+          15,
+          48
+        ],
+        [
+          895,
+          41,
+          225,
+          184,
+          31,
+          41
+        ],
+        [
+          1191,
+          94,
+          209,
+          131,
+          39,
+          94
+        ],
+        [
+          1457,
+          131,
+          254,
+          94,
+          17,
+          131
+        ]
+      ],
+      "release_point": [
+        261,
+        99
+      ]
+    },
+    "combat.hero-art.avian-low-storm-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-storm-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "4a07dd1394e67a9cd233ee68dd7b376e45b49689a07c468651cc8981818d666c",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-storm-shared",
+      "hero_form": "actor.monster.avian-low-storm-shared",
+      "rects": [
+        [
+          52,
+          23,
+          183,
+          202,
+          52,
+          23
+        ],
+        [
+          335,
+          17,
+          193,
+          208,
+          47,
+          17
+        ],
+        [
+          594,
+          35,
+          252,
+          190,
+          18,
+          35
+        ],
+        [
+          909,
+          36,
+          196,
+          189,
+          45,
+          36
+        ],
+        [
+          1168,
+          88,
+          256,
+          137,
+          16,
+          88
+        ],
+        [
+          1447,
+          132,
+          273,
+          93,
+          7,
+          132
+        ]
+      ],
+      "release_point": [
+        255,
+        81
+      ]
+    },
+    "combat.hero-art.avian-low-thunder-phoenix-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-thunder-phoenix-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e53f231f9a42ba7f4de1a607a308fcd91f24aba5d9c228c3558bfc0e8b408463",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-thunder-phoenix-shared",
+      "hero_form": "actor.monster.avian-low-thunder-phoenix-shared",
+      "rects": [
+        [
+          44,
+          17,
+          200,
+          208,
+          44,
+          17
+        ],
+        [
+          317,
+          20,
+          229,
+          205,
+          29,
+          20
+        ],
+        [
+          587,
+          46,
+          265,
+          179,
+          11,
+          46
+        ],
+        [
+          907,
+          33,
+          202,
+          192,
+          43,
+          33
+        ],
+        [
+          1174,
+          91,
+          243,
+          134,
+          22,
+          91
+        ],
+        [
+          1445,
+          143,
+          278,
+          82,
+          5,
+          143
+        ]
+      ],
+      "release_point": [
+        259,
+        89
+      ]
+    },
+    "combat.hero-art.avian-low-vermilion-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-low-vermilion-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1c9708cae12f1265ec497d8c4c9fdec7a6cf4aea1fa533bc38a5e635c4088b43",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-low-vermilion-shared",
+      "hero_form": "actor.monster.avian-low-vermilion-shared",
+      "rects": [
+        [
+          41,
+          22,
+          206,
+          203,
+          41,
+          22
+        ],
+        [
+          328,
+          30,
+          207,
+          195,
+          40,
+          30
+        ],
+        [
+          589,
+          25,
+          262,
+          200,
+          13,
+          25
+        ],
+        [
+          895,
+          39,
+          226,
+          186,
+          31,
+          39
+        ],
+        [
+          1167,
+          86,
+          257,
+          139,
+          15,
+          86
+        ],
+        [
+          1447,
+          138,
+          273,
+          87,
+          7,
+          138
+        ]
+      ],
+      "release_point": [
+        259,
+        87
+      ]
+    },
+    "combat.hero-art.avian-nascent-azure-sovereign-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-nascent-azure-sovereign-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "12b0e73aaf567fbebfa1bfac55035131602feac17b5612bacaaece46d05f946f",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-nascent-azure-sovereign-female",
+      "hero_form": "actor.monster.avian-nascent-azure-sovereign-female",
+      "rects": [
+        [
+          45,
+          18,
+          197,
+          207,
+          45,
+          18
+        ],
+        [
+          327,
+          24,
+          210,
+          201,
+          39,
+          24
+        ],
+        [
+          590,
+          31,
+          259,
+          194,
+          14,
+          31
+        ],
+        [
+          897,
+          34,
+          221,
+          191,
+          33,
+          34
+        ],
+        [
+          1188,
+          71,
+          215,
+          154,
+          36,
+          71
+        ],
+        [
+          1445,
+          138,
+          277,
+          87,
+          5,
+          138
+        ]
+      ],
+      "release_point": [
+        250,
+        70
+      ]
+    },
+    "combat.hero-art.avian-nascent-azure-sovereign-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-nascent-azure-sovereign-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "065aff13496cf98a65958cef646b467ad8cd324b2f060e61c3a03678e7f0be0b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-nascent-azure-sovereign-male",
+      "hero_form": "actor.monster.avian-nascent-azure-sovereign-male",
+      "rects": [
+        [
+          50,
+          17,
+          187,
+          208,
+          50,
+          17
+        ],
+        [
+          327,
+          34,
+          210,
+          191,
+          39,
+          34
+        ],
+        [
+          602,
+          20,
+          236,
+          205,
+          26,
+          20
+        ],
+        [
+          906,
+          52,
+          203,
+          173,
+          42,
+          52
+        ],
+        [
+          1189,
+          89,
+          213,
+          136,
+          37,
+          89
+        ],
+        [
+          1445,
+          148,
+          278,
+          77,
+          5,
+          148
+        ]
+      ],
+      "release_point": [
+        248,
+        75
+      ]
+    },
+    "combat.hero-art.avian-nascent-flame-sovereign-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-nascent-flame-sovereign-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d47c00a9ea44d4188a8cea8a7577aa15836d95dcb6092ed27d36fb4592fb5756",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-nascent-flame-sovereign-female",
+      "hero_form": "actor.monster.avian-nascent-flame-sovereign-female",
+      "rects": [
+        [
+          55,
+          31,
+          178,
+          194,
+          55,
+          31
+        ],
+        [
+          333,
+          33,
+          197,
+          192,
+          45,
+          33
+        ],
+        [
+          605,
+          20,
+          230,
+          205,
+          29,
+          20
+        ],
+        [
+          912,
+          45,
+          192,
+          180,
+          48,
+          45
+        ],
+        [
+          1195,
+          89,
+          201,
+          136,
+          43,
+          89
+        ],
+        [
+          1446,
+          143,
+          275,
+          82,
+          6,
+          143
+        ]
+      ],
+      "release_point": [
+        240,
+        77
+      ]
+    },
+    "combat.hero-art.avian-nascent-flame-sovereign-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-nascent-flame-sovereign-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "dc47a300f8bf86aefc004b73a971614f25c6340b2e8cb1e4e9034f776fc91d29",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-nascent-flame-sovereign-male",
+      "hero_form": "actor.monster.avian-nascent-flame-sovereign-male",
+      "rects": [
+        [
+          52,
+          22,
+          184,
+          203,
+          52,
+          22
+        ],
+        [
+          328,
+          24,
+          208,
+          201,
+          40,
+          24
+        ],
+        [
+          606,
+          23,
+          227,
+          202,
+          30,
+          23
+        ],
+        [
+          908,
+          33,
+          199,
+          192,
+          44,
+          33
+        ],
+        [
+          1189,
+          82,
+          214,
+          143,
+          37,
+          82
+        ],
+        [
+          1447,
+          144,
+          274,
+          81,
+          7,
+          144
+        ]
+      ],
+      "release_point": [
+        228,
+        59
+      ]
+    },
+    "combat.hero-art.avian-nascent-storm-sovereign-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-nascent-storm-sovereign-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "69056f50d92308c04c98eb5638ed230fe199acc8178f8219a4e51bb5602da9b8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-nascent-storm-sovereign-female",
+      "hero_form": "actor.monster.avian-nascent-storm-sovereign-female",
+      "rects": [
+        [
+          44,
+          17,
+          199,
+          208,
+          44,
+          17
+        ],
+        [
+          332,
+          24,
+          200,
+          201,
+          44,
+          24
+        ],
+        [
+          609,
+          17,
+          222,
+          208,
+          33,
+          17
+        ],
+        [
+          913,
+          42,
+          189,
+          183,
+          49,
+          42
+        ],
+        [
+          1195,
+          86,
+          201,
+          139,
+          43,
+          86
+        ],
+        [
+          1445,
+          141,
+          278,
+          84,
+          5,
+          141
+        ]
+      ],
+      "release_point": [
+        237,
+        60
+      ]
+    },
+    "combat.hero-art.avian-nascent-storm-sovereign-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/avian-nascent-storm-sovereign-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "49504788c3e3164af86db89e00fa663229039bd3afc7e1cc5141175eebd1688d",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "avian-nascent-storm-sovereign-male",
+      "hero_form": "actor.monster.avian-nascent-storm-sovereign-male",
+      "rects": [
+        [
+          58,
+          20,
+          172,
+          205,
+          58,
+          20
+        ],
+        [
+          334,
+          35,
+          195,
+          190,
+          46,
+          35
+        ],
+        [
+          612,
+          29,
+          216,
+          196,
+          36,
+          29
+        ],
+        [
+          908,
+          45,
+          200,
+          180,
+          44,
+          45
+        ],
+        [
+          1200,
+          84,
+          191,
+          141,
+          48,
+          84
+        ],
+        [
+          1445,
+          149,
+          278,
+          76,
+          5,
+          149
+        ]
+      ],
+      "release_point": [
+        239,
+        71
+      ]
+    },
+    "combat.hero-art.flora-blaze-thorn-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-blaze-thorn-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a0757efa915f34fedd001b1af0a4f33e797a29bb599587764c3629abc433d72a",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-blaze-thorn-shared",
+      "hero_form": "actor.monster.flora-blaze-thorn-shared",
+      "rects": [
+        [
+          66,
+          32,
+          155,
+          193,
+          66,
+          32
+        ],
+        [
+          347,
+          38,
+          169,
+          187,
+          59,
+          38
+        ],
+        [
+          585,
+          59,
+          270,
+          166,
+          9,
+          59
+        ],
+        [
+          922,
+          46,
+          171,
+          179,
+          58,
+          46
+        ],
+        [
+          1197,
+          96,
+          198,
+          129,
+          45,
+          96
+        ],
+        [
+          1457,
+          151,
+          253,
+          74,
+          17,
+          151
+        ]
+      ],
+      "release_point": [
+        266,
+        111
+      ]
+    },
+    "combat.hero-art.flora-dream-garden-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-dream-garden-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a039f4a711532f825dbc723801c87c7e3eed5a2988135121ceacda25b029bdb6",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-dream-garden-shared",
+      "hero_form": "actor.monster.flora-dream-garden-shared",
+      "rects": [
+        [
+          66,
+          19,
+          156,
+          206,
+          66,
+          19
+        ],
+        [
+          350,
+          17,
+          163,
+          208,
+          62,
+          17
+        ],
+        [
+          601,
+          42,
+          237,
+          183,
+          25,
+          42
+        ],
+        [
+          914,
+          33,
+          188,
+          192,
+          50,
+          33
+        ],
+        [
+          1188,
+          89,
+          216,
+          136,
+          36,
+          89
+        ],
+        [
+          1466,
+          143,
+          236,
+          82,
+          26,
+          143
+        ]
+      ],
+      "release_point": [
+        253,
+        93
+      ]
+    },
+    "combat.hero-art.flora-integration-ancient-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-integration-ancient-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "3b5fcfe327464ed68461716c595a29ab25ab6a258a0d9cf6ad3c1244d55b3a0a",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-integration-ancient-shared",
+      "hero_form": "actor.monster.flora-integration-ancient-shared",
+      "rects": [
+        [
+          71,
+          27,
+          145,
+          198,
+          71,
+          27
+        ],
+        [
+          347,
+          27,
+          170,
+          198,
+          59,
+          27
+        ],
+        [
+          616,
+          34,
+          207,
+          191,
+          40,
+          34
+        ],
+        [
+          917,
+          52,
+          181,
+          173,
+          53,
+          52
+        ],
+        [
+          1195,
+          83,
+          201,
+          142,
+          43,
+          83
+        ],
+        [
+          1445,
+          150,
+          278,
+          75,
+          5,
+          150
+        ]
+      ],
+      "release_point": [
+        237,
+        81
+      ]
+    },
+    "combat.hero-art.flora-integration-flower-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-integration-flower-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "970e7b5f33dcdbd373ef2e878cce14f2f841d8281d8e7184a5a3bcc7d6f7772d",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-integration-flower-shared",
+      "hero_form": "actor.monster.flora-integration-flower-shared",
+      "rects": [
+        [
+          62,
+          31,
+          164,
+          194,
+          62,
+          31
+        ],
+        [
+          344,
+          31,
+          176,
+          194,
+          56,
+          31
+        ],
+        [
+          612,
+          36,
+          216,
+          189,
+          36,
+          36
+        ],
+        [
+          919,
+          52,
+          178,
+          173,
+          55,
+          52
+        ],
+        [
+          1181,
+          89,
+          229,
+          136,
+          29,
+          89
+        ],
+        [
+          1445,
+          151,
+          278,
+          74,
+          5,
+          151
+        ]
+      ],
+      "release_point": [
+        237,
+        74
+      ]
+    },
+    "combat.hero-art.flora-integration-thorn-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-integration-thorn-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e558270c3aad15e4b0ba54666b3d1c396728ffdbde2076f31a6adb8b6d68dadd",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-integration-thorn-shared",
+      "hero_form": "actor.monster.flora-integration-thorn-shared",
+      "rects": [
+        [
+          60,
+          16,
+          168,
+          209,
+          60,
+          16
+        ],
+        [
+          338,
+          20,
+          188,
+          205,
+          50,
+          20
+        ],
+        [
+          603,
+          30,
+          233,
+          195,
+          27,
+          30
+        ],
+        [
+          909,
+          44,
+          198,
+          181,
+          45,
+          44
+        ],
+        [
+          1186,
+          88,
+          220,
+          137,
+          34,
+          88
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        247,
+        69
+      ]
+    },
+    "combat.hero-art.flora-integration-world-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-integration-world-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "00df86e0ad5d3596f8493a0f5ce4fbeb296a200e83815cc939bc74dbb3f97131",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-integration-world-shared",
+      "hero_form": "actor.monster.flora-integration-world-shared",
+      "rects": [
+        [
+          55,
+          16,
+          178,
+          209,
+          55,
+          16
+        ],
+        [
+          337,
+          22,
+          189,
+          203,
+          49,
+          22
+        ],
+        [
+          604,
+          20,
+          232,
+          205,
+          28,
+          20
+        ],
+        [
+          918,
+          37,
+          180,
+          188,
+          54,
+          37
+        ],
+        [
+          1190,
+          78,
+          212,
+          147,
+          38,
+          78
+        ],
+        [
+          1445,
+          143,
+          278,
+          82,
+          5,
+          143
+        ]
+      ],
+      "release_point": [
+        246,
+        64
+      ]
+    },
+    "combat.hero-art.flora-ironroot-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-ironroot-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "08db37174601db0a0c4e7f8ef71cb57fa9bf6ae6cf54574d1f38108eefc7b86d",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-ironroot-shared",
+      "hero_form": "actor.monster.flora-ironroot-shared",
+      "rects": [
+        [
+          35,
+          18,
+          218,
+          207,
+          35,
+          18
+        ],
+        [
+          331,
+          18,
+          201,
+          207,
+          43,
+          18
+        ],
+        [
+          587,
+          37,
+          265,
+          188,
+          11,
+          37
+        ],
+        [
+          898,
+          17,
+          219,
+          208,
+          34,
+          17
+        ],
+        [
+          1177,
+          72,
+          238,
+          153,
+          25,
+          72
+        ],
+        [
+          1450,
+          132,
+          267,
+          93,
+          10,
+          132
+        ]
+      ],
+      "release_point": [
+        261,
+        121
+      ]
+    },
+    "combat.hero-art.flora-moon-blossom-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-moon-blossom-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "7b3c8c2aa78114ae2084f62aa1ff52e5038e8758b1e4d8e5ff067d8c9557c02c",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-moon-blossom-shared",
+      "hero_form": "actor.monster.flora-moon-blossom-shared",
+      "rects": [
+        [
+          63,
+          20,
+          161,
+          205,
+          63,
+          20
+        ],
+        [
+          344,
+          17,
+          176,
+          208,
+          56,
+          17
+        ],
+        [
+          590,
+          45,
+          259,
+          180,
+          14,
+          45
+        ],
+        [
+          912,
+          35,
+          192,
+          190,
+          48,
+          35
+        ],
+        [
+          1189,
+          113,
+          214,
+          112,
+          37,
+          113
+        ],
+        [
+          1457,
+          146,
+          253,
+          79,
+          17,
+          146
+        ]
+      ],
+      "release_point": [
+        259,
+        106
+      ]
+    },
+    "combat.hero-art.flora-nascent-ancient-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-nascent-ancient-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "4ad0444b97b2170810cd66191f0eb839fbcd60b140852c9bf7cbce33ae1666e7",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-nascent-ancient-shared",
+      "hero_form": "actor.monster.flora-nascent-ancient-shared",
+      "rects": [
+        [
+          70,
+          29,
+          147,
+          196,
+          70,
+          29
+        ],
+        [
+          340,
+          32,
+          184,
+          193,
+          52,
+          32
+        ],
+        [
+          611,
+          45,
+          218,
+          180,
+          35,
+          45
+        ],
+        [
+          917,
+          45,
+          181,
+          180,
+          53,
+          45
+        ],
+        [
+          1194,
+          91,
+          204,
+          134,
+          42,
+          91
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        242,
+        93
+      ]
+    },
+    "combat.hero-art.flora-nascent-flower-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-nascent-flower-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d5e9465ad566876a52408c6f1a7bb10f42da265c9f530a53ecb3bfdb78037b93",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-nascent-flower-shared",
+      "hero_form": "actor.monster.flora-nascent-flower-shared",
+      "rects": [
+        [
+          65,
+          21,
+          158,
+          204,
+          65,
+          21
+        ],
+        [
+          348,
+          24,
+          167,
+          201,
+          60,
+          24
+        ],
+        [
+          615,
+          26,
+          209,
+          199,
+          39,
+          26
+        ],
+        [
+          913,
+          33,
+          190,
+          192,
+          49,
+          33
+        ],
+        [
+          1188,
+          83,
+          216,
+          142,
+          36,
+          83
+        ],
+        [
+          1445,
+          150,
+          278,
+          75,
+          5,
+          150
+        ]
+      ],
+      "release_point": [
+        232,
+        64
+      ]
+    },
+    "combat.hero-art.flora-nascent-thorn-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-nascent-thorn-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8fb609804426fdac60e524cfae98219b129aea58614f363c52b249a0f2a96793",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-nascent-thorn-shared",
+      "hero_form": "actor.monster.flora-nascent-thorn-shared",
+      "rects": [
+        [
+          65,
+          22,
+          157,
+          203,
+          65,
+          22
+        ],
+        [
+          339,
+          31,
+          185,
+          194,
+          51,
+          31
+        ],
+        [
+          612,
+          36,
+          215,
+          189,
+          36,
+          36
+        ],
+        [
+          912,
+          39,
+          191,
+          186,
+          48,
+          39
+        ],
+        [
+          1192,
+          86,
+          208,
+          139,
+          40,
+          86
+        ],
+        [
+          1445,
+          152,
+          278,
+          73,
+          5,
+          152
+        ]
+      ],
+      "release_point": [
+        238,
+        77
+      ]
+    },
+    "combat.hero-art.flora-nascent-world-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-nascent-world-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "762067a287f08f1b35a78a6f81109ea24c3cf023725a36ff28d11b9bab6d8d12",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-nascent-world-shared",
+      "hero_form": "actor.monster.flora-nascent-world-shared",
+      "rects": [
+        [
+          61,
+          31,
+          165,
+          194,
+          61,
+          31
+        ],
+        [
+          339,
+          35,
+          185,
+          190,
+          51,
+          35
+        ],
+        [
+          611,
+          37,
+          217,
+          188,
+          35,
+          37
+        ],
+        [
+          917,
+          47,
+          181,
+          178,
+          53,
+          47
+        ],
+        [
+          1190,
+          90,
+          211,
+          135,
+          38,
+          90
+        ],
+        [
+          1445,
+          151,
+          278,
+          74,
+          5,
+          151
+        ]
+      ],
+      "release_point": [
+        238,
+        77
+      ]
+    },
+    "combat.hero-art.flora-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "96dd3120643808dfa445261c4aa9e57e3465417520ccbc333f7632d0dcfb9a96",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-spirit-shared",
+      "hero_form": "actor.monster.flora-spirit-shared",
+      "rects": [
+        [
+          60,
+          21,
+          167,
+          204,
+          60,
+          21
+        ],
+        [
+          330,
+          21,
+          203,
+          204,
+          42,
+          21
+        ],
+        [
+          594,
+          33,
+          252,
+          192,
+          18,
+          33
+        ],
+        [
+          915,
+          38,
+          185,
+          187,
+          51,
+          38
+        ],
+        [
+          1192,
+          90,
+          208,
+          135,
+          40,
+          90
+        ],
+        [
+          1449,
+          132,
+          270,
+          93,
+          9,
+          132
+        ]
+      ],
+      "release_point": [
+        258,
+        91
+      ]
+    },
+    "combat.hero-art.flora-tree-lord-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-tree-lord-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1986d2c009bd3e4be3181962ebc36f362a6e921523cc7dd53b8ca7dd1237644e",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-tree-lord-shared",
+      "hero_form": "actor.monster.flora-tree-lord-shared",
+      "rects": [
+        [
+          47,
+          31,
+          194,
+          194,
+          47,
+          31
+        ],
+        [
+          327,
+          22,
+          210,
+          203,
+          39,
+          22
+        ],
+        [
+          585,
+          50,
+          269,
+          175,
+          9,
+          50
+        ],
+        [
+          901,
+          31,
+          213,
+          194,
+          37,
+          31
+        ],
+        [
+          1177,
+          74,
+          237,
+          151,
+          25,
+          74
+        ],
+        [
+          1449,
+          128,
+          269,
+          97,
+          9,
+          128
+        ]
+      ],
+      "release_point": [
+        265,
+        114
+      ]
+    },
+    "combat.hero-art.flora-world-seed-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/flora-world-seed-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "32c7531a6e080516a9eb7ba2629a2a5c1ddc32c2879e486ca762b5729bc9edbc",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "flora-world-seed-shared",
+      "hero_form": "actor.monster.flora-world-seed-shared",
+      "rects": [
+        [
+          53,
+          26,
+          181,
+          199,
+          53,
+          26
+        ],
+        [
+          342,
+          17,
+          180,
+          208,
+          54,
+          17
+        ],
+        [
+          600,
+          51,
+          240,
+          174,
+          24,
+          51
+        ],
+        [
+          917,
+          27,
+          182,
+          198,
+          53,
+          27
+        ],
+        [
+          1192,
+          79,
+          207,
+          146,
+          40,
+          79
+        ],
+        [
+          1453,
+          142,
+          262,
+          83,
+          13,
+          142
+        ]
+      ],
+      "release_point": [
+        247,
+        110
+      ]
+    },
+    "combat.hero-art.fox-base-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-base-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "66f3314098bf53b9630470dc5dc1ff6dd5abe6ad9cce38199b6b742d2e5a9e52",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-spirit-shared",
+      "hero_form": "actor.monster.fox-base-shared",
+      "rects": [
+        [
+          37,
+          49,
+          214,
+          176,
+          37,
+          49
+        ],
+        [
+          336,
+          50,
+          191,
+          175,
+          48,
+          50
+        ],
+        [
+          585,
+          67,
+          270,
+          158,
+          9,
+          67
+        ],
+        [
+          915,
+          39,
+          186,
+          186,
+          51,
+          39
+        ],
+        [
+          1184,
+          105,
+          223,
+          120,
+          32,
+          105
+        ],
+        [
+          1446,
+          142,
+          275,
+          83,
+          6,
+          142
+        ]
+      ],
+      "release_point": [
+        267,
+        122
+      ]
+    },
+    "combat.hero-art.fox-dream-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-dream-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "01948818d252dfcc397298720bfa204b41a1da0da4c3a3e7bbb1f52f107d3f9f",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-spirit-shared",
+      "hero_form": "actor.monster.fox-dream-shared",
+      "rects": [
+        [
+          32,
+          51,
+          223,
+          174,
+          32,
+          51
+        ],
+        [
+          334,
+          56,
+          195,
+          169,
+          46,
+          56
+        ],
+        [
+          585,
+          75,
+          270,
+          150,
+          9,
+          75
+        ],
+        [
+          906,
+          51,
+          204,
+          174,
+          42,
+          51
+        ],
+        [
+          1173,
+          99,
+          246,
+          126,
+          21,
+          99
+        ],
+        [
+          1449,
+          147,
+          269,
+          78,
+          9,
+          147
+        ]
+      ],
+      "release_point": [
+        264,
+        142
+      ]
+    },
+    "combat.hero-art.fox-integration-moon-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-integration-moon-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "70ad1f3b951b3e362207b2055a4883e5d6de177e8afc85ac2d5d78ee1aecb37c",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-integration-moon-female",
+      "hero_form": "actor.monster.fox-integration-moon-female",
+      "rects": [
+        [
+          64,
+          41,
+          159,
+          184,
+          64,
+          41
+        ],
+        [
+          337,
+          41,
+          190,
+          184,
+          49,
+          41
+        ],
+        [
+          611,
+          45,
+          217,
+          180,
+          35,
+          45
+        ],
+        [
+          909,
+          46,
+          197,
+          179,
+          45,
+          46
+        ],
+        [
+          1198,
+          93,
+          196,
+          132,
+          46,
+          93
+        ],
+        [
+          1445,
+          139,
+          278,
+          86,
+          5,
+          139
+        ]
+      ],
+      "release_point": [
+        234,
+        79
+      ]
+    },
+    "combat.hero-art.fox-integration-moon-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-integration-moon-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ca778b112692f9c73a0ea2a4b90978d8e9035487edf9698d21856d1c773a4b08",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-integration-moon-male",
+      "hero_form": "actor.monster.fox-integration-moon-male",
+      "rects": [
+        [
+          58,
+          38,
+          172,
+          187,
+          58,
+          38
+        ],
+        [
+          346,
+          40,
+          172,
+          185,
+          58,
+          40
+        ],
+        [
+          604,
+          56,
+          232,
+          169,
+          28,
+          56
+        ],
+        [
+          910,
+          53,
+          196,
+          172,
+          46,
+          53
+        ],
+        [
+          1189,
+          105,
+          213,
+          120,
+          37,
+          105
+        ],
+        [
+          1445,
+          148,
+          278,
+          77,
+          5,
+          148
+        ]
+      ],
+      "release_point": [
+        250,
+        92
+      ]
+    },
+    "combat.hero-art.fox-integration-mystic-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-integration-mystic-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a5fa51878acf933dd4ccb6c12433512dabc50203bc4b0075c79189b57ac783d6",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-integration-mystic-female",
+      "hero_form": "actor.monster.fox-integration-mystic-female",
+      "rects": [
+        [
+          53,
+          25,
+          182,
+          200,
+          53,
+          25
+        ],
+        [
+          332,
+          30,
+          200,
+          195,
+          44,
+          30
+        ],
+        [
+          616,
+          26,
+          207,
+          199,
+          40,
+          26
+        ],
+        [
+          905,
+          50,
+          206,
+          175,
+          41,
+          50
+        ],
+        [
+          1187,
+          94,
+          218,
+          131,
+          35,
+          94
+        ],
+        [
+          1445,
+          145,
+          278,
+          80,
+          5,
+          145
+        ]
+      ],
+      "release_point": [
+        233,
+        67
+      ]
+    },
+    "combat.hero-art.fox-integration-mystic-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-integration-mystic-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "806586add0a5eb827ef8899a357eac8b9a931b9288de14150c25acd9fa880308",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-integration-mystic-male",
+      "hero_form": "actor.monster.fox-integration-mystic-male",
+      "rects": [
+        [
+          55,
+          35,
+          178,
+          190,
+          55,
+          35
+        ],
+        [
+          343,
+          36,
+          177,
+          189,
+          55,
+          36
+        ],
+        [
+          610,
+          48,
+          219,
+          177,
+          34,
+          48
+        ],
+        [
+          908,
+          40,
+          199,
+          185,
+          44,
+          40
+        ],
+        [
+          1197,
+          84,
+          197,
+          141,
+          45,
+          84
+        ],
+        [
+          1445,
+          135,
+          278,
+          90,
+          5,
+          135
+        ]
+      ],
+      "release_point": [
+        242,
+        91
+      ]
+    },
+    "combat.hero-art.fox-integration-nine-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-integration-nine-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "3695e458af2db31360178aba12c05b4887d900909c15e3ada8c4d234f330cffd",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-integration-nine-female",
+      "hero_form": "actor.monster.fox-integration-nine-female",
+      "rects": [
+        [
+          58,
+          22,
+          172,
+          203,
+          58,
+          22
+        ],
+        [
+          335,
+          24,
+          194,
+          201,
+          47,
+          24
+        ],
+        [
+          604,
+          23,
+          232,
+          202,
+          28,
+          23
+        ],
+        [
+          908,
+          42,
+          200,
+          183,
+          44,
+          42
+        ],
+        [
+          1195,
+          58,
+          202,
+          167,
+          43,
+          58
+        ],
+        [
+          1445,
+          121,
+          278,
+          104,
+          5,
+          121
+        ]
+      ],
+      "release_point": [
+        235,
+        79
+      ]
+    },
+    "combat.hero-art.fox-integration-nine-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-integration-nine-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8be6f4ed77c4e7eb6f1a7f5ab3986e939a6a81ae0d859a25e27c793098da6f66",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-integration-nine-male",
+      "hero_form": "actor.monster.fox-integration-nine-male",
+      "rects": [
+        [
+          50,
+          18,
+          187,
+          207,
+          50,
+          18
+        ],
+        [
+          330,
+          25,
+          204,
+          200,
+          42,
+          25
+        ],
+        [
+          607,
+          21,
+          225,
+          204,
+          31,
+          21
+        ],
+        [
+          904,
+          38,
+          208,
+          187,
+          40,
+          38
+        ],
+        [
+          1179,
+          59,
+          233,
+          166,
+          27,
+          59
+        ],
+        [
+          1450,
+          118,
+          267,
+          107,
+          10,
+          118
+        ]
+      ],
+      "release_point": [
+        244,
+        99
+      ]
+    },
+    "combat.hero-art.fox-king-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-king-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "38e22f269b9c4c3b0b08d703d91e0038bc87eb0c82d71bc9cd27021cdfba8408",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-king-shared",
+      "hero_form": "actor.monster.fox-king-shared",
+      "rects": [
+        [
+          35,
+          25,
+          217,
+          200,
+          35,
+          25
+        ],
+        [
+          319,
+          34,
+          225,
+          191,
+          31,
+          34
+        ],
+        [
+          585,
+          43,
+          270,
+          182,
+          9,
+          43
+        ],
+        [
+          897,
+          28,
+          222,
+          197,
+          33,
+          28
+        ],
+        [
+          1168,
+          84,
+          255,
+          141,
+          16,
+          84
+        ],
+        [
+          1445,
+          132,
+          278,
+          93,
+          5,
+          132
+        ]
+      ],
+      "release_point": [
+        265,
+        100
+      ]
+    },
+    "combat.hero-art.fox-moon-dream-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-moon-dream-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b7733f0ae4f564cc65b53a57f70b30bc37f11fec8bc537e0edae877d3e681b3b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-moon-dream-shared",
+      "hero_form": "actor.monster.fox-moon-dream-shared",
+      "rects": [
+        [
+          38,
+          37,
+          212,
+          188,
+          38,
+          37
+        ],
+        [
+          305,
+          52,
+          253,
+          173,
+          17,
+          52
+        ],
+        [
+          585,
+          38,
+          270,
+          187,
+          9,
+          38
+        ],
+        [
+          901,
+          37,
+          213,
+          188,
+          37,
+          37
+        ],
+        [
+          1172,
+          106,
+          247,
+          119,
+          20,
+          106
+        ],
+        [
+          1445,
+          130,
+          278,
+          95,
+          5,
+          130
+        ]
+      ],
+      "release_point": [
+        264,
+        136
+      ]
+    },
+    "combat.hero-art.fox-moon-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-moon-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "230e9b3c3393c9924ff111a1007e3830629d04acb00d9bb67129680fa591dbbf",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-spirit-shared",
+      "hero_form": "actor.monster.fox-moon-shared",
+      "rects": [
+        [
+          47,
+          44,
+          194,
+          181,
+          47,
+          44
+        ],
+        [
+          326,
+          49,
+          212,
+          176,
+          38,
+          49
+        ],
+        [
+          585,
+          54,
+          270,
+          171,
+          9,
+          54
+        ],
+        [
+          900,
+          29,
+          215,
+          196,
+          36,
+          29
+        ],
+        [
+          1180,
+          95,
+          231,
+          130,
+          28,
+          95
+        ],
+        [
+          1447,
+          133,
+          273,
+          92,
+          7,
+          133
+        ]
+      ],
+      "release_point": [
+        266,
+        143
+      ]
+    },
+    "combat.hero-art.fox-mystic-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-mystic-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "dd90a860d7ec8dc18773d49d566460ad12acf658feb889593381d5d094aeb3b0",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-spirit-shared",
+      "hero_form": "actor.monster.fox-mystic-shared",
+      "rects": [
+        [
+          36,
+          33,
+          215,
+          192,
+          36,
+          33
+        ],
+        [
+          312,
+          42,
+          240,
+          183,
+          24,
+          42
+        ],
+        [
+          585,
+          65,
+          270,
+          160,
+          9,
+          65
+        ],
+        [
+          905,
+          31,
+          205,
+          194,
+          41,
+          31
+        ],
+        [
+          1182,
+          99,
+          227,
+          125,
+          30,
+          99
+        ],
+        [
+          1451,
+          136,
+          264,
+          89,
+          11,
+          136
+        ]
+      ],
+      "release_point": [
+        262,
+        98
+      ]
+    },
+    "combat.hero-art.fox-nascent-moon-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nascent-moon-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b724c53bbdda87a0549d60016103bf831a3b0c333bd6d129d32ab6b5e5f555a8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nascent-moon-female",
+      "hero_form": "actor.monster.fox-nascent-moon-female",
+      "rects": [
+        [
+          52,
+          16,
+          183,
+          209,
+          52,
+          16
+        ],
+        [
+          336,
+          31,
+          191,
+          194,
+          48,
+          31
+        ],
+        [
+          607,
+          31,
+          225,
+          194,
+          31,
+          31
+        ],
+        [
+          901,
+          49,
+          214,
+          176,
+          37,
+          49
+        ],
+        [
+          1190,
+          89,
+          212,
+          136,
+          38,
+          89
+        ],
+        [
+          1448,
+          137,
+          271,
+          88,
+          8,
+          137
+        ]
+      ],
+      "release_point": [
+        240,
+        70
+      ]
+    },
+    "combat.hero-art.fox-nascent-moon-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nascent-moon-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d2f0fd33953698af37b29e51eca7cedf58b2a2a62e449263305ed536b12e7e8a",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nascent-moon-male",
+      "hero_form": "actor.monster.fox-nascent-moon-male",
+      "rects": [
+        [
+          62,
+          19,
+          164,
+          206,
+          62,
+          19
+        ],
+        [
+          333,
+          24,
+          197,
+          201,
+          45,
+          24
+        ],
+        [
+          611,
+          22,
+          217,
+          203,
+          35,
+          22
+        ],
+        [
+          905,
+          44,
+          205,
+          181,
+          41,
+          44
+        ],
+        [
+          1192,
+          96,
+          208,
+          129,
+          40,
+          96
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        236,
+        63
+      ]
+    },
+    "combat.hero-art.fox-nascent-mystic-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nascent-mystic-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "2685a60480f36881dd4bb1a2159d9477e23fdc185c03b5b343c4f329b72317a7",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nascent-mystic-female",
+      "hero_form": "actor.monster.fox-nascent-mystic-female",
+      "rects": [
+        [
+          56,
+          18,
+          176,
+          207,
+          56,
+          18
+        ],
+        [
+          337,
+          15,
+          189,
+          210,
+          49,
+          15
+        ],
+        [
+          607,
+          26,
+          226,
+          199,
+          31,
+          26
+        ],
+        [
+          907,
+          30,
+          201,
+          195,
+          43,
+          30
+        ],
+        [
+          1195,
+          72,
+          201,
+          153,
+          43,
+          72
+        ],
+        [
+          1449,
+          150,
+          270,
+          75,
+          9,
+          150
+        ]
+      ],
+      "release_point": [
+        243,
+        68
+      ]
+    },
+    "combat.hero-art.fox-nascent-mystic-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nascent-mystic-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "879c232d2305a55ff7e5048e7e23cbf2f2accef5e1987142591ae3145b03eb7f",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nascent-mystic-male",
+      "hero_form": "actor.monster.fox-nascent-mystic-male",
+      "rects": [
+        [
+          45,
+          17,
+          197,
+          208,
+          45,
+          17
+        ],
+        [
+          334,
+          20,
+          196,
+          205,
+          46,
+          20
+        ],
+        [
+          604,
+          23,
+          232,
+          202,
+          28,
+          23
+        ],
+        [
+          909,
+          29,
+          198,
+          196,
+          45,
+          29
+        ],
+        [
+          1193,
+          86,
+          206,
+          139,
+          41,
+          86
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        246,
+        64
+      ]
+    },
+    "combat.hero-art.fox-nascent-nine-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nascent-nine-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "72164227299f6fcbc31226aef6600179c1e8f826f42a63eb111ccb7640158df1",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nascent-nine-female",
+      "hero_form": "actor.monster.fox-nascent-nine-female",
+      "rects": [
+        [
+          58,
+          25,
+          172,
+          200,
+          58,
+          25
+        ],
+        [
+          340,
+          25,
+          184,
+          200,
+          52,
+          25
+        ],
+        [
+          603,
+          20,
+          233,
+          205,
+          27,
+          20
+        ],
+        [
+          901,
+          44,
+          213,
+          181,
+          37,
+          44
+        ],
+        [
+          1202,
+          66,
+          188,
+          159,
+          50,
+          66
+        ],
+        [
+          1445,
+          117,
+          278,
+          108,
+          5,
+          117
+        ]
+      ],
+      "release_point": [
+        244,
+        82
+      ]
+    },
+    "combat.hero-art.fox-nascent-nine-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nascent-nine-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "da34df655a27eccf1049dc3aef5d6bca85403cff15f2ce0fdc32c5e241d2a981",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nascent-nine-male",
+      "hero_form": "actor.monster.fox-nascent-nine-male",
+      "rects": [
+        [
+          57,
+          21,
+          173,
+          204,
+          57,
+          21
+        ],
+        [
+          336,
+          27,
+          191,
+          198,
+          48,
+          27
+        ],
+        [
+          609,
+          27,
+          222,
+          198,
+          33,
+          27
+        ],
+        [
+          903,
+          45,
+          209,
+          180,
+          39,
+          45
+        ],
+        [
+          1190,
+          67,
+          211,
+          158,
+          38,
+          67
+        ],
+        [
+          1445,
+          110,
+          278,
+          115,
+          5,
+          110
+        ]
+      ],
+      "release_point": [
+        240,
+        79
+      ]
+    },
+    "combat.hero-art.fox-nine-tail-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-nine-tail-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8f795eef65d58ecc130f6b518d567b84077709551fde362765a57153b39ff201",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-nine-tail-shared",
+      "hero_form": "actor.monster.fox-nine-tail-shared",
+      "rects": [
+        [
+          36,
+          30,
+          215,
+          195,
+          36,
+          30
+        ],
+        [
+          325,
+          33,
+          213,
+          192,
+          37,
+          33
+        ],
+        [
+          585,
+          34,
+          270,
+          191,
+          9,
+          34
+        ],
+        [
+          903,
+          26,
+          209,
+          199,
+          39,
+          26
+        ],
+        [
+          1180,
+          52,
+          232,
+          173,
+          28,
+          52
+        ],
+        [
+          1447,
+          81,
+          274,
+          144,
+          7,
+          81
+        ]
+      ],
+      "release_point": [
+        260,
+        147
+      ]
+    },
+    "combat.hero-art.fox-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/fox-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "05142da9a74808b171c4bc1cbd5d46d5ef18488ecefb8c54c5f70822615f7e0b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "fox-spirit-shared",
+      "hero_form": "actor.monster.fox-spirit-shared",
+      "rects": [
+        [
+          37,
+          45,
+          214,
+          180,
+          37,
+          45
+        ],
+        [
+          322,
+          55,
+          220,
+          170,
+          34,
+          55
+        ],
+        [
+          585,
+          60,
+          270,
+          165,
+          9,
+          60
+        ],
+        [
+          897,
+          40,
+          222,
+          185,
+          33,
+          40
+        ],
+        [
+          1170,
+          110,
+          251,
+          115,
+          18,
+          110
+        ],
+        [
+          1445,
+          144,
+          277,
+          81,
+          5,
+          144
+        ]
+      ],
+      "release_point": [
+        267,
+        144
+      ]
+    },
+    "combat.hero-art.insect-integration-armor-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-integration-armor-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "5d4f93ecb9c3d316d47b5492006544f2568b72ded10eb67caa1680a6dfc40cef",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-integration-armor-female",
+      "hero_form": "actor.monster.insect-integration-armor-female",
+      "rects": [
+        [
+          66,
+          31,
+          155,
+          194,
+          66,
+          31
+        ],
+        [
+          347,
+          32,
+          170,
+          193,
+          59,
+          32
+        ],
+        [
+          613,
+          40,
+          214,
+          185,
+          37,
+          40
+        ],
+        [
+          919,
+          54,
+          178,
+          171,
+          55,
+          54
+        ],
+        [
+          1184,
+          90,
+          224,
+          135,
+          32,
+          90
+        ],
+        [
+          1445,
+          161,
+          278,
+          64,
+          5,
+          161
+        ]
+      ],
+      "release_point": [
+        238,
+        77
+      ]
+    },
+    "combat.hero-art.insect-integration-armor-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-integration-armor-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "c8c10182090bd640d19a6f1ee12286789ddf46816da3d766c883488f9a3dda33",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-integration-armor-male",
+      "hero_form": "actor.monster.insect-integration-armor-male",
+      "rects": [
+        [
+          64,
+          17,
+          160,
+          208,
+          64,
+          17
+        ],
+        [
+          336,
+          31,
+          191,
+          194,
+          48,
+          31
+        ],
+        [
+          614,
+          31,
+          211,
+          194,
+          38,
+          31
+        ],
+        [
+          918,
+          39,
+          180,
+          186,
+          54,
+          39
+        ],
+        [
+          1201,
+          92,
+          189,
+          133,
+          49,
+          92
+        ],
+        [
+          1445,
+          152,
+          278,
+          73,
+          5,
+          152
+        ]
+      ],
+      "release_point": [
+        237,
+        72
+      ]
+    },
+    "combat.hero-art.insect-integration-cicada-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-integration-cicada-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "69936ccdb8919657fc324678099f014a1cdd5c666760e38e4f60e6d83b31671d",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-integration-cicada-female",
+      "hero_form": "actor.monster.insect-integration-cicada-female",
+      "rects": [
+        [
+          62,
+          30,
+          163,
+          195,
+          62,
+          30
+        ],
+        [
+          333,
+          32,
+          197,
+          193,
+          45,
+          32
+        ],
+        [
+          609,
+          40,
+          221,
+          185,
+          33,
+          40
+        ],
+        [
+          912,
+          38,
+          191,
+          187,
+          48,
+          38
+        ],
+        [
+          1196,
+          76,
+          199,
+          149,
+          44,
+          76
+        ],
+        [
+          1445,
+          129,
+          278,
+          96,
+          5,
+          129
+        ]
+      ],
+      "release_point": [
+        240,
+        82
+      ]
+    },
+    "combat.hero-art.insect-integration-cicada-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-integration-cicada-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "80ff51236068a3f3074383927fa0823669a0968b4965497a9af935c8c01f5229",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-integration-cicada-male",
+      "hero_form": "actor.monster.insect-integration-cicada-male",
+      "rects": [
+        [
+          66,
+          23,
+          155,
+          202,
+          66,
+          23
+        ],
+        [
+          338,
+          25,
+          188,
+          200,
+          50,
+          25
+        ],
+        [
+          613,
+          36,
+          214,
+          189,
+          37,
+          36
+        ],
+        [
+          910,
+          33,
+          196,
+          192,
+          46,
+          33
+        ],
+        [
+          1190,
+          82,
+          211,
+          143,
+          38,
+          82
+        ],
+        [
+          1445,
+          142,
+          278,
+          83,
+          5,
+          142
+        ]
+      ],
+      "release_point": [
+        237,
+        81
+      ]
+    },
+    "combat.hero-art.insect-integration-swarm-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-integration-swarm-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "c8d48e6767c90585100702e044a39538ef0402825272884a13a1bcaebdbfca3b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-integration-swarm-female",
+      "hero_form": "actor.monster.insect-integration-swarm-female",
+      "rects": [
+        [
+          75,
+          17,
+          137,
+          208,
+          75,
+          17
+        ],
+        [
+          361,
+          25,
+          141,
+          200,
+          73,
+          25
+        ],
+        [
+          625,
+          31,
+          190,
+          194,
+          49,
+          31
+        ],
+        [
+          931,
+          45,
+          153,
+          180,
+          67,
+          45
+        ],
+        [
+          1197,
+          92,
+          197,
+          133,
+          45,
+          92
+        ],
+        [
+          1449,
+          151,
+          270,
+          74,
+          9,
+          151
+        ]
+      ],
+      "release_point": [
+        227,
+        78
+      ]
+    },
+    "combat.hero-art.insect-integration-swarm-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-integration-swarm-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "fcab5f32a01d5cae12db1feb4988b8aa5560cde636dad77592b9b5569b7af3a9",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-integration-swarm-male",
+      "hero_form": "actor.monster.insect-integration-swarm-male",
+      "rects": [
+        [
+          68,
+          17,
+          151,
+          208,
+          68,
+          17
+        ],
+        [
+          342,
+          29,
+          180,
+          196,
+          54,
+          29
+        ],
+        [
+          615,
+          28,
+          209,
+          197,
+          39,
+          28
+        ],
+        [
+          918,
+          38,
+          179,
+          187,
+          54,
+          38
+        ],
+        [
+          1198,
+          94,
+          195,
+          131,
+          46,
+          94
+        ],
+        [
+          1455,
+          148,
+          258,
+          77,
+          15,
+          148
+        ]
+      ],
+      "release_point": [
+        236,
+        70
+      ]
+    },
+    "combat.hero-art.insect-king-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-king-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "6a865174a93cb264e0f141dddb142d14db296d98d77d8be863d29860dd5bd744",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-king-shared",
+      "hero_form": "actor.monster.insect-king-shared",
+      "rects": [
+        [
+          38,
+          53,
+          212,
+          172,
+          38,
+          53
+        ],
+        [
+          335,
+          22,
+          193,
+          203,
+          47,
+          22
+        ],
+        [
+          585,
+          66,
+          270,
+          159,
+          9,
+          66
+        ],
+        [
+          920,
+          30,
+          176,
+          195,
+          56,
+          30
+        ],
+        [
+          1180,
+          111,
+          231,
+          114,
+          28,
+          111
+        ],
+        [
+          1449,
+          147,
+          269,
+          78,
+          9,
+          147
+        ]
+      ],
+      "release_point": [
+        271,
+        122
+      ]
+    },
+    "combat.hero-art.insect-mother-seed-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-mother-seed-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "5362be0c02fe1d292a015d55f906cd7610980f7fe9ce941cd5d4de60649a2be1",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-mother-seed-shared",
+      "hero_form": "actor.monster.insect-mother-seed-shared",
+      "rects": [
+        [
+          38,
+          44,
+          211,
+          181,
+          38,
+          44
+        ],
+        [
+          346,
+          33,
+          171,
+          192,
+          58,
+          33
+        ],
+        [
+          585,
+          74,
+          270,
+          150,
+          9,
+          74
+        ],
+        [
+          922,
+          31,
+          171,
+          194,
+          58,
+          31
+        ],
+        [
+          1193,
+          114,
+          205,
+          111,
+          41,
+          114
+        ],
+        [
+          1458,
+          153,
+          252,
+          72,
+          18,
+          153
+        ]
+      ],
+      "release_point": [
+        261,
+        139
+      ]
+    },
+    "combat.hero-art.insect-nascent-armor-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-nascent-armor-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9b32a9fac23420fb82e197a62386647e92f761a1d9b039e4a7a6d16bc2439602",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-nascent-armor-female",
+      "hero_form": "actor.monster.insect-nascent-armor-female",
+      "rects": [
+        [
+          66,
+          17,
+          156,
+          208,
+          66,
+          17
+        ],
+        [
+          344,
+          23,
+          176,
+          202,
+          56,
+          23
+        ],
+        [
+          618,
+          30,
+          204,
+          195,
+          42,
+          30
+        ],
+        [
+          918,
+          47,
+          179,
+          178,
+          54,
+          47
+        ],
+        [
+          1190,
+          98,
+          212,
+          127,
+          38,
+          98
+        ],
+        [
+          1445,
+          160,
+          278,
+          65,
+          5,
+          160
+        ]
+      ],
+      "release_point": [
+        230,
+        68
+      ]
+    },
+    "combat.hero-art.insect-nascent-armor-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-nascent-armor-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e1b9c9cea6f071e5688c51456e20711dbc74a485cc883bf4d13183bcbe00ddad",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-nascent-armor-male",
+      "hero_form": "actor.monster.insect-nascent-armor-male",
+      "rects": [
+        [
+          63,
+          17,
+          161,
+          208,
+          63,
+          17
+        ],
+        [
+          340,
+          21,
+          183,
+          204,
+          52,
+          21
+        ],
+        [
+          618,
+          21,
+          204,
+          204,
+          42,
+          21
+        ],
+        [
+          914,
+          35,
+          188,
+          190,
+          50,
+          35
+        ],
+        [
+          1193,
+          85,
+          206,
+          140,
+          41,
+          85
+        ],
+        [
+          1445,
+          160,
+          278,
+          65,
+          5,
+          160
+        ]
+      ],
+      "release_point": [
+        234,
+        61
+      ]
+    },
+    "combat.hero-art.insect-nascent-cicada-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-nascent-cicada-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "4917a98a47d6fac7075879205e438cc33199ba6c3fd744c1e0b1d3a2903822d2",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-nascent-cicada-female",
+      "hero_form": "actor.monster.insect-nascent-cicada-female",
+      "rects": [
+        [
+          53,
+          19,
+          181,
+          206,
+          53,
+          19
+        ],
+        [
+          337,
+          16,
+          190,
+          209,
+          49,
+          16
+        ],
+        [
+          614,
+          25,
+          211,
+          200,
+          38,
+          25
+        ],
+        [
+          899,
+          33,
+          218,
+          192,
+          35,
+          33
+        ],
+        [
+          1180,
+          86,
+          231,
+          139,
+          28,
+          86
+        ],
+        [
+          1446,
+          133,
+          276,
+          92,
+          6,
+          133
+        ]
+      ],
+      "release_point": [
+        233,
+        73
+      ]
+    },
+    "combat.hero-art.insect-nascent-cicada-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-nascent-cicada-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "873db155db3711018ae2130a9fa9960a6cca52771c0d81783f365468a7f09d20",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-nascent-cicada-male",
+      "hero_form": "actor.monster.insect-nascent-cicada-male",
+      "rects": [
+        [
+          56,
+          23,
+          176,
+          202,
+          56,
+          23
+        ],
+        [
+          337,
+          23,
+          189,
+          202,
+          49,
+          23
+        ],
+        [
+          611,
+          33,
+          217,
+          192,
+          35,
+          33
+        ],
+        [
+          909,
+          38,
+          197,
+          187,
+          45,
+          38
+        ],
+        [
+          1193,
+          86,
+          206,
+          139,
+          41,
+          86
+        ],
+        [
+          1445,
+          148,
+          278,
+          77,
+          5,
+          148
+        ]
+      ],
+      "release_point": [
+        237,
+        80
+      ]
+    },
+    "combat.hero-art.insect-nascent-swarm-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-nascent-swarm-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1a933f33f45b00e26a04553939b47825cc3a38fec9de1145a70b87cc8ea8a769",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-nascent-swarm-female",
+      "hero_form": "actor.monster.insect-nascent-swarm-female",
+      "rects": [
+        [
+          63,
+          17,
+          161,
+          208,
+          63,
+          17
+        ],
+        [
+          336,
+          26,
+          192,
+          199,
+          48,
+          26
+        ],
+        [
+          615,
+          24,
+          210,
+          201,
+          39,
+          24
+        ],
+        [
+          911,
+          41,
+          193,
+          184,
+          47,
+          41
+        ],
+        [
+          1192,
+          90,
+          207,
+          135,
+          40,
+          90
+        ],
+        [
+          1447,
+          155,
+          273,
+          70,
+          7,
+          155
+        ]
+      ],
+      "release_point": [
+        236,
+        67
+      ]
+    },
+    "combat.hero-art.insect-nascent-swarm-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-nascent-swarm-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "753caa31c8a7f3336466556a2bd47570ee07ed4f551b3288426f3726052dcc52",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-nascent-swarm-male",
+      "hero_form": "actor.monster.insect-nascent-swarm-male",
+      "rects": [
+        [
+          51,
+          26,
+          186,
+          199,
+          51,
+          26
+        ],
+        [
+          336,
+          29,
+          192,
+          196,
+          48,
+          29
+        ],
+        [
+          606,
+          36,
+          227,
+          189,
+          30,
+          36
+        ],
+        [
+          910,
+          35,
+          196,
+          190,
+          46,
+          35
+        ],
+        [
+          1188,
+          77,
+          216,
+          148,
+          36,
+          77
+        ],
+        [
+          1445,
+          154,
+          278,
+          71,
+          5,
+          154
+        ]
+      ],
+      "release_point": [
+        242,
+        75
+      ]
+    },
+    "combat.hero-art.insect-phantom-moth-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-phantom-moth-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b80212d7c9c8ab98704b24a735837222c536741ed7ca4565ec8aa91d11501eb2",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-phantom-moth-shared",
+      "hero_form": "actor.monster.insect-phantom-moth-shared",
+      "rects": [
+        [
+          40,
+          42,
+          207,
+          183,
+          40,
+          42
+        ],
+        [
+          336,
+          23,
+          191,
+          202,
+          48,
+          23
+        ],
+        [
+          597,
+          30,
+          246,
+          195,
+          21,
+          30
+        ],
+        [
+          911,
+          23,
+          193,
+          202,
+          47,
+          23
+        ],
+        [
+          1188,
+          85,
+          217,
+          140,
+          36,
+          85
+        ],
+        [
+          1449,
+          149,
+          269,
+          76,
+          9,
+          149
+        ]
+      ],
+      "release_point": [
+        246,
+        111
+      ]
+    },
+    "combat.hero-art.insect-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "cde6c9572073b6a4e1cbca9876aabe1e7464c2d4105714db38da9a94ec91ca33",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-spirit-shared",
+      "hero_form": "actor.monster.insect-spirit-shared",
+      "rects": [
+        [
+          36,
+          44,
+          215,
+          181,
+          36,
+          44
+        ],
+        [
+          334,
+          17,
+          195,
+          208,
+          46,
+          17
+        ],
+        [
+          589,
+          69,
+          262,
+          156,
+          13,
+          69
+        ],
+        [
+          926,
+          31,
+          163,
+          194,
+          62,
+          31
+        ],
+        [
+          1183,
+          106,
+          225,
+          119,
+          31,
+          106
+        ],
+        [
+          1459,
+          137,
+          250,
+          88,
+          19,
+          137
+        ]
+      ],
+      "release_point": [
+        247,
+        161
+      ]
+    },
+    "combat.hero-art.insect-thunder-singer-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-thunder-singer-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "0d1f9dd5b02d84c5c34a8029d80d2869321bf1ce821bf87bbc61799bcd827ff3",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-thunder-singer-shared",
+      "hero_form": "actor.monster.insect-thunder-singer-shared",
+      "rects": [
+        [
+          39,
+          48,
+          209,
+          176,
+          39,
+          48
+        ],
+        [
+          334,
+          22,
+          196,
+          203,
+          46,
+          22
+        ],
+        [
+          585,
+          52,
+          270,
+          172,
+          9,
+          52
+        ],
+        [
+          902,
+          33,
+          211,
+          192,
+          38,
+          33
+        ],
+        [
+          1181,
+          97,
+          230,
+          127,
+          29,
+          97
+        ],
+        [
+          1456,
+          146,
+          254,
+          79,
+          16,
+          146
+        ]
+      ],
+      "release_point": [
+        249,
+        139
+      ]
+    },
+    "combat.hero-art.insect-violet-armor-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-violet-armor-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "89e3c6a22e859bf42e1874f50657155c00a2a8bc8e334d841e857451e1e9571e",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-violet-armor-shared",
+      "hero_form": "actor.monster.insect-violet-armor-shared",
+      "rects": [
+        [
+          33,
+          57,
+          221,
+          168,
+          33,
+          57
+        ],
+        [
+          327,
+          20,
+          210,
+          205,
+          39,
+          20
+        ],
+        [
+          585,
+          73,
+          270,
+          152,
+          9,
+          73
+        ],
+        [
+          921,
+          25,
+          173,
+          200,
+          57,
+          25
+        ],
+        [
+          1169,
+          97,
+          253,
+          128,
+          17,
+          97
+        ],
+        [
+          1452,
+          134,
+          263,
+          91,
+          12,
+          134
+        ]
+      ],
+      "release_point": [
+        268,
+        111
+      ]
+    },
+    "combat.hero-art.insect-void-cicada-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/insect-void-cicada-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1cf756aa08067dc844b58d3664956a4fa24b0e3d65db3b7e38139f5a218d148b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "insect-void-cicada-shared",
+      "hero_form": "actor.monster.insect-void-cicada-shared",
+      "rects": [
+        [
+          35,
+          38,
+          217,
+          187,
+          35,
+          38
+        ],
+        [
+          321,
+          33,
+          222,
+          192,
+          33,
+          33
+        ],
+        [
+          585,
+          56,
+          269,
+          169,
+          9,
+          56
+        ],
+        [
+          897,
+          31,
+          221,
+          194,
+          33,
+          31
+        ],
+        [
+          1183,
+          108,
+          226,
+          117,
+          31,
+          108
+        ],
+        [
+          1450,
+          147,
+          267,
+          78,
+          10,
+          147
+        ]
+      ],
+      "release_point": [
+        241,
+        105
+      ]
+    },
+    "combat.hero-art.serpent-abyss-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-abyss-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d47cac5bf6425f9272a74ed93f9d70986bf1c9e25368a842bcb788a6c8362056",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-abyss-shared",
+      "hero_form": "actor.monster.serpent-abyss-shared",
+      "rects": [
+        [
+          32,
+          44,
+          224,
+          181,
+          32,
+          44
+        ],
+        [
+          338,
+          28,
+          187,
+          197,
+          50,
+          28
+        ],
+        [
+          588,
+          57,
+          264,
+          168,
+          12,
+          57
+        ],
+        [
+          912,
+          38,
+          190,
+          187,
+          48,
+          38
+        ],
+        [
+          1190,
+          101,
+          212,
+          124,
+          38,
+          101
+        ],
+        [
+          1449,
+          159,
+          270,
+          66,
+          9,
+          159
+        ]
+      ],
+      "release_point": [
+        260,
+        114
+      ]
+    },
+    "combat.hero-art.serpent-flood-dragon-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-flood-dragon-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d6c92a3e306aa61bf68b7a8f5932b4e86eca6ea95bf43478e9e5a906b35859fe",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-flood-dragon-shared",
+      "hero_form": "actor.monster.serpent-flood-dragon-shared",
+      "rects": [
+        [
+          35,
+          26,
+          218,
+          199,
+          35,
+          26
+        ],
+        [
+          334,
+          30,
+          195,
+          195,
+          46,
+          30
+        ],
+        [
+          585,
+          64,
+          270,
+          161,
+          9,
+          64
+        ],
+        [
+          920,
+          34,
+          176,
+          191,
+          56,
+          34
+        ],
+        [
+          1189,
+          79,
+          213,
+          146,
+          37,
+          79
+        ],
+        [
+          1450,
+          134,
+          267,
+          91,
+          10,
+          134
+        ]
+      ],
+      "release_point": [
+        266,
+        96
+      ]
+    },
+    "combat.hero-art.serpent-great-mystic-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-great-mystic-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "fb638dc8cc1c4706734ff2dea3f884d1e407d39bc7dbd303a8304c6bd63d611a",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-great-mystic-shared",
+      "hero_form": "actor.monster.serpent-great-mystic-shared",
+      "rects": [
+        [
+          35,
+          41,
+          217,
+          184,
+          35,
+          41
+        ],
+        [
+          323,
+          24,
+          218,
+          201,
+          35,
+          24
+        ],
+        [
+          585,
+          53,
+          270,
+          172,
+          9,
+          53
+        ],
+        [
+          898,
+          22,
+          219,
+          203,
+          34,
+          22
+        ],
+        [
+          1171,
+          68,
+          250,
+          157,
+          19,
+          68
+        ],
+        [
+          1455,
+          127,
+          257,
+          98,
+          15,
+          127
+        ]
+      ],
+      "release_point": [
+        261,
+        107
+      ]
+    },
+    "combat.hero-art.serpent-integration-dragon-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-integration-dragon-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "f3fa4af00b3d8a9361d04ffbea6bff911301daf29b6b47818f9b673d6f0d9c89",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-integration-dragon-female",
+      "hero_form": "actor.monster.serpent-integration-dragon-female",
+      "rects": [
+        [
+          56,
+          18,
+          176,
+          207,
+          56,
+          18
+        ],
+        [
+          330,
+          24,
+          204,
+          201,
+          42,
+          24
+        ],
+        [
+          600,
+          24,
+          239,
+          201,
+          24,
+          24
+        ],
+        [
+          901,
+          40,
+          214,
+          185,
+          37,
+          40
+        ],
+        [
+          1189,
+          76,
+          213,
+          149,
+          37,
+          76
+        ],
+        [
+          1445,
+          140,
+          278,
+          85,
+          5,
+          140
+        ]
+      ],
+      "release_point": [
+        245,
+        74
+      ]
+    },
+    "combat.hero-art.serpent-integration-dragon-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-integration-dragon-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "7d8f3ee146f75ca6e5b21f164807fc26c171b3e3352622211ba2f58100d6a422",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-integration-dragon-male",
+      "hero_form": "actor.monster.serpent-integration-dragon-male",
+      "rects": [
+        [
+          40,
+          24,
+          208,
+          201,
+          40,
+          24
+        ],
+        [
+          332,
+          28,
+          200,
+          197,
+          44,
+          28
+        ],
+        [
+          606,
+          28,
+          227,
+          197,
+          30,
+          28
+        ],
+        [
+          896,
+          35,
+          224,
+          190,
+          32,
+          35
+        ],
+        [
+          1179,
+          74,
+          234,
+          151,
+          27,
+          74
+        ],
+        [
+          1445,
+          138,
+          278,
+          87,
+          5,
+          138
+        ]
+      ],
+      "release_point": [
+        245,
+        71
+      ]
+    },
+    "combat.hero-art.serpent-integration-serpent-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-integration-serpent-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9c135b26d114050b46caabc91175541197d57d13ce6012f0cfa827500492b3f3",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-integration-serpent-female",
+      "hero_form": "actor.monster.serpent-integration-serpent-female",
+      "rects": [
+        [
+          54,
+          33,
+          179,
+          192,
+          54,
+          33
+        ],
+        [
+          328,
+          33,
+          207,
+          192,
+          40,
+          33
+        ],
+        [
+          607,
+          51,
+          226,
+          174,
+          31,
+          51
+        ],
+        [
+          904,
+          53,
+          208,
+          172,
+          40,
+          53
+        ],
+        [
+          1184,
+          89,
+          224,
+          136,
+          32,
+          89
+        ],
+        [
+          1445,
+          149,
+          278,
+          76,
+          5,
+          149
+        ]
+      ],
+      "release_point": [
+        236,
+        83
+      ]
+    },
+    "combat.hero-art.serpent-integration-serpent-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-integration-serpent-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "c3704d048f56c90d9df09ee4593e8eceb09111e7be41ab241285b7d39da927c8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-integration-serpent-male",
+      "hero_form": "actor.monster.serpent-integration-serpent-male",
+      "rects": [
+        [
+          63,
+          16,
+          162,
+          209,
+          63,
+          16
+        ],
+        [
+          330,
+          26,
+          203,
+          199,
+          42,
+          26
+        ],
+        [
+          602,
+          28,
+          235,
+          197,
+          26,
+          28
+        ],
+        [
+          913,
+          36,
+          190,
+          189,
+          49,
+          36
+        ],
+        [
+          1191,
+          93,
+          210,
+          132,
+          39,
+          93
+        ],
+        [
+          1448,
+          140,
+          272,
+          85,
+          8,
+          140
+        ]
+      ],
+      "release_point": [
+        247,
+        71
+      ]
+    },
+    "combat.hero-art.serpent-rock-python-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-rock-python-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8ef1ad6f46d4a92e1a9384ce53a2000d450a23740f36609dbb117f3d98e6352c",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-rock-python-shared",
+      "hero_form": "actor.monster.serpent-rock-python-shared",
+      "rects": [
+        [
+          34,
+          40,
+          219,
+          185,
+          34,
+          40
+        ],
+        [
+          324,
+          17,
+          216,
+          208,
+          36,
+          17
+        ],
+        [
+          585,
+          74,
+          269,
+          151,
+          9,
+          74
+        ],
+        [
+          895,
+          33,
+          225,
+          192,
+          31,
+          33
+        ],
+        [
+          1171,
+          98,
+          249,
+          127,
+          19,
+          98
+        ],
+        [
+          1452,
+          135,
+          263,
+          90,
+          12,
+          135
+        ]
+      ],
+      "release_point": [
+        262,
+        127
+      ]
+    },
+    "combat.hero-art.serpent-sky-dragon-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-sky-dragon-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "cf84ba2be83dc5e8d9efa47a815231cd4201a824f0f3b3ec2bf6c763d6b516a8",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-sky-dragon-shared",
+      "hero_form": "actor.monster.serpent-sky-dragon-shared",
+      "rects": [
+        [
+          35,
+          41,
+          217,
+          184,
+          35,
+          41
+        ],
+        [
+          321,
+          27,
+          221,
+          198,
+          33,
+          27
+        ],
+        [
+          585,
+          32,
+          270,
+          193,
+          9,
+          32
+        ],
+        [
+          900,
+          37,
+          215,
+          188,
+          36,
+          37
+        ],
+        [
+          1186,
+          88,
+          219,
+          137,
+          34,
+          88
+        ],
+        [
+          1460,
+          128,
+          247,
+          97,
+          20,
+          128
+        ]
+      ],
+      "release_point": [
+        268,
+        88
+      ]
+    },
+    "combat.hero-art.serpent-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ab5f64e9718c78d0cded890e2c13266f306987afb33d982e2445ab97c4944440",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-spirit-shared",
+      "hero_form": "actor.monster.serpent-spirit-shared",
+      "rects": [
+        [
+          49,
+          55,
+          189,
+          170,
+          49,
+          55
+        ],
+        [
+          337,
+          37,
+          190,
+          188,
+          49,
+          37
+        ],
+        [
+          585,
+          81,
+          270,
+          144,
+          9,
+          81
+        ],
+        [
+          918,
+          49,
+          179,
+          176,
+          54,
+          49
+        ],
+        [
+          1188,
+          100,
+          216,
+          125,
+          36,
+          100
+        ],
+        [
+          1478,
+          143,
+          212,
+          82,
+          38,
+          143
+        ]
+      ],
+      "release_point": [
+        260,
+        117
+      ]
+    },
+    "combat.hero-art.serpent-thunder-kui-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/serpent-thunder-kui-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ad4d4c0209495c8c2f795065ebad887139efd3a09413585b8a71c1df6f701835",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "serpent-thunder-kui-shared",
+      "hero_form": "actor.monster.serpent-thunder-kui-shared",
+      "rects": [
+        [
+          35,
+          37,
+          218,
+          188,
+          35,
+          37
+        ],
+        [
+          332,
+          19,
+          200,
+          206,
+          44,
+          19
+        ],
+        [
+          585,
+          55,
+          270,
+          170,
+          9,
+          55
+        ],
+        [
+          900,
+          29,
+          215,
+          196,
+          36,
+          29
+        ],
+        [
+          1171,
+          125,
+          249,
+          100,
+          19,
+          125
+        ],
+        [
+          1456,
+          159,
+          255,
+          66,
+          16,
+          159
+        ]
+      ],
+      "release_point": [
+        265,
+        101
+      ]
+    },
+    "combat.hero-art.turtle-deep-sea-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-deep-sea-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "551502b6085b0cc54e6fa443927f90615ee9cbdccb0e145e6b5a10cd2dbfe58b",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-deep-sea-shared",
+      "hero_form": "actor.monster.turtle-deep-sea-shared",
+      "rects": [
+        [
+          48,
+          88,
+          192,
+          137,
+          48,
+          88
+        ],
+        [
+          341,
+          73,
+          181,
+          152,
+          53,
+          73
+        ],
+        [
+          585,
+          95,
+          270,
+          130,
+          9,
+          95
+        ],
+        [
+          924,
+          67,
+          168,
+          158,
+          60,
+          67
+        ],
+        [
+          1206,
+          114,
+          180,
+          111,
+          54,
+          114
+        ],
+        [
+          1464,
+          137,
+          240,
+          88,
+          24,
+          137
+        ]
+      ],
+      "release_point": [
+        266,
+        139
+      ]
+    },
+    "combat.hero-art.turtle-ice-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-ice-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a45aedb1dac72f2d07ae5364976581e11f846986a4971cb5e984a1401fb07085",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-ice-shared",
+      "hero_form": "actor.monster.turtle-ice-shared",
+      "rects": [
+        [
+          28,
+          65,
+          231,
+          160,
+          28,
+          65
+        ],
+        [
+          313,
+          47,
+          238,
+          178,
+          25,
+          47
+        ],
+        [
+          591,
+          78,
+          257,
+          147,
+          15,
+          78
+        ],
+        [
+          894,
+          51,
+          227,
+          174,
+          30,
+          51
+        ],
+        [
+          1179,
+          83,
+          233,
+          142,
+          27,
+          83
+        ],
+        [
+          1449,
+          106,
+          270,
+          119,
+          9,
+          106
+        ]
+      ],
+      "release_point": [
+        256,
+        120
+      ]
+    },
+    "combat.hero-art.turtle-integration-mountain-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-integration-mountain-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a58d29a4952c1cdf39303b27ef8b5f741437876f612c9911687d8b4d348916ac",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-integration-mountain-female",
+      "hero_form": "actor.monster.turtle-integration-mountain-female",
+      "rects": [
+        [
+          63,
+          17,
+          161,
+          208,
+          63,
+          17
+        ],
+        [
+          345,
+          39,
+          174,
+          186,
+          57,
+          39
+        ],
+        [
+          613,
+          20,
+          214,
+          205,
+          37,
+          20
+        ],
+        [
+          923,
+          59,
+          169,
+          166,
+          59,
+          59
+        ],
+        [
+          1199,
+          98,
+          193,
+          127,
+          47,
+          98
+        ],
+        [
+          1445,
+          149,
+          278,
+          76,
+          5,
+          149
+        ]
+      ],
+      "release_point": [
+        238,
+        60
+      ]
+    },
+    "combat.hero-art.turtle-integration-mountain-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-integration-mountain-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9b6f398ed8e6d77dde8eddfb737c1aedcdc1ce88efc40289bc029e56689191ba",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-integration-mountain-male",
+      "hero_form": "actor.monster.turtle-integration-mountain-male",
+      "rects": [
+        [
+          62,
+          17,
+          164,
+          208,
+          62,
+          17
+        ],
+        [
+          343,
+          37,
+          178,
+          188,
+          55,
+          37
+        ],
+        [
+          609,
+          45,
+          221,
+          180,
+          33,
+          45
+        ],
+        [
+          918,
+          49,
+          180,
+          176,
+          54,
+          49
+        ],
+        [
+          1193,
+          85,
+          205,
+          140,
+          41,
+          85
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        240,
+        81
+      ]
+    },
+    "combat.hero-art.turtle-integration-tide-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-integration-tide-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "feb26a09f087de220fd89990f978ec63317370def6f3694fd298c63e05f47339",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-integration-tide-female",
+      "hero_form": "actor.monster.turtle-integration-tide-female",
+      "rects": [
+        [
+          62,
+          39,
+          163,
+          186,
+          62,
+          39
+        ],
+        [
+          347,
+          42,
+          170,
+          183,
+          59,
+          42
+        ],
+        [
+          615,
+          43,
+          209,
+          182,
+          39,
+          43
+        ],
+        [
+          913,
+          55,
+          190,
+          170,
+          49,
+          55
+        ],
+        [
+          1180,
+          107,
+          232,
+          118,
+          28,
+          107
+        ],
+        [
+          1445,
+          138,
+          278,
+          87,
+          5,
+          138
+        ]
+      ],
+      "release_point": [
+        233,
+        78
+      ]
+    },
+    "combat.hero-art.turtle-integration-tide-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-integration-tide-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d8278f33e380876d24101bb2d811dd7a37e38cf2be49a8ee3ea75f5424152828",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-integration-tide-male",
+      "hero_form": "actor.monster.turtle-integration-tide-male",
+      "rects": [
+        [
+          49,
+          17,
+          190,
+          208,
+          49,
+          17
+        ],
+        [
+          333,
+          25,
+          197,
+          200,
+          45,
+          25
+        ],
+        [
+          607,
+          32,
+          225,
+          193,
+          31,
+          32
+        ],
+        [
+          907,
+          37,
+          201,
+          188,
+          43,
+          37
+        ],
+        [
+          1190,
+          73,
+          212,
+          152,
+          38,
+          73
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        245,
+        76
+      ]
+    },
+    "combat.hero-art.turtle-integration-xuanwu-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-integration-xuanwu-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ddd1f11611a06a41457e1a3ec2a21f1e6c52bd90650f1764fa120209ee73f020",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-integration-xuanwu-female",
+      "hero_form": "actor.monster.turtle-integration-xuanwu-female",
+      "rects": [
+        [
+          59,
+          18,
+          170,
+          207,
+          59,
+          18
+        ],
+        [
+          343,
+          29,
+          178,
+          196,
+          55,
+          29
+        ],
+        [
+          611,
+          20,
+          218,
+          205,
+          35,
+          20
+        ],
+        [
+          915,
+          39,
+          185,
+          186,
+          51,
+          39
+        ],
+        [
+          1188,
+          87,
+          215,
+          138,
+          36,
+          87
+        ],
+        [
+          1445,
+          153,
+          278,
+          72,
+          5,
+          153
+        ]
+      ],
+      "release_point": [
+        239,
+        61
+      ]
+    },
+    "combat.hero-art.turtle-integration-xuanwu-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-integration-xuanwu-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "0c4e7c20ff0125d40f3ebfd7075ce9cf1326f106da9c9d3d8696d49e0dda3a54",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-integration-xuanwu-male",
+      "hero_form": "actor.monster.turtle-integration-xuanwu-male",
+      "rects": [
+        [
+          58,
+          17,
+          171,
+          208,
+          58,
+          17
+        ],
+        [
+          332,
+          43,
+          199,
+          182,
+          44,
+          43
+        ],
+        [
+          609,
+          34,
+          221,
+          191,
+          33,
+          34
+        ],
+        [
+          905,
+          49,
+          206,
+          176,
+          41,
+          49
+        ],
+        [
+          1188,
+          82,
+          215,
+          143,
+          36,
+          82
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        240,
+        76
+      ]
+    },
+    "combat.hero-art.turtle-iron-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-iron-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "6ddc777878c0f038841d67cfc6a2384f07e88784069776da6e16b2feaf94da88",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-iron-shared",
+      "hero_form": "actor.monster.turtle-iron-shared",
+      "rects": [
+        [
+          30,
+          82,
+          228,
+          143,
+          30,
+          82
+        ],
+        [
+          322,
+          83,
+          219,
+          142,
+          34,
+          83
+        ],
+        [
+          585,
+          81,
+          270,
+          144,
+          9,
+          81
+        ],
+        [
+          899,
+          56,
+          217,
+          169,
+          35,
+          56
+        ],
+        [
+          1184,
+          87,
+          224,
+          138,
+          32,
+          87
+        ],
+        [
+          1456,
+          113,
+          256,
+          112,
+          16,
+          113
+        ]
+      ],
+      "release_point": [
+        269,
+        135
+      ]
+    },
+    "combat.hero-art.turtle-mountain-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-mountain-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "86b7296ecc0ead27ec1dc90da91ee5d4e3989a60138107aefd5420ecdd12ab82",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-mountain-shared",
+      "hero_form": "actor.monster.turtle-mountain-shared",
+      "rects": [
+        [
+          31,
+          75,
+          226,
+          150,
+          31,
+          75
+        ],
+        [
+          326,
+          42,
+          212,
+          183,
+          38,
+          42
+        ],
+        [
+          585,
+          91,
+          270,
+          134,
+          9,
+          91
+        ],
+        [
+          909,
+          39,
+          197,
+          186,
+          45,
+          39
+        ],
+        [
+          1179,
+          97,
+          234,
+          128,
+          27,
+          97
+        ],
+        [
+          1450,
+          129,
+          267,
+          96,
+          10,
+          129
+        ]
+      ],
+      "release_point": [
+        263,
+        131
+      ]
+    },
+    "combat.hero-art.turtle-nascent-mountain-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-nascent-mountain-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "09369ae99a0c96e182509ce0abadbefa5d0b3c855df368d4c4f8f10f58aaf779",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-nascent-mountain-female",
+      "hero_form": "actor.monster.turtle-nascent-mountain-female",
+      "rects": [
+        [
+          63,
+          17,
+          161,
+          208,
+          63,
+          17
+        ],
+        [
+          347,
+          22,
+          169,
+          203,
+          59,
+          22
+        ],
+        [
+          614,
+          28,
+          211,
+          197,
+          38,
+          28
+        ],
+        [
+          929,
+          33,
+          158,
+          192,
+          65,
+          33
+        ],
+        [
+          1200,
+          98,
+          192,
+          127,
+          48,
+          98
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        239,
+        80
+      ]
+    },
+    "combat.hero-art.turtle-nascent-mountain-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-nascent-mountain-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "0c49aa3662cbe9818b7cac6d9560e4d08e2ed43a197ef742e257fd2db1fe1237",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-nascent-mountain-male",
+      "hero_form": "actor.monster.turtle-nascent-mountain-male",
+      "rects": [
+        [
+          53,
+          17,
+          181,
+          208,
+          53,
+          17
+        ],
+        [
+          338,
+          36,
+          187,
+          189,
+          50,
+          36
+        ],
+        [
+          597,
+          24,
+          245,
+          201,
+          21,
+          24
+        ],
+        [
+          916,
+          52,
+          184,
+          173,
+          52,
+          52
+        ],
+        [
+          1199,
+          80,
+          193,
+          145,
+          47,
+          80
+        ],
+        [
+          1445,
+          150,
+          278,
+          75,
+          5,
+          150
+        ]
+      ],
+      "release_point": [
+        253,
+        68
+      ]
+    },
+    "combat.hero-art.turtle-nascent-tide-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-nascent-tide-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "abee7b6262ab9e5166fee4d18d265dec4e8c0bbbf7804a54b2a736aae34db0e4",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-nascent-tide-female",
+      "hero_form": "actor.monster.turtle-nascent-tide-female",
+      "rects": [
+        [
+          53,
+          22,
+          181,
+          203,
+          53,
+          22
+        ],
+        [
+          331,
+          22,
+          201,
+          203,
+          43,
+          22
+        ],
+        [
+          609,
+          23,
+          221,
+          202,
+          33,
+          23
+        ],
+        [
+          909,
+          40,
+          198,
+          185,
+          45,
+          40
+        ],
+        [
+          1187,
+          81,
+          218,
+          144,
+          35,
+          81
+        ],
+        [
+          1445,
+          128,
+          278,
+          97,
+          5,
+          128
+        ]
+      ],
+      "release_point": [
+        237,
+        61
+      ]
+    },
+    "combat.hero-art.turtle-nascent-tide-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-nascent-tide-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "16b28ee13fb1ecca8ffd3fac1f5d329e77e359514be3bd0397fd9ce796787399",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-nascent-tide-male",
+      "hero_form": "actor.monster.turtle-nascent-tide-male",
+      "rects": [
+        [
+          56,
+          17,
+          176,
+          208,
+          56,
+          17
+        ],
+        [
+          337,
+          21,
+          189,
+          204,
+          49,
+          21
+        ],
+        [
+          617,
+          27,
+          206,
+          198,
+          41,
+          27
+        ],
+        [
+          904,
+          48,
+          207,
+          177,
+          40,
+          48
+        ],
+        [
+          1186,
+          93,
+          220,
+          132,
+          34,
+          93
+        ],
+        [
+          1445,
+          143,
+          278,
+          82,
+          5,
+          143
+        ]
+      ],
+      "release_point": [
+        233,
+        66
+      ]
+    },
+    "combat.hero-art.turtle-nascent-xuanwu-female": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-nascent-xuanwu-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "988cf6b7cbdcabda50b8504934383007f75830c3a9db1a47749fe41247ca3309",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-nascent-xuanwu-female",
+      "hero_form": "actor.monster.turtle-nascent-xuanwu-female",
+      "rects": [
+        [
+          53,
+          17,
+          182,
+          208,
+          53,
+          17
+        ],
+        [
+          336,
+          25,
+          192,
+          200,
+          48,
+          25
+        ],
+        [
+          607,
+          27,
+          226,
+          198,
+          31,
+          27
+        ],
+        [
+          906,
+          45,
+          204,
+          180,
+          42,
+          45
+        ],
+        [
+          1183,
+          92,
+          226,
+          133,
+          31,
+          92
+        ],
+        [
+          1445,
+          160,
+          278,
+          65,
+          5,
+          160
+        ]
+      ],
+      "release_point": [
+        244,
+        68
+      ]
+    },
+    "combat.hero-art.turtle-nascent-xuanwu-male": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-nascent-xuanwu-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "dd9a0abed955a34592361b6d63a03784eeb9a6bd1a6461427aa27fdb4129af10",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-nascent-xuanwu-male",
+      "hero_form": "actor.monster.turtle-nascent-xuanwu-male",
+      "rects": [
+        [
+          52,
+          17,
+          184,
+          208,
+          52,
+          17
+        ],
+        [
+          331,
+          19,
+          201,
+          206,
+          43,
+          19
+        ],
+        [
+          606,
+          26,
+          228,
+          199,
+          30,
+          26
+        ],
+        [
+          910,
+          30,
+          196,
+          195,
+          46,
+          30
+        ],
+        [
+          1179,
+          92,
+          234,
+          133,
+          27,
+          92
+        ],
+        [
+          1447,
+          155,
+          274,
+          70,
+          7,
+          155
+        ]
+      ],
+      "release_point": [
+        245,
+        66
+      ]
+    },
+    "combat.hero-art.turtle-spirit-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-spirit-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "daedde4f3673486d653a73f4d957200b0dd81c12d9887391bd4ea113d6abc521",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-spirit-shared",
+      "hero_form": "actor.monster.turtle-spirit-shared",
+      "rects": [
+        [
+          31,
+          70,
+          225,
+          155,
+          31,
+          70
+        ],
+        [
+          335,
+          34,
+          194,
+          191,
+          47,
+          34
+        ],
+        [
+          585,
+          80,
+          270,
+          145,
+          9,
+          80
+        ],
+        [
+          917,
+          37,
+          182,
+          188,
+          53,
+          37
+        ],
+        [
+          1175,
+          90,
+          241,
+          135,
+          23,
+          90
+        ],
+        [
+          1450,
+          124,
+          268,
+          101,
+          10,
+          124
+        ]
+      ],
+      "release_point": [
+        264,
+        123
+      ]
+    },
+    "combat.hero-art.turtle-tidal-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-tidal-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ea5b280f9e53d6be36d416dcd5fddc56431f76905d8c9bc65bacc52668062021",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-tidal-shared",
+      "hero_form": "actor.monster.turtle-tidal-shared",
+      "rects": [
+        [
+          21,
+          63,
+          246,
+          162,
+          21,
+          63
+        ],
+        [
+          312,
+          49,
+          240,
+          176,
+          24,
+          49
+        ],
+        [
+          585,
+          68,
+          270,
+          157,
+          9,
+          68
+        ],
+        [
+          893,
+          46,
+          230,
+          179,
+          29,
+          46
+        ],
+        [
+          1168,
+          86,
+          255,
+          139,
+          16,
+          86
+        ],
+        [
+          1450,
+          112,
+          267,
+          113,
+          10,
+          112
+        ]
+      ],
+      "release_point": [
+        263,
+        108
+      ]
+    },
+    "combat.hero-art.turtle-xuanwu-shared": {
+      "file": "/extension-assets/official.monster-bloodlines/visual/hero-duel/turtle-xuanwu-shared.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "7ffa585fb35624e2a2bef83fbd57b2ddb1f4792f208dbec1d4297527a39be048",
+      "requires": [
+        "official.monster-bloodlines"
+      ],
+      "hero_actor": "turtle-xuanwu-shared",
+      "hero_form": "actor.monster.turtle-xuanwu-shared",
+      "rects": [
+        [
+          34,
+          69,
+          219,
+          156,
+          34,
+          69
+        ],
+        [
+          334,
+          58,
+          195,
+          167,
+          46,
+          58
+        ],
+        [
+          585,
+          72,
+          270,
+          153,
+          9,
+          72
+        ],
+        [
+          916,
+          51,
+          184,
+          174,
+          52,
+          51
+        ],
+        [
+          1182,
+          99,
+          227,
+          126,
+          30,
+          99
+        ],
+        [
+          1452,
+          122,
+          263,
+          103,
+          12,
+          122
+        ]
+      ],
+      "release_point": [
+        267,
+        148
+      ]
     }
   }
 }

@@ -190,6 +190,10 @@ def public_catalog_entry(row: dict[str, Any]) -> dict[str, Any]:
             result['description'] = row['description'].replace(old_name, template.name)
         if kind == 'item':
             from .traits import ARTIFACT_TRAITS, TRAITS
+            from .trait_repertoires import engraving_description
+            engraving = engraving_description(identity)
+            if engraving and engraving not in (result.get('description') or ''):
+                result['description'] = (result.get('description') or template.description) + engraving
             if trait := ARTIFACT_TRAITS.get(identity):
                 note = f"可参悟「{TRAITS[trait][0]}」。"
                 if note not in (result.get('description') or ''):

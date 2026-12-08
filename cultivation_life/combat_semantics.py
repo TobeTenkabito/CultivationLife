@@ -314,6 +314,7 @@ class Evaluation:
     statuses: list = field(default_factory=list)
     resets: list = field(default_factory=list)
     spent_statuses: list = field(default_factory=list)
+    needs_debuff: set = field(default_factory=set)
 
     def factor(self, channel):
         return max(.25, min(2., 1 + sum(m['value'] for m in self.modifiers if m['channel'] == channel)))
@@ -475,6 +476,10 @@ class SemanticRuntime:
                 continue
             if not self._can_spend(rule, namespace, fresh, reservations):
                 continue
+            if (trigger == 'round_start' and facts.get('event.short_debuff')
+                    and any(a['op'] == 'dispel_short_debuff' for a in rule['actions'])
+                    and not self._matches(rule.get('when', True), {**facts, 'event.short_debuff': False}, namespace, fresh)):
+                result.needs_debuff.add(usage_key)
             result.rules.append((rule, namespace, usage_key))
             result.modifiers.extend({k: v for k, v in a.items() if k != 'op'}
                                     for a in rule['actions'] if a['op'] == 'modify')
@@ -516,6 +521,9 @@ class SemanticRuntime:
                     or (prior and prior['round'] != self.round and self.round <= prior['round'] + limits.get('cooldown', 0))):
                 continue
             if not self._can_spend(rule, namespace):
+                continue
+            # Another cleanse may already have taken the last eligible status this boundary.
+            if usage_key in evaluation.needs_debuff and self.short_debuff(evaluation.actor) is None:
                 continue
             used = self.usage.setdefault(usage_key, {'round': self.round, 'count': 0, 'total': 0})
             used['count'] = (used['count'] if used['round'] == self.round else 0) + 1

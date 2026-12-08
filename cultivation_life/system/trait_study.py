@@ -25,11 +25,11 @@ def available_sources(game, owner):
     if owner is game.player:
         books = {book.id: book.level for book in owner.known_techniques}
         _, equipped = player_equipment(game, owner)
-        items = {read(item, "id") for item in equipped}
+        items = {read(item, "artifact_origin_id") or read(item, "id") for item in equipped}
     else:
         books = levels(owner)
         items = {read(owner, "combat_artifact_id")}
-        items.update(row["id"] for row in read(owner, "family_traits", {}).get("equipment", []) if row.get("id"))
+        items.update(row.get("artifact_origin_id") or row["id"] for row in read(owner, "family_traits", {}).get("equipment", []) if row.get("id"))
 
     record = state(owner)
     result = {book: MASTERY[book] for book, level in books.items()

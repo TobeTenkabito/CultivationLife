@@ -6350,6 +6350,2427 @@
           }
         }
       ]
+    },
+    {
+      "id": "flint_gust",
+      "name": "风打火镰",
+      "rarity": "绿",
+      "family": "weave",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_JINTAN_WIND_MAIN"
+      ],
+      "description": "遇金气护身的对手，纯风招式分出一半化为火。",
+      "weave": {
+        "op": "transfer",
+        "source": "wind",
+        "target": "fire",
+        "fraction": 0.5,
+        "pure": true,
+        "target_wards": [
+          "metal"
+        ]
+      }
+    },
+    {
+      "id": "kite_slack",
+      "name": "纸鸢收线",
+      "rarity": "绿",
+      "family": "speed",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_YUNXIU_WIND_YIN_YANG_COMBAT"
+      ],
+      "description": "后手时放线，下次抢得先手便收线护身，当轮普通来伤减轻两成。手中只留一根线。",
+      "rules": [
+        {
+          "id": "放线",
+          "trigger": "initiative_resolved",
+          "when": {
+            "fact": "event.first",
+            "op": "eq",
+            "value": false
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "鸢线",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "收线",
+          "trigger": "initiative_resolved",
+          "when": {
+            "fact": "event.first",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "鸢线",
+              "value": 1
+            },
+            {
+              "op": "status",
+              "key": "牵风",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.received",
+                  "value": -0.2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ash_poultice",
+      "name": "香灰敷腕",
+      "rarity": "绿",
+      "family": "skin",
+      "level": 1,
+      "innate": true,
+      "bodily": true,
+      "books": [
+        "TECH_OPEN_HUANGZE_WOOD_SUPPORT"
+      ],
+      "description": "普通交锋挨打而未能还伤，若轮末肉身低于九成且尚有四点战意，耗四点战意，恢复四个百分点肉身。每战两次。",
+      "rules": [
+        {
+          "id": "裹伤",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ordinary_dealt",
+                "op": "eq",
+                "value": 0
+              },
+              {
+                "fact": "self.body",
+                "op": "lt",
+                "value": 0.9
+              },
+              {
+                "fact": "self.morale",
+                "op": "ge",
+                "value": 4
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "morale",
+              "value": -4
+            },
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": 0.04
+            }
+          ],
+          "limits": {
+            "per_battle": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "tide_exchange",
+      "name": "回潮换脉",
+      "rarity": "蓝",
+      "family": "weave",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_VOID_CYCLE"
+      ],
+      "description": "以水护身时，兼具水火的一击对调水火的份额。",
+      "weave": {
+        "op": "rotate",
+        "among": [
+          "water",
+          "fire"
+        ],
+        "requires": [
+          "water",
+          "fire"
+        ],
+        "own_wards": [
+          "water"
+        ]
+      }
+    },
+    {
+      "id": "knotted_thread",
+      "name": "结绳记厄",
+      "rarity": "蓝",
+      "family": "focus",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_KARMA_MIRROR"
+      ],
+      "description": "同一轮普通交锋既伤人又受创，便在腕上打结。往后轮初遇短效减益，解结驱散一项。腕上只存一结。",
+      "rules": [
+        {
+          "id": "打结",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_dealt",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "绳结",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "解结",
+          "trigger": "round_start",
+          "when": {
+            "fact": "event.short_debuff",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "绳结",
+              "value": 1
+            },
+            {
+              "op": "dispel_short_debuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anchoring_blow",
+      "name": "钉足成桩",
+      "rarity": "蓝",
+      "family": "fist",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_MONSTER_IRON_BONE"
+      ],
+      "description": "每战首次先手击伤对手，便迫其沉身站桩。随后两轮，对方普通交锋的身法降低 25%，威能提高 10%。",
+      "rules": [
+        {
+          "id": "落桩",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "桩势",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.mobility",
+                  "value": -0.25
+                },
+                {
+                  "channel": "ordinary.might",
+                  "value": 0.1
+                }
+              ],
+              "delay": 1,
+              "recipient": "target"
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "kiln_wheel",
+      "name": "薪火转窑",
+      "rarity": "紫",
+      "family": "weave",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_TRUE_SPIRIT_METAMORPHOSIS"
+      ],
+      "description": "以木护身，招中木气化火、火气成土、土气还木。三股气各走一步，其余照旧。",
+      "weave": {
+        "op": "rotate",
+        "among": [
+          "wood",
+          "fire",
+          "earth"
+        ],
+        "own_wards": [
+          "wood"
+        ]
+      }
+    },
+    {
+      "id": "returning_writ",
+      "name": "照影索敌",
+      "rarity": "紫",
+      "family": "perception",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_HEAVENLY_DEMON_SENSE"
+      ],
+      "description": "后手受普通战损时记住来者。随后两轮内，对此人的下一击普通伤害提高 35%。每轮至多记一人，同一对手每战只记一次。",
+      "rules": [
+        {
+          "id": "记影",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "defender"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "counter": "留过影",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "追影",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.dealt",
+                  "value": 0.35
+                }
+              ],
+              "delay": 1,
+              "consume_on": "ordinary_before_damage",
+              "bind_target": true
+            },
+            {
+              "op": "counter_set",
+              "key": "留过影",
+              "value": 1
+            }
+          ],
+          "scope": "target"
+        }
+      ]
+    },
+    {
+      "id": "sheathed_domain",
+      "name": "借域磨剑",
+      "rarity": "紫",
+      "family": "sword",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_CHUNLI_SWORD_ARRAY"
+      ],
+      "description": "本战初次展开邻域时，开域费用增加四分之一，以域磨剑。离开邻域后，自己的第一击普通伤害提高 40%。",
+      "rules": [
+        {
+          "id": "磨剑",
+          "trigger": "field_prepare",
+          "when": {
+            "fact": "event.continued",
+            "op": "eq",
+            "value": false
+          },
+          "actions": [
+            {
+              "op": "modify",
+              "channel": "field.opening_cost",
+              "value": 0.25
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "藏锋",
+          "trigger": "field_established",
+          "when": {
+            "fact": "event.continued",
+            "op": "eq",
+            "value": false
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "磨锋",
+              "value": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "出鞘",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "self.active_field",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "磨锋",
+              "value": 1
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.dealt",
+              "value": 0.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open_seam",
+      "name": "避实寻隙",
+      "rarity": "橙",
+      "family": "weave",
+      "level": 4,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_NETHER_12_SENSE"
+      ],
+      "description": "一招打出数种属性时，从对手抵抗最强的一股中分出一半，转入抵抗最弱的一股。按穿透后的抗性判定。各股抗性相等时照原招出手，物理伤害不参与转移。",
+      "weave": {
+        "op": "seek_gap"
+      }
+    },
+    {
+      "id": "pledged_lantern",
+      "name": "金灯赊命",
+      "rarity": "橙",
+      "family": "seal",
+      "level": 4,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_ORIGIN_GANG_SHIELD"
+      ],
+      "description": "普通交锋中，单个敌手一击的基础来伤达到最大态势的 18% 时，燃灯护身，将本次交锋的普通战损压至最多 8%。轮末耗去六个百分点肉身，每战只燃一灯。",
+      "rules": [
+        {
+          "id": "燃灯",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "defender"
+              },
+              {
+                "fact": "event.amount",
+                "op": "ge",
+                "value": 0.18
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "modify",
+              "channel": "ordinary.received_cap",
+              "value": 0.08
+            },
+            {
+              "op": "counter_set",
+              "key": "灯债",
+              "value": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "还灯",
+          "trigger": "round_end",
+          "when": true,
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "灯债",
+              "value": 1
+            },
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": -0.06
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twin_vessels",
+      "name": "山海易骨",
+      "rarity": "橙",
+      "family": "body",
+      "level": 4,
+      "innate": false,
+      "bodily": true,
+      "books": [
+        "TECH_BODY_CHAOS"
+      ],
+      "description": "轮初态势低于 45%、肉身至少七成时，舍一成肉身换两成态势。肉身低于六成、态势至少六成时，舍一成态势换两成肉身。每种换法每战各一次。",
+      "rules": [
+        {
+          "id": "舍骨",
+          "trigger": "round_start",
+          "when": {
+            "all": [
+              {
+                "fact": "self.state",
+                "op": "lt",
+                "value": 0.45
+              },
+              {
+                "fact": "self.body",
+                "op": "ge",
+                "value": 0.7
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": -0.1
+            },
+            {
+              "op": "adjust",
+              "stat": "state",
+              "value": 0.2
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "还骨",
+          "trigger": "round_start",
+          "when": {
+            "all": [
+              {
+                "fact": "self.body",
+                "op": "lt",
+                "value": 0.6
+              },
+              {
+                "fact": "self.state",
+                "op": "ge",
+                "value": 0.6
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "state",
+              "value": -0.1
+            },
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": 0.2
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "cold_edge_dew",
+      "name": "锋上凝露",
+      "rarity": "绿",
+      "family": "weave",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_SONGCHUANG_METAL_WOOD_WATER_EARTH_COMBAT"
+      ],
+      "description": "以金护身时，金伤分出四分之一化水。",
+      "weave": {
+        "op": "transfer",
+        "source": "metal",
+        "target": "water",
+        "fraction": 0.25,
+        "own_wards": [
+          "metal"
+        ]
+      },
+      "engraved_on": [
+        "spirit_sword"
+      ]
+    },
+    {
+      "id": "lamp_wick_sprout",
+      "name": "灯芯吐青",
+      "rarity": "绿",
+      "family": "weave",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_GHOST_BREATHING"
+      ],
+      "description": "遇土气护身，阴伤分出三成化木。",
+      "weave": {
+        "op": "transfer",
+        "source": "yin",
+        "target": "wood",
+        "fraction": 0.3,
+        "target_wards": [
+          "earth"
+        ]
+      },
+      "engraved_on": [
+        "soul_lamp"
+      ]
+    },
+    {
+      "id": "sand_in_measure",
+      "name": "淘沙入斗",
+      "rarity": "绿",
+      "family": "weave",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_SONGCHUANG_WOOD_WATER_FIRE_EARTH_SUPPORT"
+      ],
+      "description": "遇水气护身，水伤分出四分之一化土。",
+      "weave": {
+        "op": "transfer",
+        "source": "water",
+        "target": "earth",
+        "fraction": 0.25,
+        "target_wards": [
+          "water"
+        ]
+      },
+      "engraved_on": [
+        "guixu_canghai_equipment_10"
+      ],
+      "artifacts": [
+        "guixu_canghai_equipment_10"
+      ]
+    },
+    {
+      "id": "spark_on_plume",
+      "name": "羽端引火",
+      "rarity": "绿",
+      "family": "weave",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_THUNDER"
+      ],
+      "description": "遇风护身，雷伤分出一半化火。",
+      "weave": {
+        "op": "transfer",
+        "source": "thunder",
+        "target": "fire",
+        "fraction": 0.5,
+        "target_wards": [
+          "wind"
+        ]
+      },
+      "engraved_on": [
+        "thunder_plume_talisman"
+      ]
+    },
+    {
+      "id": "folded_sleeve",
+      "name": "袖底藏针",
+      "rarity": "绿",
+      "family": "palm",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_JINTAN_NEUTRAL_SUPPORT"
+      ],
+      "description": "后手且整轮未受普通战损，便藏下一针。下次先手打出普通一击时用针，伤害提高 15%。",
+      "rules": [
+        {
+          "id": "藏针",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "fact": "self.ordinary_received",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "绣针",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "放针",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "绣针",
+              "value": 1
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.dealt",
+              "value": 0.15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cracked_shell",
+      "name": "裂甲留鳞",
+      "rarity": "绿",
+      "family": "skin",
+      "level": 1,
+      "innate": true,
+      "bodily": true,
+      "books": [
+        "TECH_OPEN_JINTAN_METAL_SUPPORT"
+      ],
+      "description": "第一次普通受创后脱落一片甲鳞，随后两轮内的下一份普通来伤减轻 16%。",
+      "rules": [
+        {
+          "id": "脱鳞",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "defender"
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "甲鳞",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.received",
+                  "value": -0.16
+                }
+              ],
+              "delay": 1,
+              "consume_on": "ordinary_before_damage"
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "chalk_circle",
+      "name": "划地为圈",
+      "rarity": "绿",
+      "family": "will",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_CONFUCIAN_PRIMER"
+      ],
+      "description": "独自迎敌时，首次普通交锋守住脚下三尺，本轮防护提高 18%，身法降低 8%。",
+      "rules": [
+        {
+          "id": "守圈",
+          "trigger": "ordinary_start",
+          "when": {
+            "fact": "self.ally_count",
+            "op": "eq",
+            "value": 0
+          },
+          "actions": [
+            {
+              "op": "modify",
+              "channel": "ordinary.guard",
+              "value": 0.18
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.mobility",
+              "value": -0.08
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "hearth_ash",
+      "name": "灶灰护脉",
+      "rarity": "绿",
+      "family": "channels",
+      "level": 1,
+      "innate": true,
+      "bodily": true,
+      "books": [
+        "TECH_OPEN_SONGCHUANG_WOOD_WATER_FIRE_EARTH_COMBAT"
+      ],
+      "description": "轮初态势不足六成且肉身仍有八成时，耗去两个百分点肉身，换回五个百分点态势。每战一次。",
+      "rules": [
+        {
+          "id": "温脉",
+          "trigger": "round_start",
+          "when": {
+            "all": [
+              {
+                "fact": "self.state",
+                "op": "lt",
+                "value": 0.6
+              },
+              {
+                "fact": "self.body",
+                "op": "ge",
+                "value": 0.8
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": -0.02
+            },
+            {
+              "op": "adjust",
+              "stat": "state",
+              "value": 0.05
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "bamboo_clapper",
+      "name": "竹板催行",
+      "rarity": "绿",
+      "family": "hearing",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_CONFUCIAN_RITES"
+      ],
+      "description": "本轮先手且打伤对手，轮末击节，本方回复四点战意。独斗时收起竹板，每战至多击节两次。",
+      "rules": [
+        {
+          "id": "击节",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "fact": "self.ordinary_dealt",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ally_count",
+                "op": "ge",
+                "value": 1
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "morale",
+              "value": 4
+            }
+          ],
+          "limits": {
+            "per_battle": 2
+          }
+        }
+      ],
+      "artifacts": [
+        "confucian_jade_ruler"
+      ]
+    },
+    {
+      "id": "moss_footing",
+      "name": "苔痕认路",
+      "rarity": "绿",
+      "family": "speed",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_HUMAN_HERITAGE_1"
+      ],
+      "description": "接连两轮受到普通战损，便踏住旧足印，下轮普通交锋身法提高 18%。每战一次。",
+      "rules": [
+        {
+          "id": "踏印",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "previous.self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "踏苔",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.mobility",
+                  "value": 0.18
+                }
+              ],
+              "delay": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "crook_the_hook",
+      "name": "倒挂鱼钩",
+      "rarity": "绿",
+      "family": "fist",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_JINTAN_METAL_COMBAT"
+      ],
+      "description": "初次后手击伤对手时挂住其衣角。下一轮，对手普通交锋的破法降低 15%。",
+      "rules": [
+        {
+          "id": "挂衣",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "衣钩",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.breach",
+                  "value": -0.15
+                }
+              ],
+              "delay": 1,
+              "recipient": "target",
+              "dispellable": true
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "stone_abacus",
+      "name": "石子数息",
+      "rarity": "绿",
+      "family": "breath",
+      "level": 1,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_JINTAN_NEUTRAL_MAIN"
+      ],
+      "description": "每逢普通交锋受创而未还伤，便捡一子。攒足两子后，下个轮初恢复六个百分点态势。",
+      "rules": [
+        {
+          "id": "拾子",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ordinary_dealt",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_add",
+              "key": "石子",
+              "value": 1,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "id": "匀息",
+          "trigger": "round_start",
+          "when": true,
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "石子",
+              "value": 2
+            },
+            {
+              "op": "adjust",
+              "stat": "state",
+              "value": 0.06
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "heaven_bone_relic"
+      ]
+    },
+    {
+      "id": "tide_whetstone",
+      "name": "潮来砺刃",
+      "rarity": "蓝",
+      "family": "weave",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_SHUANGTAI_METAL_SUPPORT"
+      ],
+      "description": "一击兼有金水，遇木气护身时，将水伤的一半转给金锋。",
+      "weave": {
+        "op": "transfer",
+        "source": "water",
+        "target": "metal",
+        "fraction": 0.5,
+        "requires": [
+          "metal"
+        ],
+        "target_wards": [
+          "wood"
+        ]
+      },
+      "engraved_on": [
+        "guixu_canghai_equipment_03"
+      ]
+    },
+    {
+      "id": "night_scabbard",
+      "name": "夜鞘藏锋",
+      "rarity": "蓝",
+      "family": "weave",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_YIN"
+      ],
+      "description": "以阴护身时，将同一击中的金、阴平分。",
+      "weave": {
+        "op": "equalize",
+        "source": "metal",
+        "target": "yin",
+        "own_wards": [
+          "yin"
+        ]
+      },
+      "engraved_on": [
+        "guixu_bloodriver_equipment_03"
+      ],
+      "artifacts": [
+        "guixu_bloodriver_equipment_03"
+      ]
+    },
+    {
+      "id": "banked_shoal",
+      "name": "筑岸分流",
+      "rarity": "蓝",
+      "family": "weave",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_GUIXU_CANGHAI_07"
+      ],
+      "description": "自身以土护身，水土同出且水多于土时，把两股的分量对调。",
+      "weave": {
+        "op": "larger_to_target",
+        "source": "water",
+        "target": "earth",
+        "own_wards": [
+          "earth"
+        ]
+      },
+      "engraved_on": [
+        "guixu_monster_realm_equipment_01"
+      ],
+      "artifacts": [
+        "guixu_monster_realm_equipment_01"
+      ]
+    },
+    {
+      "id": "banner_draft",
+      "name": "借幡引渡",
+      "rarity": "蓝",
+      "family": "weave",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_GHOST_NIGHT_PROCESSION_CORE"
+      ],
+      "description": "以水或风护身时，将阴伤的一半化作自己的护身属性。",
+      "weave": {
+        "op": "transfer",
+        "source": "yin",
+        "target": "own_ward",
+        "fraction": 0.5,
+        "own_wards": [
+          "water",
+          "wind"
+        ]
+      },
+      "engraved_on": [
+        "soul_banner"
+      ]
+    },
+    {
+      "id": "shared_shoulders",
+      "name": "并肩扛鼎",
+      "rarity": "蓝",
+      "family": "bones",
+      "level": 2,
+      "innate": true,
+      "bodily": true,
+      "books": [
+        "TECH_BODY_DRAGON_ELEPHANT"
+      ],
+      "description": "有同伴在场时首次承受基础来伤达 12% 的普通重击，将该次交锋的普通战损封在 9%。下一轮自己的普通交锋威能降低 12%。",
+      "rules": [
+        {
+          "id": "扛鼎",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "defender"
+              },
+              {
+                "fact": "self.ally_count",
+                "op": "ge",
+                "value": 1
+              },
+              {
+                "fact": "event.amount",
+                "op": "ge",
+                "value": 0.12
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "modify",
+              "channel": "ordinary.received_cap",
+              "value": 0.09
+            },
+            {
+              "op": "status",
+              "key": "肩沉",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.might",
+                  "value": -0.12
+                }
+              ],
+              "delay": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "guixu_bloodriver_equipment_04"
+      ]
+    },
+    {
+      "id": "unpaid_tally",
+      "name": "留白待偿",
+      "rarity": "蓝",
+      "family": "seal",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_CONFUCIAN_SPRING_AUTUMN"
+      ],
+      "description": "每战第一次先手出击时留力，本击伤害降低 15%。随后首次后手出击收回旧账，本击伤害提高 30%。",
+      "rules": [
+        {
+          "id": "留白",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "欠笔",
+              "value": 1
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.dealt",
+              "value": -0.15
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "勾账",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "欠笔",
+              "value": 1
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.dealt",
+              "value": 0.3
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "heaven_bearing_scepter"
+      ]
+    },
+    {
+      "id": "reed_screen",
+      "name": "芦帘隔雨",
+      "rarity": "蓝",
+      "family": "perception",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_YUNXIU_WIND_THUNDER_YIN_SUPPORT"
+      ],
+      "description": "遭遇短效减益时可揭帘驱散一项，代价是本轮普通交锋神识降低 15%。每战两次。",
+      "rules": [
+        {
+          "id": "揭帘",
+          "trigger": "round_start",
+          "when": {
+            "fact": "event.short_debuff",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "dispel_short_debuff"
+            },
+            {
+              "op": "status",
+              "key": "雨遮眼",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.sense",
+                  "value": -0.15
+                }
+              ]
+            }
+          ],
+          "limits": {
+            "per_battle": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "hammer_echo",
+      "name": "隔壁听锤",
+      "rarity": "蓝",
+      "family": "hearing",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_YUNXIU_THUNDER_YIN_YANG_MAIN"
+      ],
+      "description": "整轮受到普通战损却未打伤敌人时记住来劲，下轮第一份普通出手增伤 24%。两次记劲之间须隔一轮。",
+      "rules": [
+        {
+          "id": "听锤",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ordinary_dealt",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "回锤",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.dealt",
+                  "value": 0.24
+                }
+              ],
+              "delay": 1,
+              "consume_on": "ordinary_before_damage"
+            }
+          ],
+          "limits": {
+            "cooldown": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "guixu_weir_equipment_12"
+      ]
+    },
+    {
+      "id": "watchmans_ration",
+      "name": "更夫分粮",
+      "rarity": "蓝",
+      "family": "will",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_CONFUCIAN_CLASSICS"
+      ],
+      "description": "轮末有同伴且自己肉身至少八成、本方战意低于六十时，耗四个百分点肉身，为本方补十点战意。每战两次。",
+      "rules": [
+        {
+          "id": "分粮",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ally_count",
+                "op": "ge",
+                "value": 1
+              },
+              {
+                "fact": "self.body",
+                "op": "ge",
+                "value": 0.8
+              },
+              {
+                "fact": "self.morale",
+                "op": "lt",
+                "value": 60
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": -0.04
+            },
+            {
+              "op": "adjust",
+              "stat": "morale",
+              "value": 10
+            }
+          ],
+          "limits": {
+            "per_battle": 2
+          }
+        }
+      ],
+      "artifacts": [
+        "ancestral_court_seal"
+      ]
+    },
+    {
+      "id": "drum_cadence",
+      "name": "一鼓三通",
+      "rarity": "蓝",
+      "family": "fist",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_YUNXIU_WIND_THUNDER_YANG_COMBAT"
+      ],
+      "description": "先手击伤对手便记一通鼓，每轮至多一通。攒足三通，下次普通交锋威能提高 30%，防护降低 10%。",
+      "rules": [
+        {
+          "id": "鸣鼓",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_add",
+              "key": "鼓点",
+              "value": 1,
+              "max": 3
+            }
+          ]
+        },
+        {
+          "id": "擂鼓",
+          "trigger": "ordinary_start",
+          "when": true,
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "鼓点",
+              "value": 3
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.might",
+              "value": 0.3
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.guard",
+              "value": -0.1
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "guixu_beast_vortex_equipment_02"
+      ]
+    },
+    {
+      "id": "turning_spindle",
+      "name": "纺轮引丝",
+      "rarity": "蓝",
+      "family": "speed",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_YUNXIU_WIND_THUNDER_COMBAT"
+      ],
+      "description": "接连两次普通交锋都落了后手，便绕好引丝。随后两轮内，下次普通交锋身法提高 25%。每战只绕一次。",
+      "rules": [
+        {
+          "id": "绕丝",
+          "trigger": "initiative_resolved",
+          "when": {
+            "fact": "event.first",
+            "op": "eq",
+            "value": false
+          },
+          "actions": [
+            {
+              "op": "counter_add",
+              "key": "线圈",
+              "value": 1,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "id": "断丝",
+          "trigger": "initiative_resolved",
+          "when": {
+            "fact": "event.first",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "线圈",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": "抽丝",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "counter": "线圈",
+                "op": "ge",
+                "value": 2
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "线圈",
+              "value": 2
+            },
+            {
+              "op": "status",
+              "key": "丝引",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.mobility",
+                  "value": 0.25
+                }
+              ],
+              "delay": 1,
+              "consume_on": "ordinary_start"
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "guixu_weir_equipment_01"
+      ]
+    },
+    {
+      "id": "draw_from_well",
+      "name": "井绳汲月",
+      "rarity": "蓝",
+      "family": "circulation",
+      "level": 2,
+      "innate": true,
+      "bodily": false,
+      "books": [
+        "TECH_OPEN_YUNXIU_YIN_YANG_SUPPORT"
+      ],
+      "description": "轮末遭遇普通战损且自身态势低于半数时放绳。此后首个未受普通战损的轮末收绳，恢复一成态势。每战一次。",
+      "rules": [
+        {
+          "id": "放绳",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.state",
+                "op": "lt",
+                "value": 0.5
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "井绳",
+              "value": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "汲月",
+          "trigger": "round_end",
+          "when": {
+            "fact": "self.ordinary_received",
+            "op": "eq",
+            "value": 0
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "井绳",
+              "value": 1
+            },
+            {
+              "op": "adjust",
+              "stat": "state",
+              "value": 0.1
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "guixu_yellow_spring_equipment_10"
+      ]
+    },
+    {
+      "id": "mountain_compass",
+      "name": "山脊定向",
+      "rarity": "紫",
+      "family": "weave",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_GUIXU_CANGHAI_10"
+      ],
+      "description": "敌手以五行护身时，土伤分半化为克制其护身的属性。",
+      "weave": {
+        "op": "transfer",
+        "source": "earth",
+        "target": "counter_five",
+        "fraction": 0.5,
+        "target_wards": [
+          "metal",
+          "wood",
+          "water",
+          "fire",
+          "earth"
+        ]
+      },
+      "engraved_on": [
+        "yuanhe_five_poles_mountain"
+      ]
+    },
+    {
+      "id": "storm_tiller",
+      "name": "翻舵过雷",
+      "rarity": "紫",
+      "family": "weave",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_GUIXU_WEIR_02"
+      ],
+      "description": "敌手以雷或水护身，若本击雷水俱全，雷水两股互换。",
+      "weave": {
+        "op": "rotate",
+        "among": [
+          "thunder",
+          "water"
+        ],
+        "requires": [
+          "thunder",
+          "water"
+        ],
+        "target_wards": [
+          "thunder",
+          "water"
+        ]
+      },
+      "engraved_on": [
+        "guixu_nether_equipment_02"
+      ]
+    },
+    {
+      "id": "quench_the_crucible",
+      "name": "一炉收潮",
+      "rarity": "紫",
+      "family": "weave",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_FOUR_SOURCE_DEVOURING"
+      ],
+      "description": "自身以水或火护身，且招中水火俱全时，将全部非物理份额炼成自己的护身属性。",
+      "weave": {
+        "op": "consolidate",
+        "target": "own_ward",
+        "own_wards": [
+          "fire",
+          "water"
+        ],
+        "requires": [
+          "water",
+          "fire"
+        ]
+      },
+      "engraved_on": [
+        "guixu_asura_equipment_01"
+      ]
+    },
+    {
+      "id": "sap_under_steel",
+      "name": "铁木同根",
+      "rarity": "紫",
+      "family": "weave",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_DAGENG_SWORD_ARRAY"
+      ],
+      "description": "自身以木或火护身时，金伤的四分之三随护身之气化为木或火。",
+      "weave": {
+        "op": "transfer",
+        "source": "metal",
+        "target": "own_ward",
+        "fraction": 0.75,
+        "own_wards": [
+          "wood",
+          "fire"
+        ]
+      },
+      "engraved_on": [
+        "mystic_heaven_sword"
+      ],
+      "artifacts": [
+        "mystic_heaven_sword"
+      ]
+    },
+    {
+      "id": "scabbard_truce",
+      "name": "封鞘止戈",
+      "rarity": "紫",
+      "family": "sword",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_HUMAN_HERITAGE_5"
+      ],
+      "description": "本战首次普通交锋先封鞘一轮，自己的普通出伤与来伤都减三成。下一轮拔剑，首击增伤 40%。",
+      "rules": [
+        {
+          "id": "封鞘",
+          "trigger": "ordinary_start",
+          "when": true,
+          "actions": [
+            {
+              "op": "status",
+              "key": "封鞘",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.dealt",
+                  "value": -0.3
+                }
+              ]
+            },
+            {
+              "op": "status",
+              "key": "横鞘",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.received",
+                  "value": -0.3
+                }
+              ]
+            },
+            {
+              "op": "status",
+              "key": "拔剑",
+              "duration": 1,
+              "modifiers": [
+                {
+                  "channel": "ordinary.dealt",
+                  "value": 0.4
+                }
+              ],
+              "delay": 1,
+              "consume_on": "ordinary_before_damage"
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "guixu_demon_grave_equipment_03"
+      ]
+    },
+    {
+      "id": "court_witness",
+      "name": "众目为凭",
+      "rarity": "紫",
+      "family": "sight",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_CONFUCIAN_EVIDENTIAL"
+      ],
+      "description": "有同伴时，首次普通击伤敌手便留下证印。随后两轮内，任何人打向该敌手的下一份普通来伤提高 30%。",
+      "rules": [
+        {
+          "id": "取证",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ally_count",
+                "op": "ge",
+                "value": 1
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "status",
+              "key": "证印",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.received",
+                  "value": 0.3
+                }
+              ],
+              "delay": 1,
+              "recipient": "target",
+              "consume_on": "ordinary_before_damage",
+              "dispellable": true
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "empty_heaven_mirror"
+      ]
+    },
+    {
+      "id": "bellows_deposit",
+      "name": "炉券还火",
+      "rarity": "紫",
+      "family": "furnace_heart",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_GUIXU_DEMON_GRAVE_01"
+      ],
+      "description": "本战首次开域多付两成开域费用，随后两次成功续域各省三成续持费用。",
+      "rules": [
+        {
+          "id": "押火",
+          "trigger": "field_prepare",
+          "when": {
+            "fact": "event.continued",
+            "op": "eq",
+            "value": false
+          },
+          "actions": [
+            {
+              "op": "modify",
+              "channel": "field.opening_cost",
+              "value": 0.2
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "收券",
+          "trigger": "field_established",
+          "when": {
+            "fact": "event.continued",
+            "op": "eq",
+            "value": false
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "炉券",
+              "value": 2
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "兑券",
+          "trigger": "field_prepare",
+          "when": {
+            "fact": "event.continued",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "炉券",
+              "value": 1
+            },
+            {
+              "op": "modify",
+              "channel": "field.upkeep_cost",
+              "value": -0.3
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "guixu_demon_grave_equipment_07"
+      ]
+    },
+    {
+      "id": "molt_under_moon",
+      "name": "月下卸骨",
+      "rarity": "紫",
+      "family": "body",
+      "level": 3,
+      "innate": false,
+      "bodily": true,
+      "books": [
+        "TECH_MONSTER_MOON_FORM"
+      ],
+      "description": "轮初肉身不足七成且战意至少二十时，折去十五点战意，补回十二个百分点肉身，随后两轮普通交锋破法降低 10%。每战一次。",
+      "rules": [
+        {
+          "id": "卸骨",
+          "trigger": "round_start",
+          "when": {
+            "all": [
+              {
+                "fact": "self.body",
+                "op": "lt",
+                "value": 0.7
+              },
+              {
+                "fact": "self.morale",
+                "op": "ge",
+                "value": 20
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "adjust",
+              "stat": "morale",
+              "value": -15
+            },
+            {
+              "op": "adjust",
+              "stat": "body",
+              "value": 0.12
+            },
+            {
+              "op": "status",
+              "key": "软骨",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.breach",
+                  "value": -0.1
+                }
+              ]
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "guixu_beast_vortex_equipment_08"
+      ]
+    },
+    {
+      "id": "borrowed_morning",
+      "name": "借明日剑",
+      "rarity": "紫",
+      "family": "sword",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_TAIYI_LIGHT"
+      ],
+      "description": "首次后手打出普通一击，借来明日剑势，本击伤害提高 45%。往后两轮的第一份普通出手抵债，伤害降低 30%。",
+      "rules": [
+        {
+          "id": "借剑",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "attacker"
+              },
+              {
+                "fact": "event.first",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "modify",
+              "channel": "ordinary.dealt",
+              "value": 0.45
+            },
+            {
+              "op": "status",
+              "key": "剑债",
+              "duration": 2,
+              "modifiers": [
+                {
+                  "channel": "ordinary.dealt",
+                  "value": -0.3
+                }
+              ],
+              "delay": 1,
+              "consume_on": "ordinary_before_damage"
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        }
+      ],
+      "artifacts": [
+        "realm_severing_halberd"
+      ]
+    },
+    {
+      "id": "inkstone_lock",
+      "name": "砚底压印",
+      "rarity": "紫",
+      "family": "seal",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_CONFUCIAN_GREAT_LEARNING"
+      ],
+      "description": "每战首次成功续域便封存一方砚印。随后第一次施展邻域封印时耗去砚印，施权费用减半。",
+      "rules": [
+        {
+          "id": "藏砚",
+          "trigger": "field_established",
+          "when": {
+            "fact": "event.continued",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "counter_set",
+              "key": "砚印",
+              "value": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "用砚",
+          "trigger": "effect_prepare",
+          "when": {
+            "fact": "event.effect",
+            "op": "eq",
+            "value": "seal"
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "砚印",
+              "value": 1
+            },
+            {
+              "op": "modify",
+              "channel": "field.effect_cost",
+              "value": -0.5
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "guixu_monster_realm_equipment_12"
+      ]
+    },
+    {
+      "id": "bronze_gate",
+      "name": "铜扉两叩",
+      "rarity": "紫",
+      "family": "bones",
+      "level": 3,
+      "innate": false,
+      "bodily": true,
+      "books": [
+        "TECH_GUIXU_DEMON_GRAVE_03"
+      ],
+      "description": "在两轮里各承受一次造成至少 8% 实际态势损耗的普通重击，便攒足两枚门钉。再受普通攻击时耗钉，将该次交锋的普通战损封在 7%。",
+      "rules": [
+        {
+          "id": "叩门",
+          "trigger": "ordinary_after_damage",
+          "when": {
+            "all": [
+              {
+                "fact": "role",
+                "op": "eq",
+                "value": "defender"
+              },
+              {
+                "fact": "event.actual_loss",
+                "op": "ge",
+                "value": 0.08
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_add",
+              "key": "门钉",
+              "value": 1,
+              "max": 2
+            }
+          ]
+        },
+        {
+          "id": "闭门",
+          "trigger": "ordinary_before_damage",
+          "when": {
+            "fact": "role",
+            "op": "eq",
+            "value": "defender"
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "门钉",
+              "value": 2
+            },
+            {
+              "op": "modify",
+              "channel": "ordinary.received_cap",
+              "value": 0.07
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "xuanhuang_immortal_armor"
+      ]
+    },
+    {
+      "id": "votive_knot",
+      "name": "系愿长明",
+      "rarity": "紫",
+      "family": "focus",
+      "level": 3,
+      "innate": false,
+      "bodily": false,
+      "books": [
+        "TECH_FORGETFUL_RIVER_SENSE"
+      ],
+      "description": "每战首次驱散轮初的短效减益后，在灯下系愿。此后首个既伤人又受创的普通交锋轮末解愿，恢复八个百分点态势及六点战意。",
+      "rules": [
+        {
+          "id": "系愿",
+          "trigger": "round_start",
+          "when": {
+            "fact": "event.short_debuff",
+            "op": "eq",
+            "value": true
+          },
+          "actions": [
+            {
+              "op": "dispel_short_debuff"
+            },
+            {
+              "op": "counter_set",
+              "key": "灯愿",
+              "value": 1
+            }
+          ],
+          "limits": {
+            "per_battle": 1
+          }
+        },
+        {
+          "id": "解愿",
+          "trigger": "round_end",
+          "when": {
+            "all": [
+              {
+                "fact": "self.ordinary_dealt",
+                "op": "gt",
+                "value": 0
+              },
+              {
+                "fact": "self.ordinary_received",
+                "op": "gt",
+                "value": 0
+              }
+            ]
+          },
+          "actions": [
+            {
+              "op": "counter_consume",
+              "key": "灯愿",
+              "value": 1
+            },
+            {
+              "op": "adjust",
+              "stat": "state",
+              "value": 0.08
+            },
+            {
+              "op": "adjust",
+              "stat": "morale",
+              "value": 6
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        "guixu_asura_equipment_05"
+      ]
     }
   ]
 }

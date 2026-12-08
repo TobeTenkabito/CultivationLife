@@ -24,7 +24,7 @@
     return {...s,local:time-s.start,settings:plan.domainSettings};
   }
   const noise=(x,y)=>(Math.sin(x*1.3+Math.sin(y*.7)*2)+Math.cos(y*1.7+x*.3)+2)/4;
-  function draw(c,scene,motion,domain,time,front){
+  function draw(c,scene,motion,domain,time,front,spellTexture){
     if(!domain)return;
     const {a,phase,local,settings,row}=domain;
     const parts=motion.participants;
@@ -80,7 +80,13 @@
       path(pts,'#10282f',5,Math.sin(p*Math.PI)*.8);path(pts,'#e3f8ed',2.3,Math.sin(p*Math.PI));
     }
     if(front&&phase==='effect')for(const e of a.effects){
-      const f=fields.find(f=>f.owner===e.owner),v=byId.get(e.target);if(!f||!v)continue;
+      const f=fields.find(f=>f.owner===e.owner),v=byId.get(e.target);
+      if(v&&byId.has(e.owner)&&spellTexture){
+        c.save();c.scale(1/scaleX,1/scaleY);
+        window.SharedSpells?.domain(c,spellTexture,e,v,local,scene.scale);
+        c.restore();
+      }
+      if(!f||!v)continue;
       const x=v.x/scaleX,y=(v.y-85*scene.scale)/scaleY,p=clamp(local/2.2),alpha=Math.sin(p*Math.PI);
       if(['seal','restrict','isolate'].includes(e.kind)){bind(f,e.target,local);continue;}
       if(e.kind==='strike'){

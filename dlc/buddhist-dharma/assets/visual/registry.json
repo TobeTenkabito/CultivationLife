@@ -304,6 +304,140 @@
       "requires": [
         "official.buddhist-dharma"
       ]
+    },
+    "combat.hero-art.buddhist-hero-female": {
+      "file": "/extension-assets/official.buddhist-dharma/visual/hero-duel/buddhist-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "e4684ca78dca2930b6bc4e9bcc68a046ed8c40a97d45bccbae63782c7b4f1f0c",
+      "requires": [
+        "official.buddhist-dharma"
+      ],
+      "hero_actor": "buddhist-hero-female",
+      "hero_form": "actor.path.buddhist-hero-female",
+      "rects": [
+        [
+          68,
+          37,
+          151,
+          188,
+          68,
+          37
+        ],
+        [
+          345,
+          38,
+          174,
+          187,
+          57,
+          38
+        ],
+        [
+          620,
+          41,
+          200,
+          184,
+          44,
+          41
+        ],
+        [
+          925,
+          52,
+          166,
+          173,
+          61,
+          52
+        ],
+        [
+          1203,
+          89,
+          185,
+          136,
+          51,
+          89
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        232,
+        82
+      ]
+    },
+    "combat.hero-art.buddhist-hero-male": {
+      "file": "/extension-assets/official.buddhist-dharma/visual/hero-duel/buddhist-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "aed52a9f4440ae1386d19e687f0a1c5edfd7d42c402c309e0e1842c89369c8db",
+      "requires": [
+        "official.buddhist-dharma"
+      ],
+      "hero_actor": "buddhist-hero-male",
+      "hero_form": "actor.path.buddhist-hero-male",
+      "rects": [
+        [
+          60,
+          17,
+          168,
+          208,
+          60,
+          17
+        ],
+        [
+          342,
+          17,
+          179,
+          208,
+          54,
+          17
+        ],
+        [
+          617,
+          23,
+          205,
+          202,
+          41,
+          23
+        ],
+        [
+          915,
+          31,
+          186,
+          194,
+          51,
+          31
+        ],
+        [
+          1186,
+          81,
+          219,
+          144,
+          34,
+          81
+        ],
+        [
+          1445,
+          147,
+          277,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        223,
+        59
+      ]
     }
   }
 }

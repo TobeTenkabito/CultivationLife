@@ -74,8 +74,8 @@ def test_waning_sword_precedes_a_field_only_round_in_player_combat():
 
 
 def test_all_sources_reachable_and_original_orange_birth_pool_preserved():
-    assert {r: len(group) for r, group in BY_RARITY.items()} == {"绿": 42, "蓝": 36, "紫": 21, "橙": 2}
-    assert len(REPERTOIRES) == len({v.name for v in REPERTOIRES.values()}) == 101
+    assert {r: len(group) for r, group in BY_RARITY.items()} == {"绿": 57, "蓝": 51, "紫": 36, "橙": 5}
+    assert len(REPERTOIRES) == len({v.name for v in REPERTOIRES.values()}) == 149
     assert {k for k, row in traits.TRAITS.items() if row[1] == "橙" and k not in traits.MASTERY_ONLY} == {
         "confluence",
         "heaven",
@@ -138,6 +138,13 @@ def test_all_sources_reachable_and_original_orange_birth_pool_preserved():
             None,
             {"physical": 0.1, "water": 0.7, "yang": 0.2},
         ),
+        ("flint_gust", {"wind": 1.}, "metal", None, {"wind": .5, "fire": .5}),
+        ("flint_gust", {"wind": .9, "wood": .1}, "metal", None, {"wind": .9, "wood": .1}),
+        ("tide_exchange", {"water": .7, "fire": .3}, None, "water", {"water": .3, "fire": .7}),
+        ("tide_exchange", {"water": 1.}, None, "water", {"water": 1.}),
+        ("kiln_wheel", {"wood": .4, "fire": .2, "physical": .4}, None, "wood", {"fire": .4, "earth": .2, "physical": .4}),
+        ("kiln_wheel", {"earth": 1.}, None, "wood", {"wood": 1.}),
+        ("kiln_wheel", {"wood": 1.}, "wood", None, {"wood": 1.}),
     ],
 )
 def test_woven_damage_uses_final_shares_and_preserves_source(key, profile, ward, own, expected):
@@ -205,4 +212,112 @@ def test_whale_reserve_reduces_two_paid_upkeeps_then_returns_to_full_cost():
         stats, _ = begin(battle, n)
         assert battle.units["player"].current == pytest.approx(remaining)
         assert stats["player"]["sustain"] == pytest.approx(1.25 if n == 3 else 1.0)
+        end(battle)
+
+def test_open_seam_redirects_only_resisted_elemental_shares_per_target():
+    owner = fighter("player", "player", "open_seam")
+    battle = VoisinageBattle([owner, fighter("armored", "enemy", "fish_scales"), fighter("scout", "enemy")])
+    begin(battle, 1)
+    profile = {"physical": .2, "wood": .1, "fire": .1, "water": .6}
+    book = dict(id="mixed", name="试招", damage_profile=profile)
+    for target, expected in [
+        ("armored", {"physical": .2, "wood": .4, "fire": .1, "water": .3}),
+        ("scout", profile),
+    ]:
+        battle.attribute_damage("player", target, 1., book)
+        parts = battle.attribute_hits[-1]["components"]
+        assert {k: v["share"] for k, v in parts.items()} == pytest.approx(expected)
+    # Penetration that fully breaks the water resistance removes the reason to redirect.
+    parts = components(profile, ["open_seam", "deep_keel"], None, ["tide_ear"])
+    assert parts["water"]["resistance"] == 0
+    assert {k: v["share"] for k, v in parts.items()} == profile
+
+
+def test_kite_slack_needs_a_reversal_and_carries_only_one_line():
+    battle = duel("kite_slack")
+    for n, (first, incoming) in enumerate([(True, .1), (False, .1), (False, .1), (True, .08), (True, .1)], 1):
+        begin(battle, n, first)
+        assert battle.ordinary_damage(0., .1)[1] == pytest.approx(incoming)
+        end(battle)
+
+
+def test_ash_poultice_requires_an_unanswered_wound_and_spends_morale_twice():
+    battle = duel("ash_poultice")
+    owner = battle.units["player"]
+    owner.body = .8
+    for n, (outgoing, recovery) in enumerate([(.01, 0), (0., .04), (0., .04), (0., 0)], 1):
+        begin(battle, n)
+        battle.ordinary_damage(outgoing, .06)
+        before, morale = owner.body, owner.morale
+        end(battle)
+        assert owner.body == pytest.approx(before + recovery)
+        assert owner.morale == pytest.approx(morale - (4 if recovery else 0))
+
+
+def test_knotted_thread_needs_a_traded_round_before_it_can_dispel():
+    for incoming, expected in [(0., .8), (.02, 1.)]:
+        battle = duel("vine_coil", enemy=("knotted_thread",))
+        begin(battle, 1)
+        battle.ordinary_damage(.02, incoming)
+        end(battle)
+        resumed = load_battle(json.loads(json.dumps(dump_battle(battle))))
+        factors, _ = begin(resumed, 2)
+        assert factors["enemy"]["mobility"] == pytest.approx(expected)
+
+
+def test_anchoring_blow_gives_the_target_both_sides_of_the_stance():
+    battle = duel(enemy=("anchoring_blow",))
+    for n, first, factor in [(1, True, 1), (2, False, 1), (3, False, .75), (4, True, .75), (5, True, 1)]:
+        factors, _ = begin(battle, n, first)
+        assert factors["player"]["mobility"] == pytest.approx(factor)
+        assert factors["player"]["might"] == pytest.approx(1 if factor == 1 else 1.1)
+        battle.ordinary_damage(0., .02)
+        end(battle)
+
+
+def test_returning_writ_remembers_each_attacker_once_and_only_one_per_round():
+    battle = VoisinageBattle([fighter("player", "player", "returning_writ"), fighter("a", "enemy"), fighter("b", "enemy")])
+    for n, bonuses in enumerate([(0., 0.), (.35, 0.), (0., .35), (0., 0.)], 1):
+        begin(battle, n, first=False)
+        before = [battle.units[k].vitality for k in ("a", "b")]
+        battle.ordinary_damage(.02, .02)
+        for key, start, bonus in zip(("a", "b"), before, bonuses):
+            assert start - battle.units[key].vitality == pytest.approx(.02 * (1 + bonus))
+        end(battle)
+
+
+@pytest.mark.parametrize("starting_energy,boost", [(14., False), (15., True)])
+def test_sheathed_domain_only_releases_a_paid_opening(starting_energy, boost):
+    rules = fighter("player", "player", "sheathed_domain").capabilities.semantic_rules
+    caps = caster(domain(opening_cost=8, upkeep_cost=5), stance="protect", current=starting_energy, semantic_rules=rules)
+    battle = VoisinageBattle([actor("player", "player", caps), actor("enemy", "enemy")])
+    begin(battle, 1)
+    assert bool(battle.units["player"].active_voisinage) == boost
+    assert battle.units["player"].current == (0. if boost else starting_energy)
+    assert battle.ordinary_damage(.05, 0)[0] == pytest.approx(.05)
+    end(battle)
+    for n in (2, 3):
+        begin(battle, n)
+        assert battle.ordinary_damage(.05, 0)[0] == pytest.approx(.07 if boost and n == 2 else .05)
+        end(battle)
+
+
+def test_pledged_lantern_caps_one_heavy_exchange_and_collects_its_debt():
+    battle = duel(enemy=("pledged_lantern",))
+    for n, incoming, expected in [(1, .17, .17), (2, .18, .08), (3, .2, .2)]:
+        begin(battle, n)
+        assert battle.ordinary_damage(incoming, 0)[0] == pytest.approx(expected)
+        before = battle.units["enemy"].body
+        end(battle)
+        assert battle.units["enemy"].body == pytest.approx(before - (.06 if n == 2 else 0))
+
+
+def test_twin_vessels_requires_a_funded_reserve_and_each_exchange_is_independent():
+    battle = duel("twin_vessels")
+    for n, state, body, expected in [(1, .4, .69, (.4, .69)), (2, .4, .7, (.6, .6)),
+                                     (3, .4, .8, (.4, .8)), (4, .7, .5, (.6, .7)), (5, .7, .5, (.7, .5))]:
+        owner = battle.units["player"]
+        owner.vitality, owner.body = state, body
+        begin(battle, n)
+        assert (owner.vitality, owner.body) == pytest.approx(expected)
         end(battle)

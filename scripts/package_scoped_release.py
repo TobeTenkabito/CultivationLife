@@ -654,6 +654,7 @@ def main():
         packages = [('monster-bloodlines', '万妖归宗')]
         if trait_release:
             packages.extend([('asura-manifestation','修罗显圣'), ('ghost-reincarnation','百鬼夜行'), ('buddhist-dharma','诸法无我')])
+            packages.append(('sage-way','圣人之道'))
         if scoped.get('profile') == 'body-ui':
             packages.extend([('authored-techniques','著经立道'),('ghost-reincarnation','百鬼夜行'),('sage-way','圣人之道'),('buddhist-dharma','诸法无我')])
         for package,label in packages:

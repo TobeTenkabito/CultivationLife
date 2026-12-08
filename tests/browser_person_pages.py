@@ -28,12 +28,12 @@ def preview_game(engine):
     visitor = SectNpc('preview-friend', '杜青蘅', '采药人', 1, 3, 36, 120,
                       world=player.world, location_id=player.location_id, affinity=45,
                       main_technique_id='TECH_OPEN_SONGCHUANG_WATER_MAIN', main_technique_level=3,
-                      combat_artifact_id='green_bamboo_sword', treasure_item_id='soul_lamp')
+                      combat_artifact_id='spirit_sword', treasure_item_id='soul_lamp')
     grant(visitor.trait_state, 'bamboo_edge', 'artifact:green_bamboo_sword')
     game.notable_npcs[visitor.id] = visitor
     wanderer = SectNpc('preview-wanderer-2', '秦鹤汀', '过路客', 3, 1, 70, 400,
                        world=player.world, location_id=player.location_id,
-                       combat_artifact_id='green_bamboo_sword', treasure_item_id='soul_lamp')
+                       combat_artifact_id='spirit_sword', treasure_item_id='soul_lamp')
     game.notable_npcs[wanderer.id] = wanderer
     departed = SectNpc('preview-departed', '许泊舟', '旧识', 7, 3, 183, 1500,
                        world='spirit', departed_age=player.age, departure_reason='离去')
@@ -120,16 +120,18 @@ def main():
                     card = page.locator('#npc-name-card')
                     card.wait_for(state='visible')
                     assert '采药人' in card.inner_text() and 'preview-friend' not in card.inner_text()
-                    for label in ('法宝', '贵重物品', '所修功法', '特质', '青竹飞剑', '守命魂灯', '3层', '主修'):
+                    for label in ('法宝', '贵重物品', '所修功法', '特质', '青锋灵剑', '器上特质', '锋上凝露', '守命魂灯', '3层', '主修'):
                         assert label in card.inner_text(), label
                     assert '尚未探明' not in card.locator('.npc-belongings').inner_text()
                     page.screenshot(path=output / f'npc-{theme}.png')
+                    card.screenshot(path=output / f'engraving-{theme}.png')
                     card.locator('.npc-traits summary').click()
                     assert '青竹飞剑' in card.locator('.npc-trait-entry:visible').inner_text()
                     card.get_by_role('button', name='关闭').click()
                     unknown = page.locator('#history-list .npc-mention').filter(has_text='秦鹤汀').last
                     unknown.focus()
-                    assert '青竹飞剑' in card.inner_text() and '守命魂灯' not in card.inner_text()
+                    assert '青锋灵剑' in card.inner_text() and '守命魂灯' not in card.inner_text()
+                    assert '锋上凝露' not in card.inner_text()
                     assert card.locator('.npc-belongings').inner_text().count('尚未探明') == 3
                     page.screenshot(path=output / f'partial-{theme}.png')
                     remote = page.locator('#history-list .npc-mention').filter(has_text='许泊舟').last

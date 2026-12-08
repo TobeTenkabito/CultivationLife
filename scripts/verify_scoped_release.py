@@ -45,9 +45,14 @@ TRAIT_TESTS = SOCIETY_TESTS + [
     'tests/test_intrigue_system.py', 'tests/test_content_naming.py', 'tests/test_doctrines.py',
     'tests/test_npc_development_352.py', 'tests/test_soul_secret_stories.py',
     'tests/test_building_visits.py', 'tests/test_heavens_campaign.py',
+    'tests/test_visual_release.py', 'tests/test_combat_replay.py', 'tests/test_domain_replay.py',
+    'tests/test_combat_semantics.py', 'tests/test_artifact_engravings.py', 'tests/test_historical_skins.py',
+    'tests/test_swimwear_skins.py', 'tests/test_holiday_skins.py', 'tests/test_diaochan_skin.py',
+    'tests/test_frontier_skins.py', 'tests/test_tide_skins.py',
 ]
 TRAIT_BROWSERS = ['browser_trait_attributes', 'browser_seeded_dungeons', 'browser_events_212',
-                  'browser_person_pages', 'browser_npc_art', 'browser_duel_techniques']
+                  'browser_person_pages', 'browser_npc_art', 'browser_duel_techniques', 'browser_duelist_cast',
+                  'browser_combat_replay', 'browser_combat_groups', 'browser_domain_replay']
 
 AUTHORED_TESTS = [
     'tests/test_authored_techniques.py','tests/test_technique_leveling.py','tests/test_common_elemental_techniques.py',

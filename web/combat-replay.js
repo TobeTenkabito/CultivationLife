@@ -91,6 +91,8 @@
             end:start+Math.max(spec.duration,tail(spec.contacts)+2.15),duration:spec.duration,forceTier:attacks?.[member.id]??1};
           if(r.forceTier>=2)r.name='仙阶 · '+r.name;
           r.techniqueFx=window.TechniqueFx?.paid(row,member.id)??[];
+          const paid=row.voisinage?.technique_effects?.events?.find(e=>e.round===row.round && e.owner===member.id && e.event==='paid' && Number.isFinite(e.amount) && e.amount>0);
+          if(paid)r.castKey=paid.name || String(paid.technique || action);
           rounds.push(r);
           contacts.forEach((t,i)=>events.push({t,round:r.index,side,guard:r.guard,name:r.name,
             value:mix(exchange.before[index],exchange.after[index],(assigned+member.weight*(i+1)/contacts.length)/totalWeight),target}));
@@ -244,6 +246,53 @@
     if(context){context.renderer.dispose(context.scene);context=null;}
     canvas.width=canvas.height=0;playing=false;root.hidden=true;
   }
+  // The encounter selects the move and its clock. The costume supplies six paintings.
+  function dressHero(catalog,visual,assets){
+    const actor=catalog.actors[visual.hero];
+    if(actor?.role!=='hero')return catalog;
+    const choices=assets.filter(row=>row.hero_actor===visual.hero);
+    const art=choices.find(row=>row.hero_form===visual.hero_form)
+      ??choices.find(row=>row.hero_form.endsWith('.'+visual.hero))??choices[0];
+    if(!art)return catalog;
+    const anchor=[144,225],animations={};
+    const resting=new Set(['idle','recover','holster','fan_close']);
+    const cast=new Set(['release','summon','domain','fan_release','fan_sweep','fan_follow','cross','jab','kick','knee']);
+    for(const [mode,clip] of Object.entries(actor.animations)){
+      const poses=[],rects=[];
+      for(const [i,frame] of clip.poses.entries()){
+        const name=typeof frame==='string'?frame:frame.pose;
+        let pose;
+        if(mode==='defeat')pose=i<clip.frames*.18?3:i<clip.frames*.48?4:5;
+        else if(resting.has(name))pose=0;
+        else if(mode==='hit'||name==='recoil')pose=3;
+        else pose=cast.has(name)?2:1;
+        const rect=art.rects[pose],x=rect[4],y=rect[5];
+        rects.push(rect);
+        poses.push({pose:name,anchor,point:art.release_point,bounds:[x,y,x+rect[2],y+rect[3]]});
+      }
+      animations[mode]={...clip,sheet:art.file,sha256:art.sha256,size:art.size,cell:[288,240],facing:1,poses,rects};
+    }
+    const dressed={...actor,anchor,animations,release_point:art.release_point,release_points:undefined};
+    return {...catalog,actors:{...catalog.actors,[visual.hero]:dressed}};
+  }
+  async function loadCatalog(visual){
+    catalogPromise??=fetch('/assets/pixel/combat/manifest.json').then(r=>{if(!r.ok)throw Error('combat assets');return r.json();}).catch(e=>{catalogPromise=null;throw e;});
+    // Optional style vocabulary must not take down ordinary battle playback.
+    const [base,items]=await Promise.all([catalogPromise,PixelLibrary.ensure(),DomainFields.ensure().catch(()=>null)]);
+    let A=base;
+    const identities=new Set([visual.hero,visual.enemy,...Object.values(visual.teams||{}).flat().map(m=>m.asset)]);
+    const extraCatalogs=Object.values(items?.assets || {}).filter(row=>row.combat_actors?.some(id=>identities.has(id)));
+    for(const extraCatalog of extraCatalogs){
+      const key=extraCatalog.file+':'+extraCatalog.sha256;
+      if(!extensionCatalogs.has(key))extensionCatalogs.set(key,fetch(extraCatalog.file).then(r=>{if(!r.ok)throw Error('Extension combat assets');return r.json();}).catch(e=>{extensionCatalogs.delete(key);throw e;}));
+      while(extensionCatalogs.size>4)extensionCatalogs.delete(extensionCatalogs.keys().next().value);
+      const extra=await extensionCatalogs.get(key);
+      const actors=Object.fromEntries(Object.entries(extra.actors||{}).filter(([id])=>extraCatalog.combat_actors.includes(id)&&!A.actors[id]));
+      const actions=Object.fromEntries(Object.entries(extra.actions||{}).filter(([id])=>!A.actions[id]));
+      A={...A,actors:{...A.actors,...actors},actions:{...A.actions,...actions}};
+    }
+    return {A:dressHero(A,visual,Object.values(items?.assets||{})),items};
+  }
   async function mount(){
     dispose();if(!visible())return;
     const token=revision,report=current.report;
@@ -251,21 +300,7 @@
     root.hidden=false;status.textContent='准备战报画面';pause.disabled=replay.disabled=true;
     let renderer=null,scene=null;
     try{
-      catalogPromise??=fetch('/assets/pixel/combat/manifest.json').then(r=>{if(!r.ok)throw Error('combat assets');return r.json();}).catch(e=>{catalogPromise=null;throw e;});
-      // Optional style vocabulary must not take down ordinary battle playback.
-      const [base,items]=await Promise.all([catalogPromise,PixelLibrary.ensure(),DomainFields.ensure().catch(()=>null)]);
-      let A=base;
-      const identities=new Set([report.visual.hero,report.visual.enemy,...Object.values(report.visual.teams||{}).flat().map(m=>m.asset)]);
-      const extraCatalogs=Object.values(items?.assets || {}).filter(row=>row.combat_actors?.some(id=>identities.has(id)));
-      for(const extraCatalog of extraCatalogs){
-        const key=extraCatalog.file+':'+extraCatalog.sha256;
-        if(!extensionCatalogs.has(key))extensionCatalogs.set(key,fetch(extraCatalog.file).then(r=>{if(!r.ok)throw Error('Extension combat assets');return r.json();}).catch(e=>{extensionCatalogs.delete(key);throw e;}));
-        while(extensionCatalogs.size>4)extensionCatalogs.delete(extensionCatalogs.keys().next().value);
-        const extra=await extensionCatalogs.get(key);
-        const actors=Object.fromEntries(Object.entries(extra.actors||{}).filter(([id])=>extraCatalog.combat_actors.includes(id)&&!A.actors[id]));
-        const actions=Object.fromEntries(Object.entries(extra.actions||{}).filter(([id])=>!A.actions[id]));
-        A={...A,actors:{...A.actors,...actors},actions:{...A.actions,...actions}};
-      }
+      const {A,items}=await loadCatalog(report.visual);
       if(token!==revision||!visible())return;
       const v=report.visual,item=items?.items[v.natal_item_id],asset=item||items?.molds[v.natal_mold_id];
       const natalIcon=items?.assets[asset]?.file;
@@ -338,7 +373,7 @@
   media.addEventListener('change',appearance);
   window.addEventListener('game:theme-change',appearance);
   window.addEventListener('pagehide',()=>{dispose();current=null;});
-  window.CombatReplay=Object.freeze({sync,close(){if(current)current.open=false;window.CombatMechanisms?.sync(null,false);dispose();},build,sample,
+  window.CombatReplay=Object.freeze({sync,loadCatalog,close(){if(current)current.open=false;window.CombatMechanisms?.sync(null,false);dispose();},build,sample,
     diagnostics:()=>({active:!!context,playing,onscreen,raf:!!raf,cache:context?.renderer.cacheSize()??0,
       decodedBytes:context?.renderer.decodedBytes()??0,time:clock,duration:context?.plan.duration??0,
       domain:context?sample(context.plan,clock).domain:null,domainStages:context?.plan.domains.map(({start,end,phase,number,label})=>({start,end,phase,number,label}))??[],

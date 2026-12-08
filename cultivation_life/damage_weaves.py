@@ -16,6 +16,8 @@ def validate_weave(row):
         "larger_to_target": ({"source", "target"}, set()),
         "spread": ({"source", "among"}, set()),
         "equalize_extremes": ({"among", "minimum"}, set()),
+        "rotate": ({"among"}, set()),
+        "seek_gap": (set(), set()),
     }
     if not isinstance(row, dict) or row.get("op") not in operations:
         raise ValueError("未知配气运算")
@@ -31,6 +33,8 @@ def validate_weave(row):
     for field in ("source", "target"):
         if field in row and row[field] not in selectors:
             raise ValueError(f"配气选择器无效：{field}")
+    if row["op"] == "rotate" and len(row["among"]) < 2:
+        raise ValueError("轮转须有至少两种属性")
     for field in ("require_own_share", "require_target_share", "pure"):
         if field in row and type(row[field]) is not bool:
             raise ValueError(f"配气条件须为布尔值：{field}")
@@ -48,7 +52,7 @@ def validate_weave(row):
     return row
 
 
-def woven_profile(profile, recipe, ward, own_ward):
+def woven_profile(profile, recipe, ward, own_ward, target_resistance=None):
     if (recipe.get("pure") and len(profile) != 1
             or "own_wards" in recipe and own_ward not in recipe["own_wards"]
             or "target_wards" in recipe and ward not in recipe["target_wards"]
@@ -75,6 +79,25 @@ def woven_profile(profile, recipe, ward, own_ward):
 
     shares = dict(profile)
     op = recipe["op"]
+    if op == "rotate":
+        cycle = recipe["among"]
+        shares = {e: weight for e, weight in profile.items() if e not in cycle}
+        for i, e in enumerate(cycle):
+            if e in profile:
+                shares[cycle[(i + 1) % len(cycle)]] = profile[e]
+        return shares
+    if op == "seek_gap":
+        if target_resistance is None:
+            return shares
+        # Catalog order settles ties independently of the attack's serialization order.
+        resists = {e: target_resistance(e) for e in LABELS if e != "physical" and e in profile}
+        if len(resists) >= 2:
+            low, high = min(resists, key=resists.get), max(resists, key=resists.get)
+            if resists[high] > resists[low]:
+                amount = shares[high] / 2
+                shares[high] -= amount
+                shares[low] += amount
+        return shares
     if op == "equalize_extremes":
         present = sorted((e for e in recipe["among"] if e in shares), key=shares.get)
         if len(present) >= recipe["minimum"]:

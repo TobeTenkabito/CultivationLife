@@ -14,7 +14,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def test_shipped_reviewed_assets_are_self_contained():
     from cultivation_life.content_registry import EXTENSION_REPORT
     source=dict(catalog(ROOT), assets=public_catalog(ROOT,EXTENSION_REPORT)['assets'])
-    assert len(source['assets'])==1696 and len(source['maps'])==11
+    assert len(source['assets'])==1877 and len(source['maps'])==11
+    heroes=[row for row in source['assets'].values() if 'hero_actor' in row]
+    assert len(heroes)==len({row['hero_form'] for row in heroes})==len({row['sha256'] for row in heroes})==180
     assert len(source['items'])==1194
     for group, tiers in [('guard', (6, 7, 8)), ('blood', (6, 7, 8)), ('trace', (9, 10, 11, 12))]:
         for tier in tiers:
@@ -41,11 +43,16 @@ def test_shipped_reviewed_assets_are_self_contained():
                 if row['file'].startswith('/extension-assets/'):
                     assert data['owner']==owner
                 else:
-                    assert identity in {'base.character_manifest', 'base.swimwear_manifest', 'base.holiday_manifest', 'base.frontier_manifest', 'base.tide_manifest', 'base.historical_manifest', 'base.hunt_beasts_manifest', 'base.diaochan_manifest'} and not row['requires']
+                    assert identity in {'base.character_manifest', 'base.swimwear_manifest', 'base.holiday_manifest', 'base.frontier_manifest', 'base.tide_manifest', 'base.historical_manifest', 'base.hunt_beasts_manifest', 'base.diaochan_manifest', 'base.duelist_manifest'} and not row['requires']
             continue
         with Image.open(path) as image:
             assert list(image.size)==row['size']
-            if '/social-351/' in row['file']:
+            if 'hero_actor' in row:
+                assert image.mode=='RGBA' and image.size==(1728,240) and len(row['rects'])==6
+                for i,(x,y,w,h,left,top) in enumerate(row['rects']):
+                    box=image.crop((288*i,0,288*(i+1),240)).getchannel('A').getbbox()
+                    assert box==(left,top,left+w,top+h) and (x,y)==(288*i+left,top)
+            elif '/social-351/' in row['file']:
                 assert identity.startswith('actor.path.npc-')
                 assert image.mode=='RGBA' and image.size=={'portrait':(96,96),'figure':(128,192)}[identity.rsplit('.',1)[1]]
                 assert set(image.getchannel('A').getdata())=={0,255}

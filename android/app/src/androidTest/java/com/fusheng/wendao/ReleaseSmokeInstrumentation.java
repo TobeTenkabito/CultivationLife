@@ -1582,6 +1582,8 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                 waitForJs("Array.isArray(game.player.traits)&&!!game.player.attribute_setup&&document.querySelector('#personal-traits').innerText.length>0","Loaded character traits");
                 tapSelector("[data-close-dialog=player-details-dialog]");
                 result.putString("trait_scope","open-character-read-traits-and-attribute-setup");
+                check(Boolean.TRUE.equals(async("(async()=>{const a=Object.values((await (await fetch('/api/visual-assets')).json()).assets).filter(r=>r.hero_actor);if(a.length!==180)return false;for(const id of ['dao-female','christmas-male','fox-spirit-shared']){const r=a.find(x=>x.hero_actor===id);const im=await createImageBitmap(await (await fetch(r.file)).blob());const ok=im.width===1728&&im.height===240&&r.rects.length===6;im.close();if(!ok)return false}return true})()")),"Reviewed battle sheets load from the installed package");
+                result.putString("hero_art_scope","180-owned-outfits-and-six-pose-decoding");
                 tapSelector("[data-action-tab=living]");tapSelector("#mailbox-main-open");
                 check(Boolean.TRUE.equals(js("(()=>{const r=document.querySelector('#mailbox-panel .mail-fields label:last-child select');r.value='xiang_zhili';r.dispatchEvent(new Event('change'));return r.value==='xiang_zhili'})()")),"Known correspondent listed");
                 tapSelector("#mailbox-panel [data-dungeon-action=ask_location]");

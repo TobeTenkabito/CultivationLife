@@ -109,6 +109,7 @@ window.NpcArt = (() => {
       equipment.append(el('dt',label),el('dd',value));
     }
     section('法宝',known.artifacts,value=>value);
+    if(known.engraving)section('器上特质',[known.engraving],value=>value);
     section('贵重物品',known.valuables,value=>value);
     section('所修功法',known.techniques,t=>t.name+' · '+t.level+'层'+(t.main?'（主修）':''));
     belongings.append(equipment);

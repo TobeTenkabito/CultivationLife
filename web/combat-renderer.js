@@ -101,7 +101,7 @@
         const local=state.time-r.start;
         let close=between(local,.8,1.72)*(1-between(local,3.7,5.1));
         const tip=attacker.frame.point??[190,161],reach=(tip[0]-attacker.anchor[0])*s.scale;
-        hitY=defender.y+(tip[1]-256)*s.scale;
+        hitY=defender.y+(tip[1]-attacker.anchor[1])*s.scale;
         if(r.guard&&defender.barrier.opacity>.1){
           const b=defender.barrier,a=Math.asin(clamp((hitY-b.cy)/b.ry,-.95,.95));
           contact=b.cx+defender.dir*(b.rx*Math.cos(a)-b.shield*1.7*s.scale*Math.exp(-(a*a)/.24));
@@ -207,6 +207,7 @@
   }
   let planSeal;
   function effects(s,m,state){
+    window.SharedSpells?.draw(s,m,state,{context,projectClip,image:path=>cache.get(path)});
     SpellEffects.draw(s,m,state,{context,projectClip,image:path=>cache.get(path),natal:planSeal?cache.get(planSeal):null});
     if(state.round?.forceTier>=2&&m.attacker){
       const c=context(s.front),v=m.attacker;
@@ -241,6 +242,11 @@
       if([...cache.values()].reduce((n,im)=>n+im.width*im.height*4,0)>96*1024*1024)throw Error('Combat decode budget exceeded');
     }
     if([...cache.values()].reduce((n,im)=>n+im.width*im.height*4,0)>96*1024*1024)throw Error('Combat decode budget exceeded');
+    const shared=window.SharedSpells;
+    if(shared && (plan.rounds.some(shared.casts) || plan.domains?.some(d=>d.phase==='effect')) &&
+       cache.size<maxCache && [...cache.values()].reduce((n,im)=>n+im.width*im.height*4,0)+shared.bytes<=96*1024*1024){
+      try{await load(shared.sheet);needed.push(shared.sheet);}catch{/* The procedural spell remains available. */}
+    }
     return needed;
   }
   function render(s,plan,time,options={}){
@@ -301,7 +307,7 @@
     if(options.effects!==false){effects(s,m,state);
       window.TechniqueFx?.draw(context(s.front),s,m,state);
       window.CombatDomains?.draw(context(s.domainRear),s,m,state.domain,time,false);
-      window.CombatDomains?.draw(context(s.domainFront),s,m,state.domain,time,true);
+      window.CombatDomains?.draw(context(s.domainFront),s,m,state.domain,time,true,cache.get(window.SharedSpells?.sheet));
     }
     // Smoke behind bodies is occluded; energy opacity stays capped after composition.
     const rear=context(s.rear);rear.globalCompositeOperation='destination-out';rear.drawImage(s.hero,0,0);rear.drawImage(s.npc,0,0);rear.globalCompositeOperation='source-over';

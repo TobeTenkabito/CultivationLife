@@ -3,6 +3,7 @@ from .definition_data import definition as _content_definition
 import random
 from .combat_attributes import LABELS, components, read
 from .trait_mechanics import SIGNATURES
+from .trait_repertoires import ENGRAVINGS
 from .trait_lineages import ARTIFACT_TRAITS, LINEAGES, LINEAGE_BODY_TRAITS
 
 # id -> name, rarity, replacement family, level
@@ -204,4 +205,8 @@ def attack_components(profile, identity, setup, ward, defense_traits, own_ward):
     flame = SPECIAL_EFFECTS["selectable_flame"]
     if MASTERY.get(identity) == flame and flame in traits:
         profile = {setup.get("flame", SPECIAL_EFFECTS["default_flame"]): 1.}
-    return components(profile, traits, ward, defense_traits, own_ward)
+    artifact = setup.get("attacks", {}).get("artifact", {})
+    engraving = None
+    if identity and identity == artifact.get("id"):
+        engraving = ENGRAVINGS.get(artifact.get("artifact_origin_id") or identity)
+    return components(profile, traits, ward, defense_traits, own_ward, engraving=engraving)

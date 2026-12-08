@@ -60,7 +60,7 @@ def main():
                         info=page.evaluate('CombatReplay.diagnostics()')
                         assert info['defeat'] and info['defeat']['side']==side, info
                         assert page.evaluate('''async()=>{
-                          const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);
+                          const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);
                           const p=CombatReplay.build(game.last_combat_report,A),r=p.finisher??p.rounds.at(-1);
                           if(r.side===p.defeat.side||Math.abs(p.defeat.start-r.contacts.at(-1)-.2)>.0001)return false;
                           if(p.finisher){
@@ -100,7 +100,7 @@ def main():
                         assert report['visual']['enemy'] == kind
                         assert page.evaluate('CombatReplay.diagnostics().rounds') == len(report['rounds'])*2
                         assert page.evaluate('''async()=>{
-                          const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);const r=game.last_combat_report;
+                          const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);const r=game.last_combat_report;
                           const p=CombatReplay.build(r,A),s=CombatReplay.sample;
                           if(p.rounds[0].side!==(r.rounds[0].initiative==='player'?'hero':'npc'))return false;
                           for(const turn of p.rounds){
@@ -179,9 +179,10 @@ def main():
                             check_defeat('hero',f'{faction}-{sex}')
                             page.screenshot(path=str(output/f'defeat-{faction}-{sex}-320.png'))
                             page.set_viewport_size(dict(width=1440,height=960));page.keyboard.press('Escape')
-                            for variant in (1,2,3):
+                            from cultivation_life.combat_visuals import DUELISTS
+                            for design in DUELISTS[faction,sex]:
                                 identity=make();game=engine.store.load(identity)
-                                actor=f'{faction}-{variant}-'+('m' if sex=='male' else 'f')
+                                actor='duelist-'+design
                                 target=dict(combat_type='cultivator',gender=sex,path=faction,target_power=engine._player_battle_power(game)*.05,
                                     target_realm_index=game.player.realm_index)
                                 for salt in range(100):
@@ -237,7 +238,7 @@ def main():
                     # Successful endurance trials do not imply that the enemy
                     # was defeated. Pending and field-final results also stay up.
                     page.evaluate('''async()=>{
-                      const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);
+                      const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);
                       const base=structuredClone(game.last_combat_report);
                       const row={round:1,initiative:'player',ordinary_exchange:{opening:[100,100],before:[100,100],after:[80,80]},player_combat_state:80,enemy_combat_state:80};
                       Object.assign(base,{visual:{schema_version:1,hero:'dao-male',enemy:'dao-1-f'},rounds:[row],player_combat_state_max:100,enemy_combat_state_max:100,player_combat_state:80,enemy_combat_state:80});
@@ -302,7 +303,7 @@ def main():
                     # Scroll off the actual arena: visual time pauses while reading rounds.
                     page.locator('[data-combat-replay]').click()
                     page.locator('.battle-arts > summary').click()
-                    page.locator('.battle-round-details summary').click()
+                    page.locator('.battle-round-details > summary').click()
                     page.locator('#battle-report-card').evaluate('n=>n.scrollTop=n.scrollHeight')
                     page.wait_for_function('!CombatReplay.diagnostics().onscreen')
                     t=page.evaluate('CombatReplay.diagnostics().time')
@@ -348,19 +349,24 @@ def main():
                         assert engine.store._path(identity).read_bytes()==original
                         # Missing art never prevents closing or reading the text report.
                         page.keyboard.press('Escape')
-                        page.route('**/assets/pixel/combat/*-attack.png',lambda route:route.abort())
+                        attack_sheet = page.evaluate('''async()=>{
+                          const v=game.last_combat_report.visual,{A}=await CombatReplay.loadCatalog(v);
+                          return A.actors[v.enemy].animations.attack.sheet;
+                        }''')
+                        page.route('**'+attack_sheet,lambda route:route.abort())
                         navigation_locator(page,'#battle-report-open').click()
                         page.wait_for_function('document.querySelector("#battle-animation").hidden')
                         assert page.locator('#battle-key-events').is_visible()
                         assert page.evaluate('CombatReplay.diagnostics().cache===0')
                         page.keyboard.press('Escape')
-                        page.unroute('**/assets/pixel/combat/*-attack.png')
+                        page.unroute('**'+attack_sheet)
                     assert not errors, errors
                     browser.close()
             finally:
                 http.shutdown(); http.server_close()
     inputs=[*list((ROOT/'web').glob('combat-*.*')),ROOT/'web/app.js',ROOT/'web/index.html',
             ROOT/'web/visual-assets.js',ROOT/'web/assets/pixel/combat/manifest.json',ROOT/'content/world.json',
+            ROOT/'web/shared-spells.js',ROOT/'content/visual_assets.json',*sorted((ROOT/'web/assets/pixel/duel-art').glob('*')),
             ROOT/'cultivation_life/version.py',ROOT/'cultivation_life/combat_visuals.py',ROOT/'cultivation_life/visual_selection.py',
             ROOT/'cultivation_life/system/combat_system.py',ROOT/'cultivation_life/engine/engine_combat_runtime.py',
             ROOT/'cultivation_life/system/combat/trials.py',ROOT/'scripts/prepare_combat_assets.py',ROOT/'scripts/combat_asset_scale.json',

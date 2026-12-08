@@ -28,9 +28,36 @@ def _gender(value, identity):
     return value if value in {'male', 'female'} else ('male', 'female')[sha256(identity.encode()).digest()[2] % 2]
 
 
-def _human_assets(path, gender, identity, *, companion=False):
+DUELISTS = {
+    ('dao', 'male'): ('reed-sword', 'stone-gauntlet', 'red-gourd', 'tortoise-shield', 'copper-abacus', 'pine-zither', 'wheelwright'),
+    ('dao', 'female'): ('lotus-pike', 'frost-flute', 'silver-thread', 'crane-whisk', 'jade-rings', 'rain-umbrella'),
+    ('demonic', 'male'): ('raven-banner',), ('demonic', 'female'): ('twin-hooks',),
+    ('ghost', 'female'): ('moth-lantern', 'clay-seal'),
+    ('confucian', 'male'): ('ink-brush',), ('confucian', 'female'): ('silk-fan',),
+    ('buddhist', 'male'): ('bell-monk',),
+}
+
+# Extra appearances for group scenes share a painted sheet but keep the
+# demonic attack and guard choreography in their own replay declarations.
+DEMONIC_ALTERNATES = {
+    'male': ('copper-abacus', 'red-gourd', 'stone-gauntlet'),
+    'female': ('silver-thread', 'jade-rings', 'rain-umbrella'),
+}
+
+
+def _human_assets(path, gender, identity, *, companion=False, adult=True):
     faction = 'demonic' if path == 'demonic' else 'dao'
-    first = int.from_bytes(sha256(identity.encode()).digest()[:2], 'big') % 3
+    seed = sha256(identity.encode()).digest()
+    if adult:
+        designs = DUELISTS.get((path, gender), DUELISTS[faction, gender])
+        offset = int.from_bytes(seed[:2], 'big') % len(designs)
+        pool = ['duelist-' + key for key in designs[offset:] + designs[:offset]]
+        if path == 'demonic':
+            pool.extend('duelist-demonic-' + key for key in DEMONIC_ALTERNATES[gender])
+        elif len(designs) < 4:
+            pool.extend('duelist-' + key for key in DUELISTS['dao', gender] if key not in designs)
+        return pool
+    first = int.from_bytes(seed[:2], 'big') % 3
     pool = [f"{faction}-{(first + i) % 3 + 1}-{'m' if gender == 'male' else 'f'}" for i in range(3)]
     if faction == 'dao':
         if companion:
@@ -88,7 +115,10 @@ def _team_visuals(game, target, hero, player_units=None):
                 pool = [beast_asset(str(row.get('name', target.get('target_name', '妖兽'))))]
                 gender = None
             else:
-                pool = _human_assets(path, gender, source_id or str(row.get('name', '')), companion=kind in {'companion', 'living'})
+                age = person.age if person else cached.get('age', facts.get('age', target.get('age', 18)))
+                race = person.race if person else cached.get('race', facts.get('race', target.get('race', 'human')))
+                pool = _human_assets(path, gender, source_id or str(row.get('name', '')),
+                                     companion=kind in {'companion', 'living'}, adult=race == 'human' and age >= 18)
                 appearance = character_appearance(person or {**facts, **cached, 'path':path, 'gender':gender,
                     'race':cached.get('race', facts.get('race', target.get('race', 'human')))}, role='npc')
                 if appearance:
@@ -129,7 +159,8 @@ def combat_identity(game, target, *, player_units=None):
     if appearance and appearance.get('combat'):
         hero = appearance['combat']
     teams, counts = _team_visuals(game, target, hero, player_units)
-    return dict(schema_version=2, hero=hero, enemy=teams['npc'][0]['asset'] if teams['npc'] else None,
+    return dict(schema_version=2, hero=hero, **({'hero_form': appearance['static']} if appearance else {}),
+                enemy=teams['npc'][0]['asset'] if teams['npc'] else None,
                 teams=teams, team_counts=counts,
                 natal_item_id=natal.get('item_id'), natal_mold_id=artifact.get('mold_id') if artifact else None)
 

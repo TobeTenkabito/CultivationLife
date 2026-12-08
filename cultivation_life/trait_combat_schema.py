@@ -19,11 +19,13 @@ def validate_snapshot(value):
         raise ValueError("战斗属性来源无效")
     result = {}
     for kind, entry in attacks.items():
-        if (not isinstance(entry,dict) or set(entry)-{"name","id","tier","profile","power"}
+        if (not isinstance(entry,dict) or set(entry)-{"name","id","tier","profile","power","artifact_origin_id"}
                 or not isinstance(entry.get("name"),str) or entry.get("tier") not in (1,2)
                 or not isinstance(entry.get("id"), (str,type(None)))
                 or type(entry.get("power",0)) not in (int,float) or not isfinite(entry.get("power",0))):
             raise ValueError("战斗出手来源无效")
+        if "artifact_origin_id" in entry and (kind != "artifact" or not isinstance(entry["artifact_origin_id"], str) or not entry["artifact_origin_id"]):
+            raise ValueError("法宝出手的原型编号无效")
         result[kind] = {**entry,"profile":validate_profile(entry.get("profile"))}
     kinds = value.get("ward_sources", {})
     if (not isinstance(kinds,dict) or set(kinds)-set(wards)

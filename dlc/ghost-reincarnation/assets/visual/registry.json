@@ -531,6 +531,140 @@
       "requires": [
         "official.ghost-reincarnation"
       ]
+    },
+    "combat.hero-art.ghost-hero-female": {
+      "file": "/extension-assets/official.ghost-reincarnation/visual/hero-duel/ghost-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "583b4e06fadd6512624da2874acd8c4d0ff5937c20e8033f1fedf6fc45554068",
+      "requires": [
+        "official.ghost-reincarnation"
+      ],
+      "hero_actor": "ghost-hero-female",
+      "hero_form": "actor.path.ghost-hero-female",
+      "rects": [
+        [
+          73,
+          26,
+          141,
+          199,
+          73,
+          26
+        ],
+        [
+          344,
+          22,
+          175,
+          203,
+          56,
+          22
+        ],
+        [
+          611,
+          39,
+          217,
+          186,
+          35,
+          39
+        ],
+        [
+          919,
+          44,
+          177,
+          181,
+          55,
+          44
+        ],
+        [
+          1196,
+          98,
+          200,
+          127,
+          44,
+          98
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        244,
+        96
+      ]
+    },
+    "combat.hero-art.ghost-hero-male": {
+      "file": "/extension-assets/official.ghost-reincarnation/visual/hero-duel/ghost-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a715526a95bb08d03100cfe93e4ac8075b76ecbaa5048cb06a12614f353203d0",
+      "requires": [
+        "official.ghost-reincarnation"
+      ],
+      "hero_actor": "ghost-hero-male",
+      "hero_form": "actor.path.ghost-hero-male",
+      "rects": [
+        [
+          54,
+          17,
+          180,
+          208,
+          54,
+          17
+        ],
+        [
+          332,
+          23,
+          199,
+          202,
+          44,
+          23
+        ],
+        [
+          602,
+          34,
+          236,
+          191,
+          26,
+          34
+        ],
+        [
+          907,
+          38,
+          202,
+          187,
+          43,
+          38
+        ],
+        [
+          1186,
+          83,
+          219,
+          142,
+          34,
+          83
+        ],
+        [
+          1445,
+          139,
+          278,
+          86,
+          5,
+          139
+        ]
+      ],
+      "release_point": [
+        246,
+        71
+      ]
     }
   }
 }

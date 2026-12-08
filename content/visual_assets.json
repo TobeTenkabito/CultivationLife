@@ -9911,6 +9911,1924 @@
       ],
       "sha256": "b02426c45477bcfed813db6cfa2740ee48e5c1837c99e5e791efcf9081c04277",
       "requires": []
+    },
+    "base.duelist_manifest": {
+      "file": "/assets/pixel/duel-art/manifest.json",
+      "sha256": "e08ac410434c320722d409751dc44bd01b815edc53fc125825260a4dfea049f1",
+      "requires": [],
+      "combat_actors": [
+        "duelist-reed-sword",
+        "duelist-silk-fan",
+        "duelist-bell-monk",
+        "duelist-moth-lantern",
+        "duelist-stone-gauntlet",
+        "duelist-lotus-pike",
+        "duelist-ink-brush",
+        "duelist-frost-flute",
+        "duelist-red-gourd",
+        "duelist-silver-thread",
+        "duelist-tortoise-shield",
+        "duelist-crane-whisk",
+        "duelist-copper-abacus",
+        "duelist-twin-hooks",
+        "duelist-pine-zither",
+        "duelist-clay-seal",
+        "duelist-raven-banner",
+        "duelist-jade-rings",
+        "duelist-wheelwright",
+        "duelist-rain-umbrella",
+        "duelist-demonic-copper-abacus",
+        "duelist-demonic-red-gourd",
+        "duelist-demonic-stone-gauntlet",
+        "duelist-demonic-silver-thread",
+        "duelist-demonic-jade-rings",
+        "duelist-demonic-rain-umbrella"
+      ]
+    },
+    "combat.hero-art.dao-base-hero-female": {
+      "file": "/assets/pixel/hero-duel/dao-base-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "fda12fcdc30de28fbee7cf10168142789219b8f2f4cbeb5c2068042d59dd6b89",
+      "requires": [],
+      "hero_actor": "dao-female",
+      "hero_form": "actor.path.dao-base-hero-female",
+      "rects": [
+        [
+          83,
+          30,
+          121,
+          195,
+          83,
+          30
+        ],
+        [
+          359,
+          28,
+          146,
+          197,
+          71,
+          28
+        ],
+        [
+          619,
+          33,
+          202,
+          192,
+          43,
+          33
+        ],
+        [
+          934,
+          47,
+          148,
+          178,
+          70,
+          47
+        ],
+        [
+          1200,
+          92,
+          192,
+          133,
+          48,
+          92
+        ],
+        [
+          1445,
+          160,
+          278,
+          65,
+          5,
+          160
+        ]
+      ],
+      "release_point": [
+        232,
+        72
+      ]
+    },
+    "combat.hero-art.dao-base-hero-male": {
+      "file": "/assets/pixel/hero-duel/dao-base-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "21fc4b88236417d953b77cd6e6ea6533e5dbf45f8b06c9cedcdd24c849a12d2f",
+      "requires": [],
+      "hero_actor": "dao-male",
+      "hero_form": "actor.path.dao-base-hero-male",
+      "rects": [
+        [
+          70,
+          23,
+          148,
+          202,
+          70,
+          23
+        ],
+        [
+          350,
+          23,
+          164,
+          202,
+          62,
+          23
+        ],
+        [
+          617,
+          40,
+          205,
+          185,
+          41,
+          40
+        ],
+        [
+          925,
+          44,
+          165,
+          181,
+          61,
+          44
+        ],
+        [
+          1196,
+          92,
+          199,
+          133,
+          44,
+          92
+        ],
+        [
+          1445,
+          152,
+          278,
+          73,
+          5,
+          152
+        ]
+      ],
+      "release_point": [
+        235,
+        76
+      ]
+    },
+    "combat.hero-art.demonic-base-hero-female": {
+      "file": "/assets/pixel/hero-duel/demonic-base-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1637677b874512404adc5709dadb2a58b4c9ddc8aae1d63af59c38ab988862a3",
+      "requires": [],
+      "hero_actor": "demonic-female",
+      "hero_form": "actor.path.demonic-base-hero-female",
+      "rects": [
+        [
+          71,
+          18,
+          146,
+          207,
+          71,
+          18
+        ],
+        [
+          346,
+          20,
+          171,
+          205,
+          58,
+          20
+        ],
+        [
+          620,
+          24,
+          200,
+          201,
+          44,
+          24
+        ],
+        [
+          925,
+          44,
+          165,
+          181,
+          61,
+          44
+        ],
+        [
+          1200,
+          85,
+          192,
+          140,
+          48,
+          85
+        ],
+        [
+          1445,
+          144,
+          278,
+          81,
+          5,
+          144
+        ]
+      ],
+      "release_point": [
+        231,
+        66
+      ]
+    },
+    "combat.hero-art.demonic-base-hero-male": {
+      "file": "/assets/pixel/hero-duel/demonic-base-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "cab9cbb36df28b4192f6cc93ff8d77b7c830a68bde77a7391557dda8d992e218",
+      "requires": [],
+      "hero_actor": "demonic-male",
+      "hero_form": "actor.path.demonic-base-hero-male",
+      "rects": [
+        [
+          68,
+          22,
+          151,
+          203,
+          68,
+          22
+        ],
+        [
+          349,
+          20,
+          166,
+          205,
+          61,
+          20
+        ],
+        [
+          607,
+          32,
+          225,
+          193,
+          31,
+          32
+        ],
+        [
+          918,
+          37,
+          180,
+          188,
+          54,
+          37
+        ],
+        [
+          1188,
+          85,
+          216,
+          140,
+          36,
+          85
+        ],
+        [
+          1445,
+          158,
+          278,
+          67,
+          5,
+          158
+        ]
+      ],
+      "release_point": [
+        242,
+        72
+      ]
+    },
+    "combat.hero-art.dao-integration-hero-female": {
+      "file": "/assets/pixel/hero-duel/dao-integration-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "441388a24423e970dd9aa57a8806a6c2ea50f6f50006f1803e0f1261d95e5cfc",
+      "requires": [],
+      "hero_actor": "dao-integration-hero-female",
+      "hero_form": "actor.path.dao-integration-hero-female",
+      "rects": [
+        [
+          64,
+          16,
+          160,
+          209,
+          64,
+          16
+        ],
+        [
+          338,
+          17,
+          187,
+          208,
+          50,
+          17
+        ],
+        [
+          607,
+          28,
+          225,
+          197,
+          31,
+          28
+        ],
+        [
+          909,
+          40,
+          197,
+          185,
+          45,
+          40
+        ],
+        [
+          1196,
+          86,
+          199,
+          139,
+          44,
+          86
+        ],
+        [
+          1446,
+          148,
+          276,
+          77,
+          6,
+          148
+        ]
+      ],
+      "release_point": [
+        241,
+        80
+      ]
+    },
+    "combat.hero-art.dao-integration-hero-male": {
+      "file": "/assets/pixel/hero-duel/dao-integration-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "47b43e8ad92c24951dd2608f9f3dffb5174b539ada5c7ef9de0054ec05762685",
+      "requires": [],
+      "hero_actor": "dao-integration-hero-male",
+      "hero_form": "actor.path.dao-integration-hero-male",
+      "rects": [
+        [
+          63,
+          17,
+          160,
+          207,
+          63,
+          17
+        ],
+        [
+          345,
+          30,
+          174,
+          195,
+          57,
+          30
+        ],
+        [
+          612,
+          31,
+          214,
+          193,
+          36,
+          31
+        ],
+        [
+          913,
+          49,
+          189,
+          176,
+          49,
+          49
+        ],
+        [
+          1187,
+          93,
+          217,
+          132,
+          35,
+          93
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        237,
+        77
+      ]
+    },
+    "combat.hero-art.dao-nascent-hero-female": {
+      "file": "/assets/pixel/hero-duel/dao-nascent-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "99168d5037cf686aebd63fe6f13ed246d42440ce51f31c9abed88ce2cb57e05c",
+      "requires": [],
+      "hero_actor": "dao-nascent-hero-female",
+      "hero_form": "actor.path.dao-nascent-hero-female",
+      "rects": [
+        [
+          62,
+          24,
+          163,
+          201,
+          62,
+          24
+        ],
+        [
+          344,
+          31,
+          176,
+          194,
+          56,
+          31
+        ],
+        [
+          613,
+          31,
+          214,
+          194,
+          37,
+          31
+        ],
+        [
+          920,
+          43,
+          176,
+          182,
+          56,
+          43
+        ],
+        [
+          1192,
+          81,
+          208,
+          144,
+          40,
+          81
+        ],
+        [
+          1445,
+          148,
+          278,
+          77,
+          5,
+          148
+        ]
+      ],
+      "release_point": [
+        238,
+        76
+      ]
+    },
+    "combat.hero-art.dao-nascent-hero-male": {
+      "file": "/assets/pixel/hero-duel/dao-nascent-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "143084210009837fdda49fe9602f7e8989062419c3bfa65cfa87b1773b873a7d",
+      "requires": [],
+      "hero_actor": "dao-nascent-hero-male",
+      "hero_form": "actor.path.dao-nascent-hero-male",
+      "rects": [
+        [
+          61,
+          21,
+          165,
+          204,
+          61,
+          21
+        ],
+        [
+          333,
+          22,
+          198,
+          203,
+          45,
+          22
+        ],
+        [
+          611,
+          29,
+          217,
+          196,
+          35,
+          29
+        ],
+        [
+          909,
+          35,
+          198,
+          190,
+          45,
+          35
+        ],
+        [
+          1197,
+          89,
+          198,
+          136,
+          45,
+          89
+        ],
+        [
+          1445,
+          149,
+          278,
+          76,
+          5,
+          149
+        ]
+      ],
+      "release_point": [
+        239,
+        74
+      ]
+    },
+    "combat.hero-art.demonic-integration-hero-female": {
+      "file": "/assets/pixel/hero-duel/demonic-integration-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "51d7874a4d22c9d44e2474601571d7d6b90a3f4b86229f8c391219b962f56432",
+      "requires": [],
+      "hero_actor": "demonic-integration-hero-female",
+      "hero_form": "actor.path.demonic-integration-hero-female",
+      "rects": [
+        [
+          56,
+          23,
+          176,
+          202,
+          56,
+          23
+        ],
+        [
+          341,
+          21,
+          181,
+          204,
+          53,
+          21
+        ],
+        [
+          609,
+          22,
+          221,
+          203,
+          33,
+          22
+        ],
+        [
+          909,
+          42,
+          197,
+          183,
+          45,
+          42
+        ],
+        [
+          1192,
+          85,
+          208,
+          140,
+          40,
+          85
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        238,
+        62
+      ]
+    },
+    "combat.hero-art.demonic-integration-hero-male": {
+      "file": "/assets/pixel/hero-duel/demonic-integration-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9b410651c99b27661103a80a9cd743bfcb8a4430aae9f2ada0f1f361808fdcd9",
+      "requires": [],
+      "hero_actor": "demonic-integration-hero-male",
+      "hero_form": "actor.path.demonic-integration-hero-male",
+      "rects": [
+        [
+          64,
+          17,
+          160,
+          208,
+          64,
+          17
+        ],
+        [
+          336,
+          29,
+          191,
+          196,
+          48,
+          29
+        ],
+        [
+          604,
+          27,
+          231,
+          198,
+          28,
+          27
+        ],
+        [
+          906,
+          45,
+          203,
+          180,
+          42,
+          45
+        ],
+        [
+          1183,
+          88,
+          225,
+          137,
+          31,
+          88
+        ],
+        [
+          1445,
+          150,
+          278,
+          75,
+          5,
+          150
+        ]
+      ],
+      "release_point": [
+        245,
+        69
+      ]
+    },
+    "combat.hero-art.demonic-nascent-hero-female": {
+      "file": "/assets/pixel/hero-duel/demonic-nascent-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "a7957a05e5ccf91fd9483ccb32917b5cbb32fd44e97789f0476a1f570e15abb3",
+      "requires": [],
+      "hero_actor": "demonic-nascent-hero-female",
+      "hero_form": "actor.path.demonic-nascent-hero-female",
+      "rects": [
+        [
+          60,
+          16,
+          167,
+          209,
+          60,
+          16
+        ],
+        [
+          337,
+          22,
+          189,
+          203,
+          49,
+          22
+        ],
+        [
+          609,
+          31,
+          222,
+          194,
+          33,
+          31
+        ],
+        [
+          913,
+          35,
+          189,
+          190,
+          49,
+          35
+        ],
+        [
+          1194,
+          86,
+          204,
+          139,
+          42,
+          86
+        ],
+        [
+          1446,
+          147,
+          275,
+          78,
+          6,
+          147
+        ]
+      ],
+      "release_point": [
+        243,
+        73
+      ]
+    },
+    "combat.hero-art.demonic-nascent-hero-male": {
+      "file": "/assets/pixel/hero-duel/demonic-nascent-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "aeede619df964a457ee1b368ecb4c115ba00560229900a43ffbda0e00eed2e6d",
+      "requires": [],
+      "hero_actor": "demonic-nascent-hero-male",
+      "hero_form": "actor.path.demonic-nascent-hero-male",
+      "rects": [
+        [
+          56,
+          17,
+          176,
+          208,
+          56,
+          17
+        ],
+        [
+          335,
+          21,
+          193,
+          204,
+          47,
+          21
+        ],
+        [
+          614,
+          32,
+          212,
+          193,
+          38,
+          32
+        ],
+        [
+          907,
+          30,
+          201,
+          195,
+          43,
+          30
+        ],
+        [
+          1188,
+          85,
+          215,
+          140,
+          36,
+          85
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        238,
+        71
+      ]
+    },
+    "combat.hero-art.christmas-female": {
+      "file": "/assets/pixel/hero-duel/christmas-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ac1f0c67b8625dcc18f3124a62acbd02456618fdf0bd5995f8f9eb7a2f9cc398",
+      "requires": [],
+      "hero_actor": "christmas-female",
+      "hero_form": "actor.cosmetic.christmas-female",
+      "rects": [
+        [
+          62,
+          17,
+          163,
+          208,
+          62,
+          17
+        ],
+        [
+          344,
+          26,
+          175,
+          199,
+          56,
+          26
+        ],
+        [
+          607,
+          25,
+          225,
+          200,
+          31,
+          25
+        ],
+        [
+          925,
+          32,
+          166,
+          193,
+          61,
+          32
+        ],
+        [
+          1203,
+          91,
+          185,
+          134,
+          51,
+          91
+        ],
+        [
+          1445,
+          153,
+          278,
+          72,
+          5,
+          153
+        ]
+      ],
+      "release_point": [
+        242,
+        70
+      ]
+    },
+    "combat.hero-art.christmas-male": {
+      "file": "/assets/pixel/hero-duel/christmas-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d678e612ef8eaceee59e33dea30d214982d50b579a2a96a73455361ad8ea5fad",
+      "requires": [],
+      "hero_actor": "christmas-male",
+      "hero_form": "actor.cosmetic.christmas-male",
+      "rects": [
+        [
+          65,
+          17,
+          158,
+          208,
+          65,
+          17
+        ],
+        [
+          338,
+          25,
+          187,
+          200,
+          50,
+          25
+        ],
+        [
+          613,
+          26,
+          214,
+          199,
+          37,
+          26
+        ],
+        [
+          917,
+          35,
+          182,
+          190,
+          53,
+          35
+        ],
+        [
+          1185,
+          83,
+          221,
+          142,
+          33,
+          83
+        ],
+        [
+          1445,
+          150,
+          278,
+          75,
+          5,
+          150
+        ]
+      ],
+      "release_point": [
+        239,
+        70
+      ]
+    },
+    "combat.hero-art.diaochan-female": {
+      "file": "/assets/pixel/hero-duel/diaochan-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "ee23bca1596024af36d00d0d4789c23127269508d35297219d848222be02ce1d",
+      "requires": [],
+      "hero_actor": "diaochan-female",
+      "hero_form": "actor.cosmetic.diaochan-female",
+      "rects": [
+        [
+          61,
+          20,
+          165,
+          204,
+          61,
+          20
+        ],
+        [
+          338,
+          22,
+          188,
+          203,
+          50,
+          22
+        ],
+        [
+          606,
+          29,
+          228,
+          196,
+          30,
+          29
+        ],
+        [
+          917,
+          38,
+          181,
+          187,
+          53,
+          38
+        ],
+        [
+          1190,
+          76,
+          211,
+          149,
+          38,
+          76
+        ],
+        [
+          1445,
+          154,
+          278,
+          71,
+          5,
+          154
+        ]
+      ],
+      "release_point": [
+        250,
+        75
+      ]
+    },
+    "combat.hero-art.frontier-female": {
+      "file": "/assets/pixel/hero-duel/frontier-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b1db1ac4a178a106905ad23f37a996fa243c0c23248ef72a4da8cfd60384a11c",
+      "requires": [],
+      "hero_actor": "frontier-female",
+      "hero_form": "actor.cosmetic.frontier-female",
+      "rects": [
+        [
+          77,
+          24,
+          133,
+          201,
+          77,
+          24
+        ],
+        [
+          350,
+          17,
+          163,
+          208,
+          62,
+          17
+        ],
+        [
+          629,
+          29,
+          181,
+          196,
+          53,
+          29
+        ],
+        [
+          937,
+          28,
+          142,
+          197,
+          73,
+          28
+        ],
+        [
+          1210,
+          89,
+          171,
+          136,
+          58,
+          89
+        ],
+        [
+          1445,
+          151,
+          278,
+          74,
+          5,
+          151
+        ]
+      ],
+      "release_point": [
+        224,
+        71
+      ]
+    },
+    "combat.hero-art.frontier-male": {
+      "file": "/assets/pixel/hero-duel/frontier-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "7e1d7adfde8f9af7e62d044ebd2997641c85ab8f282c8a3d36d8ea19c87c92d6",
+      "requires": [],
+      "hero_actor": "frontier-male",
+      "hero_form": "actor.cosmetic.frontier-male",
+      "rects": [
+        [
+          64,
+          17,
+          159,
+          208,
+          64,
+          17
+        ],
+        [
+          344,
+          19,
+          175,
+          206,
+          56,
+          19
+        ],
+        [
+          596,
+          33,
+          248,
+          192,
+          20,
+          33
+        ],
+        [
+          922,
+          33,
+          171,
+          192,
+          58,
+          33
+        ],
+        [
+          1194,
+          91,
+          204,
+          134,
+          42,
+          91
+        ],
+        [
+          1445,
+          159,
+          278,
+          66,
+          5,
+          159
+        ]
+      ],
+      "release_point": [
+        256,
+        72
+      ]
+    },
+    "combat.hero-art.halloween-female": {
+      "file": "/assets/pixel/hero-duel/halloween-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "2939c617ca87c558bc83d7d3068a1028cb3f0f7a66de8dca5a4aa34228714a8a",
+      "requires": [],
+      "hero_actor": "halloween-female",
+      "hero_form": "actor.cosmetic.halloween-female",
+      "rects": [
+        [
+          71,
+          20,
+          146,
+          205,
+          71,
+          20
+        ],
+        [
+          353,
+          34,
+          157,
+          191,
+          65,
+          34
+        ],
+        [
+          615,
+          27,
+          209,
+          198,
+          39,
+          27
+        ],
+        [
+          922,
+          51,
+          171,
+          174,
+          58,
+          51
+        ],
+        [
+          1192,
+          82,
+          207,
+          143,
+          40,
+          82
+        ],
+        [
+          1445,
+          144,
+          278,
+          81,
+          5,
+          144
+        ]
+      ],
+      "release_point": [
+        235,
+        77
+      ]
+    },
+    "combat.hero-art.halloween-male": {
+      "file": "/assets/pixel/hero-duel/halloween-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "f250d83c0f9936fae264721894f654556ff9b9cb3cd7784fac1229564904310e",
+      "requires": [],
+      "hero_actor": "halloween-male",
+      "hero_form": "actor.cosmetic.halloween-male",
+      "rects": [
+        [
+          63,
+          17,
+          161,
+          208,
+          63,
+          17
+        ],
+        [
+          347,
+          32,
+          170,
+          193,
+          59,
+          32
+        ],
+        [
+          603,
+          27,
+          233,
+          198,
+          27,
+          27
+        ],
+        [
+          914,
+          47,
+          187,
+          178,
+          50,
+          47
+        ],
+        [
+          1187,
+          89,
+          217,
+          136,
+          35,
+          89
+        ],
+        [
+          1445,
+          156,
+          278,
+          69,
+          5,
+          156
+        ]
+      ],
+      "release_point": [
+        246,
+        67
+      ]
+    },
+    "combat.hero-art.nobunaga-male": {
+      "file": "/assets/pixel/hero-duel/nobunaga-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "289621beed5a25ad43651e3e1cc2646c57183244ce9b34a1c20cbb40e889747e",
+      "requires": [],
+      "hero_actor": "nobunaga-male",
+      "hero_form": "actor.cosmetic.nobunaga-male",
+      "rects": [
+        [
+          67,
+          17,
+          154,
+          208,
+          67,
+          17
+        ],
+        [
+          343,
+          20,
+          178,
+          205,
+          55,
+          20
+        ],
+        [
+          606,
+          37,
+          227,
+          188,
+          30,
+          37
+        ],
+        [
+          919,
+          42,
+          177,
+          183,
+          55,
+          42
+        ],
+        [
+          1187,
+          82,
+          217,
+          143,
+          35,
+          82
+        ],
+        [
+          1449,
+          153,
+          269,
+          72,
+          9,
+          153
+        ]
+      ],
+      "release_point": [
+        249,
+        81
+      ]
+    },
+    "combat.hero-art.seimei-male": {
+      "file": "/assets/pixel/hero-duel/seimei-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "d6f48de7d709838f906158da89e124d3b9c866753c1ee385ca5ff25492470aac",
+      "requires": [],
+      "hero_actor": "seimei-male",
+      "hero_form": "actor.cosmetic.seimei-male",
+      "rects": [
+        [
+          60,
+          16,
+          168,
+          209,
+          60,
+          16
+        ],
+        [
+          337,
+          31,
+          190,
+          194,
+          49,
+          31
+        ],
+        [
+          616,
+          32,
+          207,
+          193,
+          40,
+          32
+        ],
+        [
+          914,
+          40,
+          188,
+          185,
+          50,
+          40
+        ],
+        [
+          1189,
+          98,
+          214,
+          127,
+          37,
+          98
+        ],
+        [
+          1449,
+          154,
+          269,
+          71,
+          9,
+          154
+        ]
+      ],
+      "release_point": [
+        236,
+        74
+      ]
+    },
+    "combat.hero-art.swim-integration-female": {
+      "file": "/assets/pixel/hero-duel/swim-integration-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "797ea943f62d0642a406b40b5ef20f672221e0b4c3e4a283cf2de742f9a9682c",
+      "requires": [],
+      "hero_actor": "swim-integration-female",
+      "hero_form": "actor.cosmetic.swim-integration-female",
+      "rects": [
+        [
+          78,
+          17,
+          132,
+          208,
+          78,
+          17
+        ],
+        [
+          358,
+          19,
+          148,
+          206,
+          70,
+          19
+        ],
+        [
+          627,
+          21,
+          185,
+          204,
+          51,
+          21
+        ],
+        [
+          927,
+          44,
+          162,
+          181,
+          63,
+          44
+        ],
+        [
+          1209,
+          82,
+          173,
+          143,
+          57,
+          82
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        225,
+        64
+      ]
+    },
+    "combat.hero-art.swim-integration-male": {
+      "file": "/assets/pixel/hero-duel/swim-integration-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "14bf35986334e39a1b9875b8eff83aba4ce50da707762c42b424ca19dfe18068",
+      "requires": [],
+      "hero_actor": "swim-integration-male",
+      "hero_form": "actor.cosmetic.swim-integration-male",
+      "rects": [
+        [
+          64,
+          21,
+          159,
+          204,
+          64,
+          21
+        ],
+        [
+          357,
+          17,
+          150,
+          208,
+          69,
+          17
+        ],
+        [
+          624,
+          30,
+          192,
+          195,
+          48,
+          30
+        ],
+        [
+          920,
+          35,
+          176,
+          190,
+          56,
+          35
+        ],
+        [
+          1202,
+          97,
+          188,
+          128,
+          50,
+          97
+        ],
+        [
+          1445,
+          158,
+          278,
+          67,
+          5,
+          158
+        ]
+      ],
+      "release_point": [
+        223,
+        74
+      ]
+    },
+    "combat.hero-art.swim-moon-female": {
+      "file": "/assets/pixel/hero-duel/swim-moon-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "c385803c77ff7fa2e312970c91370bfa5705b567a9caa64aa33dfeee51413438",
+      "requires": [],
+      "hero_actor": "swim-moon-female",
+      "hero_form": "actor.cosmetic.swim-moon-female",
+      "rects": [
+        [
+          66,
+          17,
+          155,
+          208,
+          66,
+          17
+        ],
+        [
+          346,
+          28,
+          171,
+          197,
+          58,
+          28
+        ],
+        [
+          613,
+          20,
+          214,
+          205,
+          37,
+          20
+        ],
+        [
+          916,
+          48,
+          184,
+          177,
+          52,
+          48
+        ],
+        [
+          1186,
+          79,
+          220,
+          146,
+          34,
+          79
+        ],
+        [
+          1445,
+          143,
+          278,
+          82,
+          5,
+          143
+        ]
+      ],
+      "release_point": [
+        240,
+        64
+      ]
+    },
+    "combat.hero-art.swim-moon-male": {
+      "file": "/assets/pixel/hero-duel/swim-moon-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "1d32f7c4255bf774c8936a3b290452fb618ff8995cac68260287da2be3f1a4fa",
+      "requires": [],
+      "hero_actor": "swim-moon-male",
+      "hero_form": "actor.cosmetic.swim-moon-male",
+      "rects": [
+        [
+          71,
+          17,
+          145,
+          208,
+          71,
+          17
+        ],
+        [
+          348,
+          24,
+          168,
+          201,
+          60,
+          24
+        ],
+        [
+          606,
+          42,
+          228,
+          183,
+          30,
+          42
+        ],
+        [
+          918,
+          48,
+          179,
+          177,
+          54,
+          48
+        ],
+        [
+          1202,
+          96,
+          188,
+          129,
+          50,
+          96
+        ],
+        [
+          1445,
+          153,
+          278,
+          72,
+          5,
+          153
+        ]
+      ],
+      "release_point": [
+        246,
+        80
+      ]
+    },
+    "combat.hero-art.swim-sunny-female": {
+      "file": "/assets/pixel/hero-duel/swim-sunny-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9b0a746b21edee93b2d9e6caaf5fafef37dce7dcdc2c0048490d5f2d52bf4b2b",
+      "requires": [],
+      "hero_actor": "swim-sunny-female",
+      "hero_form": "actor.cosmetic.swim-sunny-female",
+      "rects": [
+        [
+          74,
+          17,
+          139,
+          208,
+          74,
+          17
+        ],
+        [
+          355,
+          25,
+          153,
+          200,
+          67,
+          25
+        ],
+        [
+          618,
+          24,
+          203,
+          201,
+          42,
+          24
+        ],
+        [
+          919,
+          39,
+          178,
+          186,
+          55,
+          39
+        ],
+        [
+          1196,
+          78,
+          199,
+          147,
+          44,
+          78
+        ],
+        [
+          1445,
+          144,
+          278,
+          81,
+          5,
+          144
+        ]
+      ],
+      "release_point": [
+        235,
+        71
+      ]
+    },
+    "combat.hero-art.swim-sunny-male": {
+      "file": "/assets/pixel/hero-duel/swim-sunny-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "75be8fa6c6863b32f556d71ac937f4799602961794f1c7aad2813d0ede47fd91",
+      "requires": [],
+      "hero_actor": "swim-sunny-male",
+      "hero_form": "actor.cosmetic.swim-sunny-male",
+      "rects": [
+        [
+          82,
+          17,
+          123,
+          208,
+          82,
+          17
+        ],
+        [
+          352,
+          20,
+          159,
+          205,
+          64,
+          20
+        ],
+        [
+          615,
+          28,
+          209,
+          197,
+          39,
+          28
+        ],
+        [
+          933,
+          35,
+          150,
+          190,
+          69,
+          35
+        ],
+        [
+          1197,
+          83,
+          198,
+          142,
+          45,
+          83
+        ],
+        [
+          1447,
+          153,
+          273,
+          72,
+          7,
+          153
+        ]
+      ],
+      "release_point": [
+        218,
+        74
+      ]
+    },
+    "combat.hero-art.swim-tide-female": {
+      "file": "/assets/pixel/hero-duel/swim-tide-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "9302391d879c057618d457b5eaf47452241d2c0d2bcf1c01af6256019e04072e",
+      "requires": [],
+      "hero_actor": "swim-tide-female",
+      "hero_form": "actor.cosmetic.swim-tide-female",
+      "rects": [
+        [
+          86,
+          17,
+          116,
+          208,
+          86,
+          17
+        ],
+        [
+          356,
+          21,
+          152,
+          204,
+          68,
+          21
+        ],
+        [
+          623,
+          25,
+          194,
+          200,
+          47,
+          25
+        ],
+        [
+          931,
+          44,
+          153,
+          181,
+          67,
+          44
+        ],
+        [
+          1206,
+          93,
+          179,
+          132,
+          54,
+          93
+        ],
+        [
+          1445,
+          147,
+          278,
+          78,
+          5,
+          147
+        ]
+      ],
+      "release_point": [
+        230,
+        78
+      ]
+    },
+    "combat.hero-art.swim-tide-male": {
+      "file": "/assets/pixel/hero-duel/swim-tide-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "3691c447af5aa82193637686727c55badf4d423711ec10824fe2f9a22c049010",
+      "requires": [],
+      "hero_actor": "swim-tide-male",
+      "hero_form": "actor.cosmetic.swim-tide-male",
+      "rects": [
+        [
+          78,
+          17,
+          131,
+          208,
+          78,
+          17
+        ],
+        [
+          358,
+          19,
+          147,
+          206,
+          70,
+          19
+        ],
+        [
+          614,
+          40,
+          212,
+          185,
+          38,
+          40
+        ],
+        [
+          927,
+          42,
+          162,
+          183,
+          63,
+          42
+        ],
+        [
+          1197,
+          87,
+          197,
+          138,
+          45,
+          87
+        ],
+        [
+          1445,
+          156,
+          278,
+          69,
+          5,
+          156
+        ]
+      ],
+      "release_point": [
+        240,
+        84
+      ]
     }
   },
   "items": {

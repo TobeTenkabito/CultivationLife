@@ -57,8 +57,15 @@ def verify(with_dlc):
                     assert player['player']['traits'] == repeat['player']['traits']
                     assert 'traits' in player['player']['attribute_setup']
                     assert all('multiplier' in part for source in player['player']['attack_preview'] for part in source['elements'])
-                    assert any(set(n.get('known_profile', {})) == {'traits', 'artifacts', 'techniques', 'valuables'}
+                    assert any({'traits', 'artifacts', 'techniques', 'valuables'} <= set(n.get('known_profile', {}))
                                for n in player['world_npcs'])
+                    assets=json.load(urllib.request.urlopen(base+'/api/visual-assets'))['assets']
+                    outfits=[row for row in assets.values() if 'hero_actor' in row]
+                    assert len(outfits)==(180 if with_dlc else 29)
+                    from hashlib import sha256
+                    for row in outfits:
+                        with urllib.request.urlopen(base+row['file'],timeout=15) as response:
+                            assert sha256(response.read()).hexdigest()==row['sha256']
                     for asset in ('person-pages.js', 'person-pages.css', 'npc-mentions.js'):
                         with urllib.request.urlopen(base+'/'+asset, timeout=10) as response:
                             assert response.read() == (ROOT/'web'/asset).read_bytes()

@@ -102,15 +102,24 @@ def lineage_damage(lineage, element, profile, own_ward):
     return 0.
 
 
-def components(profile, traits, ward, defense_traits, own_ward=None):
+def components(profile, traits, ward, defense_traits, own_ward=None, *, engraving=None):
     # Each stance uses one live ward, so their conversions are mutually exclusive.
     for key, recipe in STANCES.items():
         if key in traits:
             profile = woven_profile(profile, recipe, ward, own_ward)
     lineages = [LINEAGES[key] for key in traits if key in LINEAGES]
-    weave = next((WEAVES[key] for key in traits if key in WEAVES), None)
-    if weave:
-        profile = woven_profile(profile, weave, ward, own_ward)
+
+    def effective_resistance(element):
+        resist = resistance(element, defense_traits)
+        resist -= sum(value for key, value in PENETRATION.get(element, {}).items() if key in traits)
+        penetration = sum(lineage.percent for lineage in lineages if lineage.rule == "pierce" and lineage.element == element)
+        return max(0., resist - penetration / 100)
+
+    personal = next((key for key in traits if key in WEAVES), None)
+    if engraving:
+        profile = woven_profile(profile, WEAVES[engraving], ward, own_ward, effective_resistance)
+    if personal and personal != engraving:
+        profile = woven_profile(profile, WEAVES[personal], ward, own_ward, effective_resistance)
     bonuses = [rule for rule in DAMAGE_BONUSES
                if any(key in traits for key in rule["traits"])
                and all(e in profile for e in rule.get("requires", ()))
@@ -120,10 +129,7 @@ def components(profile, traits, ward, defense_traits, own_ward=None):
     for element, share in profile.items():
         bonus = sum((rule["bonus"] for rule in bonuses if element in rule["elements"]), 0.)
         bonus += sum(lineage_damage(lineage, element, profile, own_ward) for lineage in lineages)
-        resist = resistance(element, defense_traits)
-        resist -= sum(value for key, value in PENETRATION.get(element, {}).items() if key in traits)
-        penetration = sum(lineage.percent for lineage in lineages if lineage.rule == "pierce" and lineage.element == element)
-        resist = max(0., resist - penetration / 100)
+        resist = effective_resistance(element)
         factor = relation(element, ward, traits, defense_traits)
         result[element] = dict(share=share, bonus=bonus, relation=factor, resistance=resist,
                                multiplier=share*(1+bonus)*factor*(1-resist))

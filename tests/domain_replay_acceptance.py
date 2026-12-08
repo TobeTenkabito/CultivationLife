@@ -3,6 +3,7 @@ from scripts.browser_navigation import navigation_locator
 
 
 def verify(page, identity, output, label='domain'):
+    page.set_viewport_size(dict(width=1440,height=960))
     page.evaluate('async id=>loadGame(id)',identity)
     navigation_locator(page,'#battle-report-open').click()
     page.wait_for_function('CombatReplay.diagnostics().active&&!document.querySelector("[data-combat-replay]").disabled')
@@ -12,10 +13,10 @@ def verify(page, identity, output, label='domain'):
     if label=='crowd':
         assert len(state['participants'])==24
         assert sum(a.get('visualVariant')=='clone' for a in state['teams']['hero'])==9
-    assert page.evaluate('''async()=>{
-      const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();
-      const p=CombatReplay.build(game.last_combat_report,A),s=CombatReplay.sample(p,p.duration);
-      return Math.abs(s.health.hero-game.last_combat_report.player_combat_state)<.01&&Math.abs(s.health.npc-game.last_combat_report.enemy_combat_state)<.01;
+    assert page.evaluate('''()=>{
+      CombatReplay.seek(CombatReplay.diagnostics().duration);
+      const meter=side=>document.querySelector('[data-combat-meter='+side+'] progress').value;
+      return Math.abs(meter('hero')-game.last_combat_report.player_combat_state)<.01&&Math.abs(meter('npc')-game.last_combat_report.enemy_combat_state)<.01;
     }''')
     calls=[]
     def request(r):

@@ -371,6 +371,140 @@
       "requires": [
         "official.asura-manifestation"
       ]
+    },
+    "combat.hero-art.asura-hero-female": {
+      "file": "/extension-assets/official.asura-manifestation/visual/hero-duel/asura-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "69f395e13c16087755fd39c9865245dab138f60a3613a6923ee9b10fa0244a7c",
+      "requires": [
+        "official.asura-manifestation"
+      ],
+      "hero_actor": "asura-hero-female",
+      "hero_form": "actor.path.asura-hero-female",
+      "rects": [
+        [
+          57,
+          17,
+          173,
+          208,
+          57,
+          17
+        ],
+        [
+          340,
+          26,
+          184,
+          199,
+          52,
+          26
+        ],
+        [
+          611,
+          28,
+          218,
+          197,
+          35,
+          28
+        ],
+        [
+          907,
+          44,
+          202,
+          181,
+          43,
+          44
+        ],
+        [
+          1188,
+          84,
+          215,
+          141,
+          36,
+          84
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        241,
+        74
+      ]
+    },
+    "combat.hero-art.asura-hero-male": {
+      "file": "/extension-assets/official.asura-manifestation/visual/hero-duel/asura-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "8e034d86cbc650764ae47774fcb55beeca0226f755d487274376a2a9f886b7c3",
+      "requires": [
+        "official.asura-manifestation"
+      ],
+      "hero_actor": "asura-hero-male",
+      "hero_form": "actor.path.asura-hero-male",
+      "rects": [
+        [
+          61,
+          17,
+          166,
+          208,
+          61,
+          17
+        ],
+        [
+          339,
+          25,
+          185,
+          200,
+          51,
+          25
+        ],
+        [
+          615,
+          29,
+          210,
+          196,
+          39,
+          29
+        ],
+        [
+          913,
+          31,
+          189,
+          194,
+          49,
+          31
+        ],
+        [
+          1188,
+          82,
+          215,
+          143,
+          36,
+          82
+        ],
+        [
+          1445,
+          149,
+          278,
+          76,
+          5,
+          149
+        ]
+      ],
+      "release_point": [
+        237,
+        71
+      ]
     }
   }
 }

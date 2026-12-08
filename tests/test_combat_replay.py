@@ -95,7 +95,9 @@ def test_all_paths_have_gender_matched_fallback_without_rng(engine, path, gender
         visual = report_visuals(game, target, game.last_combat_report)
     faction = 'demonic' if path == 'demonic' else 'dao'
     assert visual['hero'] == f'{faction}-{gender}'
-    assert visual['enemy'].startswith(faction+'-') and visual['enemy'].endswith('-m' if gender == 'male' else '-f')
+    from cultivation_life.combat_visuals import DUELISTS
+    legal = {'duelist-' + key for key in DUELISTS.get((path, gender), DUELISTS[faction, gender])}
+    assert visual['enemy'] in legal and visual['teams']['npc'][0]['gender'] == gender
     assert before == game.to_dict() and random_state == rng.getstate()
 
 
@@ -103,12 +105,22 @@ def test_primary_and_cached_identity_take_precedence_over_proxy_defaults(engine)
     game, _, _ = fight(engine)
     game.encounter_npc_cache = [dict(id='cached-caster', npc=dict(path='demonic', gender='female'))]
     target = dict(npc_id='cached-caster', path='dao', gender='male')
-    assert combat_identity(game, target)['enemy'].startswith('demonic-')
-    assert combat_identity(game, target)['enemy'].endswith('-f')
+    legal = {'duelist-twin-hooks'}
+    assert combat_identity(game, target)['enemy'] in legal
     game.encounter_npc_cache = []
     target = dict(members=[dict(path='demonic', gender='female')])
-    assert combat_identity(game, target)['enemy'].startswith('demonic-')
-    assert combat_identity(game, target)['enemy'].endswith('-f')
+    assert combat_identity(game, target)['enemy'] in legal
+
+
+def test_generic_adult_replacement_keeps_juveniles_in_the_original_pool():
+    from cultivation_life.combat_visuals import _human_assets
+    for path in ('dao','demonic','ghost','confucian','buddhist','monster','asura'):
+        for gender in ('male','female'):
+            for companion in (False,True):
+                adult = _human_assets(path,gender,'same-person',companion=companion)
+                juvenile = _human_assets(path,gender,'same-person',companion=companion,adult=False)
+                assert adult and all(a.startswith('duelist-') for a in adult)
+                assert juvenile and all(not a.startswith('duelist-') for a in juvenile)
 
 
 def test_visual_identity_snapshot_survives_host_loss(engine):
@@ -179,7 +191,8 @@ def test_known_npc_visual_identity_uses_real_gender_and_path(engine):
     npc.race, npc.path, npc.gender = 'human', 'demonic', 'female'
     target = dict(npc_id=npc.id, combat_type='cultivator', target_name=npc.name)
     visual = report_visuals(game, target, game.last_combat_report)
-    assert visual['enemy'].startswith('demonic-') and visual['enemy'].endswith('-f')
+    from cultivation_life.combat_visuals import _human_assets
+    assert visual['enemy'] in _human_assets('demonic', 'female', npc.id)
 
 
 def test_runtime_atlases_are_local_reviewed_bounded_and_hash_verified():
@@ -234,7 +247,7 @@ def test_six_participants_prefer_distinct_legal_portraits_then_reuse(engine, pat
             if unused:
                 assert row['asset'] not in used
             used.add(row['asset'])
-    assert len(used) == (3 if path == 'demonic' else 4)
+    assert len(used) == min(6, len(legal))
 
 
 def test_corpse_and_living_use_authoritative_source_sex_not_mutable_proxy(engine):
@@ -251,7 +264,8 @@ def test_corpse_and_living_use_authoritative_source_sex_not_mutable_proxy(engine
     result = combat_identity(game, dict(target_name='对手'), player_units=units)
     team = result['teams']['hero']
     assert team[1]['asset'] == 'corpse-female' and team[1]['gender'] == 'female'
-    assert team[2]['asset'] == 'companion-female' and team[2]['gender'] == 'female'
+    from cultivation_life.combat_visuals import DUELISTS
+    assert team[2]['asset'] in {'duelist-' + key for key in DUELISTS['dao', 'female']} and team[2]['gender'] == 'female'
     assert game.to_dict() == before
 
 

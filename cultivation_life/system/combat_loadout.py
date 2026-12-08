@@ -55,7 +55,8 @@ def player_equipment(game, owner):
         if entry is None:
             entry = ITEM_CATALOG.get(bound.get('item_id')) or bound
         from ..combat_attributes import profile_for
-        artifacts.append(dict(id=bound.get('item_id'), name=bound.get('name') or read(entry,'name'),
+        artifacts.append(dict(id=bound.get('item_id'), artifact_origin_id=read(entry, 'artifact_origin_id'),
+                              name=bound.get('name') or read(entry,'name'),
                               combat_bonus=owner.natal_artifact_combat_bonus, damage_profile=profile_for(entry), force_tier=active_natal_tier(game)))
     from .tianji_system import tianji_content_available
     if not tianji_content_available():
@@ -158,6 +159,8 @@ def project_attributes(owner, techniques, artifacts, *, player=False):
             best = max(entries, key=lambda e: (attack_tier(e), power(e)))
             attacks[kind] = dict(name=read(best,"name") or "法宝", id=read(best,"id"), tier=attack_tier(best),
                                  profile=profile_for(best), power=power(best))
+            if kind == "artifact" and (origin := read(best, "artifact_origin_id")):
+                attacks[kind]["artifact_origin_id"] = origin
     ward_sources = {}
     for kind, entries in (("technique", permitted), ("artifact", artifacts)):
         for entry in entries:

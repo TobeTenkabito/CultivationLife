@@ -304,6 +304,140 @@
       "requires": [
         "official.sage-way"
       ]
+    },
+    "combat.hero-art.confucian-hero-female": {
+      "file": "/extension-assets/official.sage-way/visual/hero-duel/confucian-hero-female.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "b572f27723d18d2fb668908508e5ff10f9d682a8ac82352f61d00f9061ea4d6e",
+      "requires": [
+        "official.sage-way"
+      ],
+      "hero_actor": "confucian-hero-female",
+      "hero_form": "actor.path.confucian-hero-female",
+      "rects": [
+        [
+          77,
+          20,
+          134,
+          205,
+          77,
+          20
+        ],
+        [
+          352,
+          20,
+          160,
+          205,
+          64,
+          20
+        ],
+        [
+          619,
+          23,
+          202,
+          202,
+          43,
+          23
+        ],
+        [
+          921,
+          30,
+          173,
+          195,
+          57,
+          30
+        ],
+        [
+          1197,
+          63,
+          197,
+          162,
+          45,
+          63
+        ],
+        [
+          1445,
+          146,
+          278,
+          79,
+          5,
+          146
+        ]
+      ],
+      "release_point": [
+        228,
+        61
+      ]
+    },
+    "combat.hero-art.confucian-hero-male": {
+      "file": "/extension-assets/official.sage-way/visual/hero-duel/confucian-hero-male.webp",
+      "size": [
+        1728,
+        240
+      ],
+      "sha256": "02cd7716c49654f29420bc6552049b30e56eb75bb6ce03171193d25e78f4a7fa",
+      "requires": [
+        "official.sage-way"
+      ],
+      "hero_actor": "confucian-hero-male",
+      "hero_form": "actor.path.confucian-hero-male",
+      "rects": [
+        [
+          68,
+          30,
+          152,
+          195,
+          68,
+          30
+        ],
+        [
+          346,
+          35,
+          171,
+          190,
+          58,
+          35
+        ],
+        [
+          614,
+          39,
+          211,
+          186,
+          38,
+          39
+        ],
+        [
+          919,
+          40,
+          177,
+          185,
+          55,
+          40
+        ],
+        [
+          1200,
+          89,
+          191,
+          136,
+          48,
+          89
+        ],
+        [
+          1445,
+          155,
+          278,
+          70,
+          5,
+          155
+        ]
+      ],
+      "release_point": [
+        238,
+        81
+      ]
     }
   }
 }

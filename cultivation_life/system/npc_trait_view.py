@@ -67,6 +67,9 @@ def known_profile(game, owner):
         result["valuables"] = [item.name] if item and not read(owner, "treasure_looted", False) else []
     if tier >= 4:
         result["traits"] = _traits(owner)
+        from ..trait_repertoires import engraving_description
+        if marking := engraving_description(read(owner, "combat_artifact_id")):
+            result["engraving"] = marking
     return result
 
 

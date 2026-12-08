@@ -101,6 +101,10 @@ def prepare_view(deps: ViewPreparationDependencies, game: GameState) -> dict[str
     natal_inventory_item = deps._natal_artifact_inventory_item(game)
     if natal_inventory_item:
         player_data["inventory"].insert(0, natal_inventory_item)
+    from ..trait_repertoires import engraving_description
+    for item in player_data["inventory"]:
+        if note := engraving_description(item.get("artifact_origin_id") or item["id"]):
+            item["description"] = (item.get("description") or "") + note
     location_id = deps.maps.normalize_location(game.player.world, game.player.location_id)
     player_data["location_id"] = location_id
     player_data["location_name"] = deps.maps.location(game.player.world, location_id)["name"]

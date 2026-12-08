@@ -101,7 +101,7 @@ def main():
                         assert len(state['participants']) == (24 if case.startswith('crowd-') else 9 if case=='display-cap' else 4 if case in ('one-three', 'three-one') else 6)
                         assert state['cache'] <= 128 and state['decodedBytes'] < 96*1024*1024
                         assert page.evaluate('''async()=>{
-                          const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);const r=game.last_combat_report;
+                          const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);const r=game.last_combat_report;
                           const p=CombatReplay.build(r,A),sample=CombatReplay.sample;
                           for(const row of r.rounds){
                             const beats=p.rounds.filter(b=>b.number===row.round);
@@ -127,10 +127,11 @@ def main():
                         }''')
                         if case == 'demonic-duplicates':
                             assets = page.evaluate('Object.values(game.last_combat_report.visual.teams).flat().filter(m=>m.kind!=="player").map(m=>m.asset)')
-                            assert len(set(assets)) == 3 and all(a.startswith('demonic-') and a.endswith('-m') for a in assets)
+                            assert set(assets) == {'duelist-raven-banner','duelist-demonic-copper-abacus',
+                                                   'duelist-demonic-red-gourd','duelist-demonic-stone-gauntlet'}
                         # Seek each actual actor's attack contact and a guard response.
                         beats = page.evaluate('''async()=>{
-                          const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);
+                          const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);
                           const seen=new Set();return CombatReplay.build(game.last_combat_report,A).rounds.filter(b=>{const k=b.side+':'+b.actorIndex;if(seen.has(k))return false;seen.add(k);return true;}).map(b=>b.contacts[0]+.04);
                         }''')
                         requests.clear()
@@ -174,7 +175,7 @@ def main():
                         state=page.evaluate('CombatReplay.diagnostics()')
                         assert state['defeat'] and state['defeat']['side']=='hero', state
                         times=page.evaluate('''async()=>{
-                          const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);const p=CombatReplay.build(game.last_combat_report,A);
+                          const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);const p=CombatReplay.build(game.last_combat_report,A);
                           const beat=p.finisher??p.rounds.at(-1);
                           if(beat.side!=='npc')throw Error('Allies fall after their own attack');
                           return [beat.start,beat.contacts.at(-1)+.1,p.defeat.start+.1,p.defeat.start+.6,p.duration];
@@ -220,7 +221,7 @@ def main():
                             page.keyboard.press('Escape')
                             page.set_viewport_size(dict(width=1440,height=1080))
                     assert page.evaluate('''async()=>{
-                      const A=await(await fetch('/assets/pixel/combat/manifest.json')).json();Object.assign(A.actors,(await(await fetch('/assets/pixel/hunt-beasts/manifest.json')).json()).actors);
+                      const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);
                       const report=structuredClone(game.last_combat_report);report.natural_terrain='未登记地形';
                       return CombatReplay.build(report,A).battlefield===null;
                     }''')
