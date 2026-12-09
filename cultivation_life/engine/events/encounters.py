@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from ...race_diplomacy import relations_for
 from ...npc_names import person_name
+from ...generators.event_templates import choose_event
 
 import random
 import uuid
@@ -332,20 +333,10 @@ def _maybe_faction_event(deps: EncounterDependencies, game: GameState, rng: rand
             continue
         if event.get("repeat") == "once" and any(h.event_id == event["id"] for h in game.history):
             continue
-        candidates.append((event, max(0.0, float(event.get("weight", 1)))))
-    total = sum(weight for _, weight in candidates)
-    if total <= 0:
+        candidates.append((event, float(event.get("weight", 1))))
+    selected = choose_event(candidates, rng)
+    if selected is None:
         return False
-    roll = rng.random() * total
-    for event, weight in candidates:
-        roll -= weight
-        if roll <= 0:
-            game.pending_event = deps._instantiate_event(event, game, rng)
-            if "revenge" in event.get("tags", []):
-                interval = deps._record_revenge_trigger(game, "faction", str(event["id"]))
-                game.pending_event.setdefault("runtime", {})["revenge_cooldown_units"] = interval
-            return True
-    selected = candidates[-1][0]
     game.pending_event = deps._instantiate_event(selected, game, rng)
     if "revenge" in selected.get("tags", []):
         interval = deps._record_revenge_trigger(game, "faction", str(selected["id"]))

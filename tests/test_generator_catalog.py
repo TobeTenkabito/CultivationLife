@@ -7,6 +7,9 @@ import subprocess
 import sys
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
+from unittest.mock import Mock
+
+import pytest
 
 from cultivation_life.generated_traits import roll, combat_rule
 from cultivation_life.generated_event_generation import generate
@@ -51,7 +54,7 @@ def test_source_baseline_outputs():
 
 def test_catalog_algorithms_import_before_game_registry():
     probe = """import sys
-from cultivation_life.generators import traits, situations, trial_loot, formation_layouts
+from cultivation_life.generators import traits, situations, trial_loot, formation_layouts, event_templates
 assert 'cultivation_life.content_registry' not in sys.modules
 assert 'cultivation_life.engine' not in sys.modules
 """
@@ -90,6 +93,66 @@ def test_catalog_failure_and_missing_or_skipped_cases_are_visible():
         results.pytest_runtest_logreport(SimpleNamespace(nodeid=b, when="call", outcome=outcome,
                                                          wasxfail="expected", passed=outcome == "passed"))
         assert not results.passed(key)
+
+
+def test_verify_detects_a_deselected_parameter_in_real_pytest(tmp_path, monkeypatch):
+    from tools import generators
+
+    monkeypatch.setattr(generators, "ROOT", tmp_path)
+    monkeypatch.setenv("PYTEST_ADDOPTS", "-k green")
+    (tmp_path / "test_colours.py").write_text(
+        "import pytest\n@pytest.mark.parametrize('colour', ['green', 'red'])\n"
+        "def test_colours(colour): assert colour == 'green'\n", encoding="utf-8")
+    selector = "test_colours.py::test_colours"
+    report = tmp_path / "report.json"
+    row = dict(id="colours", name="颜色", revision=1, tests=[selector])
+    assert generators.verify([row], report) == 1
+    data = json.loads(report.read_text(encoding="utf-8"))
+    assert data["verification_exit"] == 1 and data["pytest_exit"] == 0
+    assert not data["generators"][0]["passed"]
+    assert data["cases"][selector + "[red]"] == {"collection": "deselected"}
+    assert data["cases"][selector + "[green]"]["call"] == "passed"
+
+
+def test_catalog_rejects_wrong_field_types(tmp_path, monkeypatch):
+    from tools import generators
+
+    valid = json.loads(generators.CATALOG.read_text(encoding="utf-8"))["generators"][0]
+    catalog = tmp_path / "inventory.json"
+    monkeypatch.setattr(generators, "CATALOG", catalog)
+    for version, rows in ((True, [valid]), (1, "invalid"), (1, [None]), (1, [dict(valid, id=4)]),
+                          (1, [dict(valid, entries=[{}])]), (1, [dict(valid, tests=[False])])):
+        catalog.write_text(json.dumps(dict(schema_version=version, generators=rows)), encoding="utf-8")
+        with pytest.raises(ValueError):
+            generators.inventory()
+
+
+def test_weighted_event_boundaries_through_both_gameplay_entries(tmp_path):
+    from cultivation_life.engine import GameEngine
+
+    engine = GameEngine(ROOT, tmp_path / "saves")
+    game = engine.store.load(engine.create_game("问路", "supreme_metal", "dao", 41)["id"])
+    game.player.realm_index = 1
+    game.player.faction_id = next(key for key, sect in game.sects.items()
+                                  if not sect.extinct and engine._faction_meta(game, key)["world"] == game.player.world)
+    game.settings["silent_events"] = False
+    for faction in (False, True):
+        for weights, draw, expected in [([0, 1, 1, 0], 0, "B"), ([0, 1, 1, 0], .5, "C"),
+                                        ([0, 1, 1, 0], .99999, "C"), ([0, 0, 0, 0], None, None)]:
+            engine.events = [dict(id=key, title=key, body=key, choices=[dict(id="leave", text="离开", effects=[])],
+                                  tags=["faction"] if faction else [], weight=weight)
+                             for key, weight in zip("ABCD", weights)]
+            draws = ([0.] if faction else []) + ([draw] if draw is not None else [])
+            rng = Mock()
+            rng.random.side_effect = draws
+            game.pending_event = None
+            if faction:
+                assert engine._maybe_faction_event(game, rng) == (expected is not None)
+                selected = game.pending_event
+            else:
+                selected = engine._select_event(game, "cultivate", rng)
+            assert (selected["id"] if selected else None) == expected
+            assert rng.random.call_count == len(draws)
 
 
 def test_sage_school_generated_by_actual_annual_hook():

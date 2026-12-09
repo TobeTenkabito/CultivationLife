@@ -427,18 +427,22 @@
     },
     {
       "id": "event.template",
-      "name": "固定事件实例与遇敌升级",
+      "name": "固定事件选取、实例化与剧情触发概率递增",
       "group": "探索、空间与人物",
       "kind": "模板实例",
-      "revision": 1,
-      "inputs": "合法事件模板、当前人物与战局、随机流",
-      "output": "从合法事件目录选择模板、实例化当前事件，战局升级另有候选事件入口。",
+      "revision": 2,
+      "inputs": "合法事件模板、实际权重、人物与宗门状态、剧情触发尝试次数、随机流",
+      "output": "按权重抽取普通或宗门事件并实例化；特定剧情按已尝试次数提高触发概率。",
       "entries": [
+        "cultivation_life/generators/event_templates.py:choose_event",
+        "cultivation_life/engine/engine_event_runtime.py:_select_event",
         "cultivation_life/engine/engine_event_runtime.py:_instantiate_event",
+        "cultivation_life/engine/events/encounters.py:_maybe_faction_event",
         "cultivation_life/engine/events/encounters.py:_roll_escalating_event"
       ],
       "tests": [
-        "tests/test_engine.py::EngineTests::test_story_trigger_probability_escalates_by_two_percent_each_year"
+        "tests/test_engine.py::EngineTests::test_story_trigger_probability_escalates_by_two_percent_each_year",
+        "tests/test_generator_catalog.py::test_weighted_event_boundaries_through_both_gameplay_entries"
       ]
     },
     {

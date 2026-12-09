@@ -40,12 +40,16 @@ def check_ref(ref, *, test=False):
 
 def inventory():
     document = json.loads(CATALOG.read_text(encoding="utf-8"))
-    if document["schema_version"] != 1 or not document["generators"]:
+    if (not isinstance(document, dict) or type(document.get("schema_version")) is not int
+            or document["schema_version"] != 1 or not isinstance(document.get("generators"), list)
+            or not document["generators"]):
         raise ValueError("生成器目录格式无效")
     rows = {}
     for row in document["generators"]:
+        if not isinstance(row, dict) or set(row) != FIELDS:
+            raise ValueError("生成器登记字段不完整或有误")
         key = row["id"]
-        if (set(row) != FIELDS or not re.fullmatch(r"[a-z][a-z0-9.-]+", key) or key in rows
+        if (not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9.-]+", key) or key in rows
                 or type(row["revision"]) is not int or row["revision"] < 1):
             raise ValueError(f"生成器登记无效或编号重复 {key}")
         if any(not isinstance(row[field], str) or not row[field].strip()
@@ -53,8 +57,9 @@ def inventory():
             raise ValueError(f"{key} 缺少玩法说明")
         for field in ("entries", "tests"):
             refs = row[field]
-            if not isinstance(refs, list) or not refs or len(refs) != len(set(refs)):
-                raise ValueError(f"{key} 的 {field} 为空或重复")
+            if (not isinstance(refs, list) or not refs or any(not isinstance(ref, str) for ref in refs)
+                    or len(refs) != len(set(refs))):
+                raise ValueError(f"{key} 的 {field} 应为非空且不重复的入口列表")
             for ref in refs:
                 check_ref(ref, test=field == "tests")
         rows[key] = row
@@ -80,6 +85,12 @@ class TestResults:
             self.selected[selector].append(item.nodeid)
             self.cases[item.nodeid] = {}
 
+    def pytest_deselected(self, items):
+        for item in items:
+            selector = item.nodeid.split("[", 1)[0]
+            self.selected[selector].append(item.nodeid)
+            self.cases[item.nodeid] = {"collection": "deselected"}
+
     def pytest_runtest_logreport(self, report):
         outcome = report.outcome
         if hasattr(report, "wasxfail"):
@@ -95,8 +106,6 @@ class TestResults:
 def verify(rows, report_path):
     import pytest
 
-    # The script can be launched from outside the checkout.
-    sys.path.insert(0, str(ROOT))
     selectors = list(dict.fromkeys(test for row in rows for test in row["tests"]))
     results = TestResults()
     exit_code = pytest.main(["-q", "--tb=short", "--rootdir", str(ROOT),
@@ -108,12 +117,14 @@ def verify(rows, report_path):
                             tests={ref: results.selected.get(ref, []) for ref in row["tests"]}))
         print(f"{'FAIL' if failed else 'PASS'}  {row['id']}  {row['name']}", *failed)
     passed = sum(row["passed"] for row in entries)
-    print(f"{passed}/{len(entries)} 项通过，{len(results.cases)} 个测试实例")
+    status = int(exit_code) or int(passed != len(entries))
+    print(f"{passed}/{len(entries)} 项通过，共收集 {len(results.cases)} 个测试实例")
     if report_path:
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps(dict(pytest_exit=int(exit_code), generators=entries, cases=results.cases),
+        report_path.write_text(json.dumps(dict(verification_exit=status, pytest_exit=int(exit_code),
+                                               generators=entries, cases=results.cases),
                                           ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return int(exit_code) or int(passed != len(entries))
+    return status
 
 
 def main(argv=None):
@@ -146,4 +157,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Allow tests importing the game to run when the CLI is launched from elsewhere.
+    sys.path.insert(0, str(ROOT))
     sys.exit(main())

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ..npc_custody import is_free
+from ..generators.event_templates import choose_event
 
 from ..system.path_modifiers import projected_resource
 
@@ -75,19 +76,9 @@ def _select_event(deps: EventDependencies, game: GameState, action: str, rng: ra
         if event.get("repeat") == "once" and any(h.event_id == event["id"] for h in game.history):
             continue
         weight = deps._event_weight(event, game, action)
-        candidates.append((event, max(0, weight)))
-    total = sum(weight for _, weight in candidates)
-    if total <= 0:
-        return None
-    roll = rng.random() * total
-    for event, weight in candidates:
-        roll -= weight
-        if roll <= 0:
-            if "revenge" in event.get("tags", []):
-                deps._record_revenge_trigger(game, "ambient", str(event["id"]))
-            return event
-    selected = candidates[-1][0]
-    if "revenge" in selected.get("tags", []):
+        candidates.append((event, weight))
+    selected = choose_event(candidates, rng)
+    if selected and "revenge" in selected.get("tags", []):
         deps._record_revenge_trigger(game, "ambient", str(selected["id"]))
     return selected
 
