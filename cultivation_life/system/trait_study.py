@@ -3,7 +3,7 @@ import copy
 
 from ..combat_attributes import read
 from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG, source_trait
-from ..generated_traits import decode
+from ..generators.traits import decode
 from ..traits import ARTIFACT_TRAITS, BODY_TRAITS, EFFECTS, MASTERY, definition, grant, mastery, state
 from .combat.actor_state import has_body
 from .combat_loadout import player_equipment

@@ -283,7 +283,12 @@ def violations(edges):
             and target.startswith('cultivation_life.')
             and target not in {'cultivation_life.models', 'cultivation_life.ports',
                                'cultivation_life.system.world_transition_schema'})
-        if (system_to_engine or domain_to_facade or domain_to_wiring
+        generator_reverse_import = (
+            (source == 'cultivation_life.generators' or source.startswith('cultivation_life.generators.')) and
+            (target.startswith(('cultivation_life.engine', 'cultivation_life.system.')) or target == 'cultivation_life.system' or
+             target in {'cultivation_life.models', 'cultivation_life.rules', 'cultivation_life.content_registry',
+                        'cultivation_life.storage', 'cultivation_life.server'}))
+        if (generator_reverse_import or system_to_engine or domain_to_facade or domain_to_wiring
                 or shared_definition_cycle or shared_to_consumer or battle_reverse_import
                 or core_reverse_import or court_reverse_import or schema_to_runtime or preparation_to_storage
                 or heavens_reverse_import

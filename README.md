@@ -83,6 +83,8 @@ Windows ZIP 附带 `scripts/debug_agent.py` 及最小标准库客户端。CLI／
 
 ## DLC 与 MOD
 
+开发时可用 `python tools/generators.py list` 查询本体、扩展与离线工具的生成入口，按编号运行回归。用法及迁移约定见[生成器管理](docs/generator-management.md)。
+
 启动时按 **本体 → DLC → MOD** 加载内容。同类扩展按 `load_order` 和 ID 排序。每个包放在 `dlc/` 或 `mods/` 下的独立目录，包含 `manifest.json` 与 `content/`；扩展只提供 JSON 数据，不执行其中的 Python 或 JavaScript。
 
 当前仓库包含以下可选官方包，版本以各包清单为准；开发包会明确标注尚未完成的范围：

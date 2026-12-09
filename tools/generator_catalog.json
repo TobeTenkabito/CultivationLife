@@ -1,0 +1,1001 @@
+{
+  "schema_version": 1,
+  "generators": [
+    {
+      "id": "doctrine.catalog",
+      "name": "道统定义、阶段、书目和邻域",
+      "group": "功法、传承与战斗规则",
+      "kind": "种子组合",
+      "revision": 1,
+      "inputs": "存档种子、道统配置、境界战力表",
+      "output": "同一存档建立含固定席位与动态席位的道统目录，各阶段拥有相容特色与书目。",
+      "entries": [
+        "cultivation_life/system/doctrine/generation.py:generate"
+      ],
+      "tests": [
+        "tests/test_doctrines.py::test_generated_catalog_counts_identity_and_calibration"
+      ]
+    },
+    {
+      "id": "doctrine.technique-effect",
+      "name": "道统功法斗法效果",
+      "group": "功法、传承与战斗规则",
+      "kind": "规则组合",
+      "revision": 1,
+      "inputs": "道统与书籍编号、特色、倾向、主题、种子",
+      "output": "按主题、特色与主修／辅修／斗法倾向给功法定触发、作用、消耗、冷却与次数。",
+      "entries": [
+        "cultivation_life/technique_effect_generation.py:generate_effect"
+      ],
+      "tests": [
+        "tests/test_technique_effect_foundation.py::test_seed_stream_keeps_old_catalog_exact_and_fixed_doctrines_fixed"
+      ]
+    },
+    {
+      "id": "doctrine.fusion",
+      "name": "道统合练归一真典",
+      "group": "功法、传承与战斗规则",
+      "kind": "派生新书",
+      "revision": 1,
+      "inputs": "道统定义、原书目、种子与词库",
+      "output": "使用原道统书目编出合练功法，复用合参效果规则。",
+      "entries": [
+        "cultivation_life/system/doctrine/fusion.py:compile_manual",
+        "cultivation_life/technique_effect_generation.py:concordance_effect"
+      ],
+      "tests": [
+        "tests/test_doctrine_fusion.py::test_fusion_preserves_originals_is_stable_and_stronger_at_every_level"
+      ]
+    },
+    {
+      "id": "domain.inheritance",
+      "name": "下界灵域残解及上界承接",
+      "group": "功法、传承与战斗规则",
+      "kind": "派生传承",
+      "revision": 1,
+      "inputs": "当前世界、道路、已学残解及层次",
+      "output": "把道统转为低界可学的残解，符合门槛后依道路形成承接方案及对应场域。",
+      "entries": [
+        "cultivation_life/system/spirit_voisinage.py:catalog",
+        "cultivation_life/system/spirit_inheritance_rules.py:plan"
+      ],
+      "tests": [
+        "tests/test_spirit_inheritance.py::test_four_origins_are_available_in_all_secondary_worlds",
+        "tests/test_spirit_inheritance.py::test_celestial_completion_retains_notes_origin_gates_and_reserves"
+      ]
+    },
+    {
+      "id": "technique.authorship",
+      "name": "玩家著经",
+      "group": "功法、传承与战斗规则",
+      "kind": "玩家设计",
+      "revision": 1,
+      "inputs": "玩家提交的模板、效果、点数与修订",
+      "output": "把玩家提交的功法模板、点数与选定效果校验并定稿成自创功法。",
+      "entries": [
+        "cultivation_life/system/authored_techniques.py:quote",
+        "cultivation_life/system/authored_techniques.py:create"
+      ],
+      "tests": [
+        "tests/test_authored_techniques.py::test_creation_preview_points_manual_upgrade_reload_and_stale"
+      ]
+    },
+    {
+      "id": "trait.technique",
+      "name": "随机功法特质",
+      "group": "功法、传承与战斗规则",
+      "kind": "种子规则组合",
+      "revision": 1,
+      "inputs": "原书编号、修行层次、已登记的预设来源",
+      "output": "按非预设原书判定，三类触发与三类结果组合，品级决定修行门槛及每战次数。",
+      "entries": [
+        "cultivation_life/generators/traits.py:roll",
+        "cultivation_life/trait_sources.py:source_trait",
+        "cultivation_life/generators/traits.py:combat_rule"
+      ],
+      "tests": [
+        "tests/test_generated_traits.py::test_dungeon_manual_study_threshold_wash_and_save",
+        "tests/test_generated_traits.py::test_distribution_names_catalog_exclusion_and_all_rule_combinations",
+        "tests/test_generator_catalog.py::test_source_baseline_outputs",
+        "tests/test_generator_catalog.py::test_catalog_algorithms_import_before_game_registry"
+      ]
+    },
+    {
+      "id": "trait.engraving",
+      "name": "随机法宝铭纹",
+      "group": "功法、传承与战斗规则",
+      "kind": "种子规则组合",
+      "revision": 1,
+      "inputs": "法宝原件编号、护身属性与目标抗性",
+      "output": "按非预设原器判定，生成分流、自身护身转属、择低抗、逆五行四类属性重分配。",
+      "entries": [
+        "cultivation_life/generators/traits.py:roll",
+        "cultivation_life/trait_sources.py:source_trait",
+        "cultivation_life/generators/traits.py:engraved_profile"
+      ],
+      "tests": [
+        "tests/test_generated_traits.py::test_crafted_dlc_artifact_only_weaves_its_own_attack",
+        "tests/test_generated_traits.py::test_equal_power_battle_source_survives_json_key_reordering",
+        "tests/test_generator_catalog.py::test_source_baseline_outputs"
+      ]
+    },
+    {
+      "id": "monster.bloodline",
+      "name": "妖族物种血脉特质",
+      "group": "功法、传承与战斗规则",
+      "kind": "规则组合",
+      "revision": 1,
+      "inputs": "物种、随机流及已占用的特质组合",
+      "output": "生成有条件和效果的物种血脉规则；另有普通妖族特质从池中抽取。",
+      "entries": [
+        "cultivation_life/monster_bloodline_rules.py:generate_species_bloodline_trait",
+        "cultivation_life/monster_general_traits.py:grant_random_general_monster_trait"
+      ],
+      "tests": [
+        "tests/test_monster_bloodline_system.py::MonsterBloodlineSystemTests::test_finite_rule_generator_builds_sixteen_valid_unique_traits_per_species"
+      ]
+    },
+    {
+      "id": "monster.custom-lineage",
+      "name": "自创血脉",
+      "group": "功法、传承与战斗规则",
+      "kind": "玩家设计",
+      "revision": 1,
+      "inputs": "已达成事迹、血脉阶段及玩家编排规则",
+      "output": "玩家在事迹预算内编排血脉规则，系统核算条件与效果成本。",
+      "entries": [
+        "cultivation_life/system/custom_lineage_system.py:lineage_deed_budget",
+        "cultivation_life/system/custom_lineage_system.py:normalize_rules"
+      ],
+      "tests": [
+        "tests/test_monster_bloodline_system.py::MonsterBloodlineSystemTests::test_custom_lineage_editor_and_evaluator_support_last_and_random_rounds"
+      ]
+    },
+    {
+      "id": "ghost.soul-trait",
+      "name": "鬼修魂魄特质",
+      "group": "功法、传承与战斗规则",
+      "kind": "规则组合",
+      "revision": 1,
+      "inputs": "魂魄随机流、可用条件与效果集合",
+      "output": "为魂魄编排带条件的效果规则，开局与夜行魂众均有接入。",
+      "entries": [
+        "cultivation_life/ghost_soul_traits.py:generate_soul_trait",
+        "cultivation_life/engine/orchestration/dlc_birth.py:ghost",
+        "cultivation_life/system/ghost_system.py:_generate_parade_souls"
+      ],
+      "tests": [
+        "tests/test_ghost_phase_two.py::GhostPhaseTwoTests::test_generated_soul_trait_enters_round_combat_resolution"
+      ]
+    },
+    {
+      "id": "asura.branch",
+      "name": "修罗分支与神通",
+      "group": "功法、传承与战斗规则",
+      "kind": "模板组合",
+      "revision": 1,
+      "inputs": "存档种子、路线、分支词库和神通模板",
+      "output": "按种子编出分支名及模板规则；后续修习可重炼或新增神通规则。",
+      "entries": [
+        "cultivation_life/system/asura.py:ensure",
+        "cultivation_life/system/asura.py:generate_rule",
+        "cultivation_life/engine/actions/asura.py:_asura_cultivate"
+      ],
+      "tests": [
+        "tests/test_asura_manifestation.py::test_branch_slots_and_dlc_disabled_projection",
+        "tests/test_asura_manifestation.py::test_condense_fuse_and_permanent_unique_body_power"
+      ]
+    },
+    {
+      "id": "body.forms",
+      "name": "妖修真形与鬼道魂相",
+      "group": "功法、传承与战斗规则",
+      "kind": "玩家配置",
+      "revision": 1,
+      "inputs": "本体种族或魂因、修持记录与所选形态",
+      "output": "从所属体系允许的选项中配置形态和效果，得到当前战斗定义。",
+      "entries": [
+        "cultivation_life/system/monster_true_form.py:configure",
+        "cultivation_life/system/ghost_soul_form.py:configure"
+      ],
+      "tests": [
+        "tests/test_release_251.py::test_eight_origins_two_routes_stable_single_source",
+        "tests/test_spirit_inheritance.py::test_dlc_forms_keep_identity_and_stage_locks"
+      ]
+    },
+    {
+      "id": "sage.school",
+      "name": "儒门 AI 创立学说",
+      "group": "功法、传承与战斗规则",
+      "kind": "学说组合",
+      "revision": 1,
+      "inputs": "当前年份、地方学派、立场选项与年度随机流",
+      "output": "按年度条件从多个学说选项中组合立场，防止同界已有组合重复。新学派的名称使用“新学＋序号”。",
+      "entries": [
+        "cultivation_life/system/sage_system.py:_advance_sage_society_year"
+      ],
+      "tests": [
+        "tests/test_sage_way_dlc.py::SageWayDlcTests::test_two_thousand_year_simulation_keeps_all_bounds",
+        "tests/test_generator_catalog.py::test_sage_school_generated_by_actual_annual_hook"
+      ]
+    },
+    {
+      "id": "npc.repertoire",
+      "name": "组织传承与 NPC 斗法书组",
+      "group": "功法、传承与战斗规则",
+      "kind": "既有书目组合",
+      "revision": 1,
+      "inputs": "组织身份、NPC 资质、修为与现有书目",
+      "output": "组织编号参与决定初始传承，NPC 依资格和种子配出所修斗法书目。",
+      "entries": [
+        "cultivation_life/system/organization_heritage.py:snapshot",
+        "cultivation_life/system/duel_techniques.py:ensure_npc"
+      ],
+      "tests": [
+        "tests/test_duel_techniques.py::test_npc_floor_upper_bound_root_and_realm",
+        "tests/test_generator_catalog.py::test_organization_defaults_are_stable_before_adoption"
+      ]
+    },
+    {
+      "id": "npc.concealment",
+      "name": "人物收敛修为",
+      "group": "功法、传承与战斗规则",
+      "kind": "身份派生",
+      "revision": 1,
+      "inputs": "人物身份、姓名、境界与既有伪装",
+      "output": "人物已有隐藏修为时读取既有结果；符合条件时另按身份和姓名稳定派生显露境界，供情报展示。",
+      "entries": [
+        "cultivation_life/system/npc_concealment.py:concealed_rank"
+      ],
+      "tests": [
+        "tests/test_secret_arts.py::SecretArtsTests::test_npc_concealment_has_detect_and_reveal_thresholds"
+      ]
+    },
+    {
+      "id": "character.birth",
+      "name": "出生特质、物种与声望",
+      "group": "功法、传承与战斗规则",
+      "kind": "抽取与稳定派生",
+      "revision": 1,
+      "inputs": "出生种子、人物编号、物种与渡劫记录",
+      "output": "出生特质从既有条目抽取；物种身份与 NPC 隐藏声望各有稳定派生入口。",
+      "entries": [
+        "cultivation_life/traits.py:birth",
+        "cultivation_life/ancestry.py:stable_species",
+        "cultivation_life/reputation.py:npc_reputation"
+      ],
+      "tests": [
+        "tests/test_trait_attributes.py::test_birth_and_confluence_and_breakthrough",
+        "tests/test_trait_lineages.py::test_reputation_and_perception_disclose_existing_possessions"
+      ]
+    },
+    {
+      "id": "dungeon.relic",
+      "name": "探境遗宝与传奇融合功法",
+      "group": "装备、炼制与奖励",
+      "kind": "种子物品",
+      "revision": 1,
+      "inputs": "地点、主题、品质、修为上限与合法货源",
+      "output": "生成具独立编号的功法、法宝、丹药；传奇核心可能产出融合功法。此外有固定货源宝藏与修行资源包。",
+      "entries": [
+        "cultivation_life/system/dungeons/rewards.py:recipe",
+        "cultivation_life/system/dungeons/rewards.py:resource_recipe",
+        "cultivation_life/system/dungeons/rewards.py:fixed_cache"
+      ],
+      "tests": [
+        "tests/test_seeded_dungeons.py::test_map_caps_and_world_legendary_generation_receipts",
+        "tests/test_seeded_dungeons.py::test_actual_reward_and_stale_click_cannot_duplicate"
+      ]
+    },
+    {
+      "id": "trial.loot",
+      "name": "试炼独有战利品",
+      "group": "装备、炼制与奖励",
+      "kind": "种子物品",
+      "revision": 1,
+      "inputs": "存档种子、世界、层号、道途、命名池和战力基准",
+      "output": "另行生成专属功法、器物、宝物和消耗品，分别决定品相与属性。",
+      "entries": [
+        "cultivation_life/generators/trial_loot.py:generate_rewards",
+        "cultivation_life/system/generated_loot.py:generate_rewards"
+      ],
+      "tests": [
+        "tests/test_release_2130.py::test_random_loot_is_seeded_complete_and_not_a_catalog_copy",
+        "tests/test_release_2130.py::test_random_loot_survives_save_load_and_original_use_ports",
+        "tests/test_generator_catalog.py::test_source_baseline_outputs"
+      ]
+    },
+    {
+      "id": "tianji.material",
+      "name": "天机材料谱",
+      "group": "装备、炼制与奖励",
+      "kind": "种子物品",
+      "revision": 1,
+      "inputs": "存档种子、主题、世界、品阶与材料定位",
+      "output": "按世界、主题、材料角色与强度生成可参与配方的材料定义。",
+      "entries": [
+        "cultivation_life/system/tianji/generation.py:_generate_tianji_materials"
+      ],
+      "tests": [
+        "tests/test_tianji_artifacts.py::test_generation_is_exact_sorted_deterministic_and_base_world_only"
+      ]
+    },
+    {
+      "id": "tianji.ranking",
+      "name": "天机法宝榜、配方与效果",
+      "group": "装备、炼制与奖励",
+      "kind": "种子器物与规则",
+      "revision": 1,
+      "inputs": "种子、主题、材料谱、模具与规则池",
+      "output": "生成法宝名称、材料配方、强度、出处和主题玩法；效果规则与名称各有入口。",
+      "entries": [
+        "cultivation_life/system/tianji/generation.py:_generate_tianji_artifacts",
+        "cultivation_life/tianji_theme_rules.py:generate_gameplay_blueprint"
+      ],
+      "tests": [
+        "tests/test_tianji_theme_rules.py::test_blueprint_and_rules_do_not_accept_or_depend_on_power_or_rank",
+        "tests/test_tianji_artifacts.py::test_generated_definitions_freeze_and_public_redaction"
+      ]
+    },
+    {
+      "id": "tianji.forging",
+      "name": "天机仿制与开局真体",
+      "group": "装备、炼制与奖励",
+      "kind": "按榜单原物制作或转交",
+      "revision": 1,
+      "inputs": "已生成榜单、名次区间、材料、原器与持有记录",
+      "output": "仿制走专门的天机炼器入口；开局从指定名次段取既有真体并变更持有记录。",
+      "entries": [
+        "cultivation_life/system/tianji/forging.py:forge_tianji_artifact",
+        "cultivation_life/system/tianji/starting_artifact.py:grant"
+      ],
+      "tests": [
+        "tests/test_tianji_artifacts.py::test_target_forging_true_body_and_single_active_slot",
+        "tests/test_tianji_artifacts.py::test_starting_tianji_keeps_its_engraving_in_bag_forge_and_battle_after_load"
+      ]
+    },
+    {
+      "id": "crafting.artifact",
+      "name": "普通炼器与材料实例",
+      "group": "装备、炼制与奖励",
+      "kind": "玩家配方与掷值",
+      "revision": 1,
+      "inputs": "模具、材料实例、炼制配置与成品分配",
+      "output": "材料实例带品相，炼制将材料、模具与炼制结果落实为具体法宝，配方可另存。",
+      "entries": [
+        "cultivation_life/system/crafting_system.py:make_crafting_material_instance",
+        "cultivation_life/system/crafting/forging.py:forge_crafted_artifact",
+        "cultivation_life/system/crafting/forging.py:save_crafting_blueprint"
+      ],
+      "tests": [
+        "tests/test_crafting_system.py::CraftingSystemTests::test_exact_five_slot_recipe_previews_and_never_fails",
+        "tests/test_crafting_field_audit_fixes.py::test_stacked_plants_offer_bounded_slots_and_forge_consumes_exact_quantity"
+      ]
+    },
+    {
+      "id": "crafting.mold",
+      "name": "普通法宝的无定器相",
+      "group": "装备、炼制与奖励",
+      "kind": "随器派生",
+      "revision": 1,
+      "inputs": "人物名、炼制序号、材料编号与模具规则",
+      "output": "在适用的模具规则中，由人物、炼制序号和投入材料确定本炉强化的战斗属性。",
+      "entries": [
+        "cultivation_life/system/crafting_system.py:_resolve_mold_rule"
+      ],
+      "tests": [
+        "tests/test_crafting_system.py::CraftingSystemTests::test_extended_weapon_molds_and_other_mold_random_base_stat"
+      ]
+    },
+    {
+      "id": "formation.design",
+      "name": "九宫阵图与 NPC 配阵",
+      "group": "装备、炼制与奖励",
+      "kind": "布局组合",
+      "revision": 1,
+      "inputs": "阵材、阵法配置、九宫位置、计算参数",
+      "output": "商盟试排具体阵材位置并计算阵效；NPC 的初始阵容另有分配入口。",
+      "entries": [
+        "cultivation_life/generators/formation_layouts.py:layouts_for",
+        "cultivation_life/system/merchant_commission_system.py:_formation_designs",
+        "cultivation_life/system/formation_system.py:calculate_formation_profile",
+        "cultivation_life/system/formation/npcs.py:_ensure_npc_formations"
+      ],
+      "tests": [
+        "tests/test_merchant_commissions.py::test_formation_preview_constraints_and_frozen_delivery",
+        "tests/test_generator_catalog.py::test_source_baseline_outputs"
+      ]
+    },
+    {
+      "id": "crafting.consumables",
+      "name": "傀儡装配、制符与炼丹",
+      "group": "装备、炼制与奖励",
+      "kind": "配方制作",
+      "revision": 1,
+      "inputs": "形制与傀儡部件、符方、丹方和投入材料",
+      "output": "分别按形制与部件、符方、目标丹药与投入材料处理产物，部分工艺另有成功或品质判定。",
+      "entries": [
+        "cultivation_life/system/puppet_crafting.py:preview",
+        "cultivation_life/system/talismans.py:craft",
+        "cultivation_life/system/economy/arts.py:refine_pill"
+      ],
+      "tests": [
+        "tests/test_puppet_crafting.py::test_real_purchase_forge_training_and_asura_matching",
+        "tests/test_spatial_talismans.py::test_talisman_duplicate_material_cost_validation_and_npc_roots",
+        "tests/test_economy_diversity.py::test_manual_standard_alchemy_requires_real_complete_recipe_and_native_world"
+      ]
+    },
+    {
+      "id": "event.template",
+      "name": "固定事件实例与遇敌升级",
+      "group": "探索、空间与人物",
+      "kind": "模板实例",
+      "revision": 1,
+      "inputs": "合法事件模板、当前人物与战局、随机流",
+      "output": "从合法事件目录选择模板、实例化当前事件，战局升级另有候选事件入口。",
+      "entries": [
+        "cultivation_life/engine/engine_event_runtime.py:_instantiate_event",
+        "cultivation_life/engine/events/encounters.py:_roll_escalating_event"
+      ],
+      "tests": [
+        "tests/test_engine.py::EngineTests::test_story_trigger_probability_escalates_by_two_percent_each_year"
+      ]
+    },
+    {
+      "id": "dungeon.blueprint",
+      "name": "种子副本蓝图",
+      "group": "探索、空间与人物",
+      "kind": "种子空间",
+      "revision": 1,
+      "inputs": "存档种子、地点、槽位、品质和当地人物",
+      "output": "为所在地生成品质、主题、修士名册、境界、各人目的等。",
+      "entries": [
+        "cultivation_life/system/dungeons/generation.py:generate"
+      ],
+      "tests": [
+        "tests/test_seeded_dungeons.py::test_replacement_seed_freeze_zero_time_and_cooldown",
+        "tests/test_seeded_dungeons.py::test_hidden_intentions_and_join_log_identity_roundtrip"
+      ]
+    },
+    {
+      "id": "dungeon.layout",
+      "name": "副本道路、场景与行文",
+      "group": "探索、空间与人物",
+      "kind": "子生成器",
+      "revision": 1,
+      "inputs": "已生成的副本、路线随机流与现场状态",
+      "output": "生成可行走的节点连接，组合现场结构、事件文字和变体。",
+      "entries": [
+        "cultivation_life/system/dungeons/trails.py:layout",
+        "cultivation_life/system/dungeons/scenes.py:structure",
+        "cultivation_life/system/dungeons/scenes.py:compose",
+        "cultivation_life/system/dungeons/prose.py:scene"
+      ],
+      "tests": [
+        "tests/test_dungeon_spatial_exploration.py::test_fog_movement_and_old_blueprint"
+      ]
+    },
+    {
+      "id": "trial.floor",
+      "name": "试炼地及楼层",
+      "group": "探索、空间与人物",
+      "kind": "种子关卡",
+      "revision": 1,
+      "inputs": "世界、地点候选、层号、种子及奖励池",
+      "output": "定位试炼地点，逐层组合五个节点、选项次序、守关模板和目录奖励。",
+      "entries": [
+        "cultivation_life/trial_site_generation.py:location_for",
+        "cultivation_life/trial_site_generation.py:generate"
+      ],
+      "tests": [
+        "tests/test_trial_sites.py::test_actual_five_choices_fight_claim_does_not_advance_time",
+        "tests/test_trial_sites.py::test_catalog_floors_match_confirmed_sequences_and_repeat_strengths"
+      ]
+    },
+    {
+      "id": "event.situation",
+      "name": "勘察异闻",
+      "group": "探索、空间与人物",
+      "kind": "种子事件",
+      "revision": 1,
+      "inputs": "存档种子、序号、现场描述与合法奖励池",
+      "output": "组合情境、现场状态、选项与代价，从所在地允许的奖励池取奖。",
+      "entries": [
+        "cultivation_life/generators/situations.py:generate",
+        "cultivation_life/system/generated_events.py:prepare"
+      ],
+      "tests": [
+        "tests/test_generated_events.py::test_generator_is_repeatable_varies_mechanisms_and_does_not_mutate_inputs",
+        "tests/test_generated_events.py::test_load_preserves_blueprint_rng_and_only_projects_public_choices",
+        "tests/test_generator_catalog.py::test_source_baseline_outputs"
+      ]
+    },
+    {
+      "id": "spatial.instance",
+      "name": "裂隙、秘境与失落界",
+      "group": "探索、空间与人物",
+      "kind": "空间实例与布局",
+      "revision": 1,
+      "inputs": "玩家原地址、地图、裂隙类型和随机流",
+      "output": "产生裂隙和独立空间；地点、地形、资源参数随实例确定，失落界另定人口结构。",
+      "entries": [
+        "cultivation_life/system/spatial.py:new_rift",
+        "cultivation_life/system/spatial.py:create_instance",
+        "cultivation_life/system/spatial_population.py:generation_profile"
+      ],
+      "tests": [
+        "tests/test_spatial_talismans.py::test_lost_rifts_track_instance_map_and_npc_thunder",
+        "tests/test_spatial_talismans.py::test_secluded_cultivation_gains_qi_and_removes_demonic_penalty"
+      ]
+    },
+    {
+      "id": "building.encounter",
+      "name": "建筑游历与瑶池访古",
+      "group": "探索、空间与人物",
+      "kind": "预写内容的现场实例",
+      "revision": 1,
+      "inputs": "所在地建筑、进度、伙伴与玩家选项",
+      "output": "地点、探索阶段和玩家选项决定眼前事件与所得；这类产物沿用预写结局。",
+      "entries": [
+        "cultivation_life/system/buildings.py:event",
+        "cultivation_life/system/building_exploration.py:project",
+        "cultivation_life/system/yaochi_antiquity.py:command"
+      ],
+      "tests": [
+        "tests/test_building_visits.py::test_scenery_branches_are_zero_year_and_reward_free",
+        "tests/test_westward_ventures.py::test_three_ruins_real_return_unique_materials_or_original_cave"
+      ]
+    },
+    {
+      "id": "heavens.site",
+      "name": "诸天回响、镜律场、因果遗址",
+      "group": "探索、空间与人物",
+      "kind": "固定设计的实例",
+      "revision": 1,
+      "inputs": "现有地点、存档种子、界域定义与当地事实",
+      "output": "为当前存档建立访学者、场景、机关及持久记录。镜律场和因果遗址各自使用已定义规则。",
+      "entries": [
+        "cultivation_life/system/heavens/state.py:create_echo",
+        "cultivation_life/system/heavens/mirror.py:create",
+        "cultivation_life/system/heavens/ruins.py:create"
+      ],
+      "tests": [
+        "tests/test_heavens_mirror_survey.py::test_mirror_survey_preserves_mechanisms_mana_and_unique_rewards",
+        "tests/test_heavens_ruins.py::test_shared_task_limit_and_each_anomaly_has_distinct_reward_identity"
+      ]
+    },
+    {
+      "id": "guixu.cycle",
+      "name": "归墟周期、名册与队伍",
+      "group": "探索、空间与人物",
+      "kind": "轮期开启与人物组合",
+      "revision": 1,
+      "inputs": "年份、界面、副本池、候选修士与随机流",
+      "output": "按届次开启入口，并有独立的修士名册与组队过程。",
+      "entries": [
+        "cultivation_life/system/guixu/calendar.py:_announce_guixu_cycle",
+        "cultivation_life/system/guixu/npcs.py:_generate_guixu_roster",
+        "cultivation_life/system/guixu/npcs.py:_form_guixu_npc_teams"
+      ],
+      "tests": [
+        "tests/test_guixu_tide.py::GuixuTideTests::test_popup_setting_keeps_cycles_running_without_blocking_event",
+        "tests/test_guixu_tide.py::GuixuTideTests::test_npc_team_breaks_immediately_when_a_member_claims_treasure"
+      ]
+    },
+    {
+      "id": "npc.population",
+      "name": "世界人物与宗门招新",
+      "group": "探索、空间与人物",
+      "kind": "人物实例",
+      "revision": 1,
+      "inputs": "世界与宗门目录、招募条件、年份与种子",
+      "output": "世界初始化与宗门招新为人物配置境界、灵根、道途、寿元和宝物等。",
+      "entries": [
+        "cultivation_life/engine/engine_world_runtime.py:_ensure_world_npcs",
+        "cultivation_life/engine/engine_world_runtime.py:_ensure_sects",
+        "cultivation_life/engine/world/npcs.py:_recruit_sect_npc"
+      ],
+      "tests": [
+        "tests/test_engine.py::EngineTests::test_every_game_initializes_catalog_and_remote_sects_with_sorted_human_rosters",
+        "tests/test_npc_combat_lifecycle.py::test_new_upper_world_recruits_receive_basic_resources"
+      ]
+    },
+    {
+      "id": "npc.encounter",
+      "name": "游历遭遇与敌方同伴",
+      "group": "探索、空间与人物",
+      "kind": "人物与队伍",
+      "revision": 1,
+      "inputs": "玩家境界、遭遇配置、同行规则与随机流",
+      "output": "生成修士遭遇目标并组装敌方同行者；姓名另有共享词库。",
+      "entries": [
+        "cultivation_life/engine/events/encounters.py:_generate_cultivator_target",
+        "cultivation_life/engine/events/encounters.py:_add_enemy_party",
+        "cultivation_life/npc_names.py:person_name"
+      ],
+      "tests": [
+        "tests/test_relationship_story_update.py::RelationshipStoryUpdateTests::test_team_generation_is_probabilistic_and_beasts_are_never_teamed",
+        "tests/test_relationship_story_update.py::RelationshipStoryUpdateTests::test_cultivator_team_is_previewed_before_combat"
+      ]
+    },
+    {
+      "id": "intrigue.recruitment",
+      "name": "权谋招贤及性格",
+      "group": "探索、空间与人物",
+      "kind": "候选人与人格配置",
+      "revision": 1,
+      "inputs": "世界、宗门、候选筛选条件与招募轮次",
+      "output": "依筛选条件建立候选弟子，会检查境界、道途、灵根与战力等，另有权谋性格初始化。",
+      "entries": [
+        "cultivation_life/system/intrigue/recruitment.py:_generate_intrigue_recruitment_session",
+        "cultivation_life/system/intrigue/state.py:_ensure_intrigue_personality"
+      ],
+      "tests": [
+        "tests/test_intrigue_system.py::test_filtered_disciple_recruitment_votes_then_lets_player_choose"
+      ]
+    },
+    {
+      "id": "character.relations",
+      "name": "家族子嗣、关系人与师门同辈",
+      "group": "探索、空间与人物",
+      "kind": "人物与关系",
+      "revision": 1,
+      "inputs": "现有家庭及师门、人物、年份与出生随机流",
+      "output": "涉及受孕／子嗣推进、新关系人的产生、同辈名册初始化，各自有独立入口。",
+      "entries": [
+        "cultivation_life/engine/world/relationships.py:_try_conceive_child",
+        "cultivation_life/engine/world/relationships.py:_generated_relationship",
+        "cultivation_life/system/mentorship.py:initialize_peers"
+      ],
+      "tests": [
+        "tests/test_trait_attributes.py::test_seed_binds_player_fixed_people_and_generated_encounters"
+      ]
+    },
+    {
+      "id": "doctrine.peer",
+      "name": "道门访客与引路人",
+      "group": "探索、空间与人物",
+      "kind": "种子人物",
+      "revision": 1,
+      "inputs": "道统、访客序号、修持阶段与存档种子",
+      "output": "先生成可寻访的候选人，结识后建立真实 NPC，并记录其道统修持。",
+      "entries": [
+        "cultivation_life/system/doctrine/daomen.py:preview",
+        "cultivation_life/system/doctrine/daomen.py:discover"
+      ],
+      "tests": [
+        "tests/test_experience_1520.py::test_peer_previews_never_expand_roster_until_retained"
+      ]
+    },
+    {
+      "id": "ghost.parade",
+      "name": "百鬼夜行与轮回事件",
+      "group": "探索、空间与人物",
+      "kind": "魂众与模板事件",
+      "revision": 1,
+      "inputs": "魂众数、参照境界、魂魄规则与轮回记录",
+      "output": "夜行按种子抽境界、层次、魂力和魂魄特质；轮回准备使用已有事件模板，按本人印记、魂蚀和修为填写本次事件。",
+      "entries": [
+        "cultivation_life/system/ghost_system.py:_generate_parade_souls",
+        "cultivation_life/system/ghost/reincarnation.py:prepare_ghost_reincarnation"
+      ],
+      "tests": [
+        "tests/test_ghost_phase_two.py::GhostPhaseTwoTests::test_parade_trait_combinations_are_deterministic_and_persist_in_the_soul",
+        "tests/test_ghost_reincarnation_dlc.py::GhostReincarnationDlcTests::test_reincarnation_confirmation_is_a_persisted_game_event"
+      ]
+    },
+    {
+      "id": "faction.candidate",
+      "name": "种族势力候选及落地",
+      "group": "势力、事务、经济与情报",
+      "kind": "目录派生与实例",
+      "revision": 1,
+      "inputs": "种族、世界、势力词库、落地地址和现有人物",
+      "output": "按种族、世界与种子组合未成立势力名称，在特定接触时将候选落实为势力。",
+      "entries": [
+        "cultivation_life/system/race_faction_directory.py:unformed_factions",
+        "cultivation_life/system/strategic_war/materialization.py:materialize"
+      ],
+      "tests": [
+        "tests/test_strategic_war.py::test_materialization_has_finite_local_provenance_and_no_player_site"
+      ]
+    },
+    {
+      "id": "monster.clan",
+      "name": "妖族文明氏族与演化",
+      "group": "势力、事务、经济与情报",
+      "kind": "世界状态派生",
+      "revision": 1,
+      "inputs": "现有群落、地区、氏族成员及年度状态",
+      "output": "在已有地区、人物与群落基础上建立氏族，逐年推进生态、政治与文化变化。",
+      "entries": [
+        "cultivation_life/system/monster_civilizations/core.py:create_clan",
+        "cultivation_life/system/monster_civilizations/core.py:ecology_year",
+        "cultivation_life/system/monster_civilizations/core.py:_cultural_changes"
+      ],
+      "tests": [
+        "tests/test_monster_civilizations.py::test_clan_branch_transfers_share_and_member_preserves_ancestry",
+        "tests/test_monster_civilizations.py::test_actual_commands_roundtrip_and_no_economic_writes"
+      ]
+    },
+    {
+      "id": "economy.market",
+      "name": "地区市场、坊市与拍卖",
+      "group": "势力、事务、经济与情报",
+      "kind": "库存与交易实例",
+      "revision": 1,
+      "inputs": "地区、库存、货物资格、交易期及随机流",
+      "output": "按地区初始化市场，刷新货盘，生成拍品；黑市搜索和交换会有各自的结果池。",
+      "entries": [
+        "cultivation_life/system/economy/state.py:ensure_regional_market",
+        "cultivation_life/system/economy/market.py:_refresh_world_market",
+        "cultivation_life/system/economy/auctions.py:_make_auction_lot",
+        "cultivation_life/system/economy/black_market.py:search_black_market",
+        "cultivation_life/system/economy/exchange.py:_open_exchange"
+      ],
+      "tests": [
+        "tests/test_auction_update.py::AuctionUpdateTests::test_black_market_search_and_buy_supports_unique_crafting_and_formation_materials",
+        "tests/test_map_system.py::MapCatalogTests::test_market_and_treasure_sources_are_regionally_partitioned"
+      ]
+    },
+    {
+      "id": "merchant.commission",
+      "name": "商队、委托与商盟情报",
+      "group": "势力、事务、经济与情报",
+      "kind": "状态派生与报价",
+      "revision": 1,
+      "inputs": "商队预算、货差、委托目标与当地情报",
+      "output": "根据现有货差、预算等形成商路方案；商盟另有炼器／阵法委托报价、交付与情报。",
+      "entries": [
+        "cultivation_life/system/economy/caravans.py:_candidate",
+        "cultivation_life/system/merchant_commission_system.py:_merchant_quote",
+        "cultivation_life/system/merchant/settlement.py:_merchant_intelligence"
+      ],
+      "tests": [
+        "tests/test_caravan_economy.py::test_real_stock_cash_cargo_and_exactly_once_arrival",
+        "tests/test_merchant_commissions.py::test_weapon_uses_real_mold_stats_and_cannot_buy_inflation"
+      ]
+    },
+    {
+      "id": "economy.production",
+      "name": "产业配方与商队编制",
+      "group": "势力、事务、经济与情报",
+      "kind": "确定性派生与实例",
+      "revision": 1,
+      "inputs": "本地商品目录、经营范围、组织和商队",
+      "output": "按当地商品目录编制经营配方，商队以当前组织和所在地创建并配置护卫。",
+      "entries": [
+        "cultivation_life/system/economy/enterprise_rules.py:_compile_recipes",
+        "cultivation_life/system/economy/fleet_network.py:new_fleet"
+      ],
+      "tests": [
+        "tests/test_economy_enterprises.py::test_property_production_cash_and_readonly_reload",
+        "tests/test_economy_trust.py::test_trust_guard_is_paid_from_fleet_and_hold_order_is_preserved"
+      ]
+    },
+    {
+      "id": "tianji.intelligence",
+      "name": "天机持有者与线索",
+      "group": "势力、事务、经济与情报",
+      "kind": "既有对象分配",
+      "revision": 1,
+      "inputs": "榜单、原持有者、接触事实与玩家情报",
+      "output": "将已生成的器物分配给具体持有人，按状态组织人物谈话线索和情报事件。",
+      "entries": [
+        "cultivation_life/system/tianji/npcs.py:_assign_tianji_holders_for_world",
+        "cultivation_life/system/tianji/intelligence.py:_tianji_npc_conversation_clue"
+      ],
+      "tests": [
+        "tests/test_tianji_artifacts.py::test_real_npc_conversation_can_reveal_intelligence"
+      ]
+    },
+    {
+      "id": "institution.task",
+      "name": "宗门任务与机构呈案",
+      "group": "势力、事务、经济与情报",
+      "kind": "事实驱动实例",
+      "revision": 1,
+      "inputs": "人物、物资、战事、机构证据和时限",
+      "output": "以实际人物、物资、战争或案由开立任务、记录证据和期限。",
+      "entries": [
+        "cultivation_life/system/sect_tasks/tasks.py:publish",
+        "cultivation_life/system/institution_petitions.py:open_case"
+      ],
+      "tests": [
+        "tests/test_sect_tasks.py::test_ordinary_catalog_and_read_only_projection",
+        "tests/test_institution_petitions.py::test_bounded_original_case_and_attributable_promise"
+      ]
+    },
+    {
+      "id": "court.proposal",
+      "name": "天庭项目、案件与地方争议",
+      "group": "势力、事务、经济与情报",
+      "kind": "事实驱动候选",
+      "revision": 1,
+      "inputs": "真实受益人、案件、资产、库存与道路",
+      "output": "依受益人、案件线索、当地库存、药田或道路形成可办事项。",
+      "entries": [
+        "cultivation_life/system/court_project_offers.py:offers",
+        "cultivation_life/system/court_case_facts.py:leads",
+        "cultivation_life/system/earth_dispute_facts.py:sources"
+      ],
+      "tests": [
+        "tests/test_court_bureaus.py::test_original_public_city_rebuild_paid_by_treasury_not_player",
+        "tests/test_earth_disputes.py::test_six_cases_opposing_paths_use_original_assets"
+      ]
+    },
+    {
+      "id": "westward.contract",
+      "name": "西行契约与瑶池招佃",
+      "group": "势力、事务、经济与情报",
+      "kind": "任务实例与竞标",
+      "revision": 1,
+      "inputs": "窗口、当地账户、签约人和招佃资格",
+      "output": "形成当期可选契约，组织招佃出价与授标。",
+      "entries": [
+        "cultivation_life/system/westward_contracts.py:offers",
+        "cultivation_life/system/yaochi_tenders.py:bids"
+      ],
+      "tests": [
+        "tests/test_westward_development.py::test_contract_real_escrow_three_deliveries_and_no_replay",
+        "tests/test_westward_development.py::test_npc_tender_real_funds_original_person_and_expiry_releases"
+      ]
+    },
+    {
+      "id": "heavens.frontier",
+      "name": "诸天界域事务与边务",
+      "group": "势力、事务、经济与情报",
+      "kind": "固定类型的任务实例",
+      "revision": 1,
+      "inputs": "现场事实、任务模板、年份与可调用的人物",
+      "output": "按当地事实和年度推进创建／推进调查与边务记录，沿用既有地点和任务类型。",
+      "entries": [
+        "cultivation_life/system/heavens/incidents.py:quote",
+        "cultivation_life/system/heavens/frontier.py:year_step"
+      ],
+      "tests": [
+        "tests/test_heavens_incidents.py::test_all_world_branches_real_time_resources_and_unique_conclusion",
+        "tests/test_heavens_frontier.py::test_full_peaceful_reconnaissance_and_single_ownership"
+      ]
+    },
+    {
+      "id": "politics.terms",
+      "name": "外交、种族议事与战争方案",
+      "group": "势力、事务、经济与情报",
+      "kind": "状态派生",
+      "revision": 1,
+      "inputs": "现有势力与成员、外交事实和战果",
+      "output": "形成外交事件、议事、提名或和平条件，结算对象为当前势力与成员。",
+      "entries": [
+        "cultivation_life/engine/world/factions.py:_random_sect_diplomacy_event",
+        "cultivation_life/system/race_council.py:convene",
+        "cultivation_life/system/strategic_war/politics.py:nominate",
+        "cultivation_life/system/strategic_war/peace.py:package"
+      ],
+      "tests": [
+        "tests/test_local_race_council.py::test_pledge_preserves_identity_at_founding_and_war_mobilization",
+        "tests/test_strategic_peace.py::test_completed_objectives_leave_negotiation_window"
+      ]
+    },
+    {
+      "id": "content.items",
+      "name": "加载时合成的物品与符方目录",
+      "group": "目录编制与展示",
+      "kind": "内容编译",
+      "revision": 1,
+      "inputs": "世界资料、经济品级、符方、秘术和物品规则",
+      "output": "统一编入傀儡部件、符箓、通用传承玉简、经济物品、秘术物品和建筑纪念物等预设。",
+      "entries": [
+        "cultivation_life/compiled_items.py:build",
+        "cultivation_life/talisman_content.py:generate",
+        "cultivation_life/universal_manuals.py:build",
+        "cultivation_life/economy_content.py:build"
+      ],
+      "tests": [
+        "tests/test_puppet_crafting.py::test_each_world_has_every_stage_component_and_real_market",
+        "tests/test_spatial_talismans.py::test_talisman_duplicate_material_cost_validation_and_npc_roots"
+      ]
+    },
+    {
+      "id": "content.expansion",
+      "name": "加载时扩展的阵材与建筑",
+      "group": "目录编制与展示",
+      "kind": "内容编译",
+      "revision": 1,
+      "inputs": "阵材进阶定义、建筑配置和已编制的地点",
+      "output": "扩展阵材定义与建筑内容目录，供局内系统使用。",
+      "entries": [
+        "cultivation_life/formation_content.py:expanded_formation_materials",
+        "cultivation_life/building_expansion_content.py:expand"
+      ],
+      "tests": [
+        "tests/test_formation_system.py::FormationIntegrationTests::test_generated_progression_materials_are_monotone_and_rule_neutral",
+        "tests/test_building_system.py::test_city_description_comes_from_real_type_size_and_defenses"
+      ]
+    },
+    {
+      "id": "tools.techniques",
+      "name": "固定功法及归墟目录",
+      "group": "目录编制与展示",
+      "kind": "开发工具",
+      "revision": 1,
+      "inputs": "固定书目、设计表、效果配置与归墟模板",
+      "output": "生成通用书目、编译固定功法斗法定义、生成上界功法效果、生成及扩展归墟预置内容。",
+      "entries": [
+        "tools/generate_common_techniques.py",
+        "tools/compile_fixed_techniques.py",
+        "tools/generate_upper_technique_effects.py",
+        "tools/generate_guixu_content.py",
+        "scripts/expand_guixu_catalog.py"
+      ],
+      "tests": [
+        "tests/test_fixed_technique_combat.py::test_complete_catalog_preserves_original_stats_and_compiler_is_exact",
+        "tests/test_guixu_tide.py::GuixuTideTests::test_content_has_eleven_rich_non_repeating_pools",
+        "tests/test_generator_catalog.py::test_offline_guixu_builders_compose_in_a_temporary_catalog",
+        "tests/test_generator_catalog.py::test_common_and_upper_manual_compilers_match_installed_definitions"
+      ]
+    },
+    {
+      "id": "prose.names",
+      "name": "名称与说明文案",
+      "group": "目录编制与展示",
+      "kind": "词库组合或规则转文字",
+      "revision": 1,
+      "inputs": "人物及器物词库、场景、功法效果和命名随机流",
+      "output": "人物姓名、副本场景、天机法宝名与效果名、生成书籍的说明各有入口；同属文案但词源和格式不同。",
+      "entries": [
+        "cultivation_life/npc_names.py:person_name",
+        "cultivation_life/system/dungeons/prose.py:scene",
+        "cultivation_life/system/tianji/generation.py:_next_tianji_name",
+        "cultivation_life/system/tianji/generation.py:_next_tianji_buff_name",
+        "cultivation_life/technique_description.py:generated"
+      ],
+      "tests": [
+        "tests/test_dungeon_feedback_1118.py::test_all_catalog_and_generated_effect_descriptions_use_player_language",
+        "tests/test_doctrines.py::test_lexicon_is_rich_and_does_not_control_mechanics",
+        "tests/test_dungeon_feedback_1118.py::test_large_vocabulary_is_wired_to_frozen_generation"
+      ]
+    },
+    {
+      "id": "visual.combat",
+      "name": "人物外观与斗法演出",
+      "group": "目录编制与展示",
+      "kind": "素材选配／程序绘制",
+      "revision": 1,
+      "inputs": "人物外观、已选资源、场域身份与演出配置",
+      "output": "人物与战报使用外观选配；场域按身份派生视觉参数，图纹与雷劫闪电在前端绘制。",
+      "entries": [
+        "cultivation_life/character_visuals.py:character_appearance",
+        "cultivation_life/combat_visuals.py:report_visuals",
+        "web/voisinage-fields.js",
+        "web/domain-motifs.js",
+        "web/tribulation-effects.js"
+      ],
+      "tests": [
+        "tests/test_combat_replay.py::test_all_painted_defeat_poses_use_explicit_body_scale_not_canvas_fit",
+        "tests/test_visual_selection.py::test_unused_then_least_used_with_stable_preference",
+        "tests/test_combat_replay.py::test_visual_metadata_does_not_change_rng_outcomes_or_resources",
+        "tests/test_generator_catalog.py::test_combat_effects_generate_distinct_repeatable_frames"
+      ]
+    },
+    {
+      "id": "tools.artwork",
+      "name": "地图图稿、图集与战斗素材",
+      "group": "目录编制与展示",
+      "kind": "开发工具",
+      "revision": 1,
+      "inputs": "地图路网、图集布局与输入美术素材",
+      "output": "地图图稿、图集布局和战斗素材分别由开发脚本构建或整理。",
+      "entries": [
+        "tools/build_map_artwork.py",
+        "tools/build_atlas_layouts.py",
+        "scripts/prepare_combat_assets.py"
+      ],
+      "tests": [
+        "tests/test_release_2130.py::test_atlas_preserves_all_roads_with_zero_line_crossings",
+        "tests/test_combat_replay.py::test_all_painted_defeat_poses_use_explicit_body_scale_not_canvas_fit",
+        "tests/test_generator_catalog.py::test_map_art_and_layout_tools_generate_readable_outputs"
+      ]
+    }
+  ]
+}

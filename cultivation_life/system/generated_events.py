@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import copy
 
-from ..generated_event_generation import generate
+from ..generators.situations import generate
 from ..generated_event_schema import PREFIX, VERSION, decode_state, validate_record
 from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG, WORLD_SYSTEMS
 from ..rules import max_hp, max_mp

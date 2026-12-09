@@ -130,7 +130,7 @@ def components(profile, traits, ward, defense_traits, own_ward=None, *, engravin
 
     personal = next((key for key in traits if key in WEAVES), None)
     if relic:
-        from .generated_traits import engraved_profile
+        from .generators.traits import engraved_profile
         profile = engraved_profile(relic, profile, ward, own_ward, effective_resistance)
     if engraving:
         profile = woven_profile(profile, WEAVES[engraving], ward, own_ward, effective_resistance)

@@ -15,6 +15,7 @@
 
 - [GitHub Release发行流程](release-workflow.md)：正式包上传、双端验收、远程哈希校验与本地安装包清理。
 
+- [生成器管理](generator-management.md) 收录生成器目录、源码入口和逐项验收命令。
 - [功法与秘术贯通](technique-secret-arts.md)：指定栏位显现、一次激活、永久成果、原突破／神识／劫战结算与对抗验收。
 - [107门功法秘术完整清单](technique-secret-catalog.md)：逐门功法、适用阶位、栏位、实际资源、养成前置与效果。
 - [3888部功法完整重命名](technique-name-rewrite-3888/README.md)：逐项完整书名、旧名新名对照、全目录重名校验与原效果保持。

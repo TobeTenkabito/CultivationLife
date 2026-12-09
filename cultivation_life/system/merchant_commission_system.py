@@ -6,7 +6,7 @@ import copy
 import hashlib
 import json
 import math
-import random
+from ..generators.formation_layouts import layouts_for
 from functools import lru_cache
 from ..content_registry import ITEM_CATALOG, MARKET_GOODS, REALMS, WORLD_SYSTEMS, restricted_acquisition
 from ..models import Player
@@ -20,17 +20,8 @@ from ..talisman_content import catalog as talisman_catalog
 def _formation_designs(serialized, config_json, alpha):
     definitions = json.loads(serialized)
     config = json.loads(config_json)
-    rng = random.Random("merchant-formation:" + serialized)
-    layouts = [[row, row] + [None] * 7 for row in definitions]
-    # Diverse real nine-palace layouts. Each accepted contract records a
-    # concrete layout, not six independently invented combat multipliers.
-    for count in (3, 5, 7, 9):
-        for _ in range(16):
-            nodes = [rng.choice(definitions) for _ in range(count)] + [None] * (9 - count)
-            rng.shuffle(nodes)
-            layouts.append(nodes)
     results = []
-    for nodes in layouts:
+    for nodes in layouts_for(definitions, serialized):
         profile = calculate_formation_profile(nodes, alpha=alpha, config=config)
         if profile["active"]:
             results.append({"slots": [row["id"] if row else None for row in nodes],

@@ -3,7 +3,7 @@ from .definition_data import definition as _content_definition
 from .trait_lineages import LINEAGES
 from .trait_repertoires import REPERTOIRES
 from .trait_rule_builders import Signature
-from .generated_traits import decode, combat_rule
+from .generators.traits import decode, combat_rule
 
 
 SIGNATURES = _content_definition(__name__, "SIGNATURES", Signature)

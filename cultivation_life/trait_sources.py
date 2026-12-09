@@ -4,7 +4,7 @@ from functools import lru_cache
 from .content_identifiers import DEFAULT_TECHNIQUE_ID, canonical_content_id
 from .content_io import ExtensionError, read_json
 from .content_paths import default_content_root, default_extension_root
-from .generated_traits import roll
+from .generators.traits import roll
 from .system.extension_system import discover_packages
 
 

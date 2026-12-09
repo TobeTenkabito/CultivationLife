@@ -3,7 +3,7 @@ from .definition_data import definition as _content_definition
 import random
 from .combat_attributes import LABELS, components, read
 from .trait_mechanics import SIGNATURES
-from . import generated_traits
+from .generators import traits as generated_traits
 from .trait_sources import source_trait
 from .trait_repertoires import ENGRAVINGS
 from .trait_lineages import ARTIFACT_TRAITS, LINEAGES, LINEAGE_BODY_TRAITS
