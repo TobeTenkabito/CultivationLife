@@ -12,7 +12,7 @@ from .trial_site_schema import decode_state as decode_trial_site_state
 from .building_schema import decode_state as decode_building_state, bind_context as bind_buildings
 from .version import BASE_GAME_VERSION
 from .save_schema import SAVE_SCHEMA_VERSION
-from .content_identifiers import normalize_content_references
+from .content_identifiers import DEFAULT_TECHNIQUE_ID, normalize_content_references
 from .relationship_schema import normalize_relationship_document
 from .relationship_records import bind_relationship, bind_relationships
 from .npc_custody import bind_custody, detain_person
@@ -106,7 +106,7 @@ class Item:
 
 @dataclass
 class Technique:
-    id: str = "MAIN_QI_GUIDE"
+    id: str = DEFAULT_TECHNIQUE_ID
     path: str = "dao"
     name: str = "引气诀"
     element: str = "neutral"
@@ -995,6 +995,7 @@ class Player:
                 name=str(artifact.get("name", "无名法宝")),
                 quantity=1,
                 crafted_artifact_id=artifact_id,
+                artifact_origin_id=artifact.get("artifact_origin_id"),
                 description=description,
                 tags=["artifact", "equipment", "crafted_artifact"],
             ))

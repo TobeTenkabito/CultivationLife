@@ -171,6 +171,10 @@ def technique_special_effect(technique: Technique) -> str:
     if trait:
         effects.append(f"大成可凝成「{TRAITS[trait][0]}」：{EFFECTS[trait]}。")
     template = TECHNIQUE_CATALOG.get(technique.id)
+    if not template:
+        from .content_registry import source_trait_note
+        if note := source_trait_note("technique", technique.id):
+            effects.append(note)
     effects.append(template.description if template else generated(technique))
     if technique.category=='spiritual' and technique.combat_effect and technique.combat_effect.get('version') in (1,2):
         effects.append('当前斗法费用按本书品阶与本人实际境界比较：低阶固定，同阶按原可用元力容量比例，越阶为比例加固定；原注解的容量百分比为同阶费率。功法升级逐步降低总费用，使用时依所列资格运转。')
@@ -331,9 +335,7 @@ def upgrade_known_technique(player: Player, technique_id: str) -> int:
         if entry and entry.id == technique_id:
             entry.level = new_level
             evolve_technique(entry)
-    if new_level == TECHNIQUE_MAX_LEVEL:
-        from .traits import mastery
-        mastery(player, technique_id)
+    settle_technique_trait(player, known)
     return new_level
 
 
@@ -404,17 +406,30 @@ def ensure_technique_set(player: Player) -> None:
             evolve_technique(technique)
     for technique in equipped:
         if technique and all(known.id != technique.id for known in player.known_techniques):
-            player.known_techniques.append(copy.deepcopy(technique))
+            learn_technique(player, technique)
     ensure_transformation_state(player)
+
+
+def settle_technique_trait(player, known):
+    """Settle once per source, including books first learned above their threshold."""
+    from .content_registry import source_trait
+    from .traits import mastery, MASTERY
+    if known.id in player.trait_state.get("mastery", {}):
+        return False
+    if known.id in MASTERY:
+        return known.level == TECHNIQUE_MAX_LEVEL and mastery(player, known.id)
+    recipe = source_trait("technique", known.id)
+    if recipe and known.level >= recipe.threshold:
+        player.trait_state.setdefault("mastery", {})[known.id] = recipe.key
+        return mastery(player, known.id)
+    return False
 
 
 def learn_technique(player: Player, technique: Technique) -> bool:
     if any(known.id == technique.id for known in player.known_techniques):
         return False
     player.known_techniques.append(copy.deepcopy(technique))
-    if technique.level == TECHNIQUE_MAX_LEVEL:
-        from .traits import mastery
-        mastery(player, technique.id)
+    settle_technique_trait(player, technique)
     return True
 
 
@@ -968,17 +983,21 @@ def public_player(player: Player) -> dict[str, Any]:
         if technique is None:
             return None
         from .combat_attributes import label
-        from .traits import MASTERY, TRAITS, grant
+        from .traits import MASTERY, definition, grant
+        from .content_registry import source_trait
         result = dict(technique.__dict__)
         result["damage_display"] = label(technique.damage_profile)
         trait = MASTERY.get(technique.id)
-        if trait and technique.level == 8:
+        threshold = TECHNIQUE_MAX_LEVEL
+        if not trait and (recipe := source_trait("technique", technique.id)):
+            trait, threshold = recipe.key, recipe.threshold
+        if trait and technique.level + 1 == threshold:
             preview = copy.deepcopy(player.trait_state)
             allowed = grant(preview, trait, technique.id)
             displaced = set(player.trait_state.get("owned", {})) - preview["owned"].keys()
-            result["mastery_preview"] = ("大成凝成" + TRAITS[trait][0] if allowed else "大成后因冲突无法凝成" + TRAITS[trait][0])
+            result["mastery_preview"] = f"Lv.{threshold} " + ("可凝成" if allowed else "因冲突无法凝成") + definition(trait)[0]
             if displaced:
-                result["mastery_preview"] += "，覆盖" + "、".join(TRAITS[k][0] for k in sorted(displaced))
+                result["mastery_preview"] += "，覆盖" + "、".join(definition(k)[0] for k in sorted(displaced))
         result['affinity_requirement_display'] = technique_affinity_display(technique)
         result['root_requirement_met'] = can_player_practice_technique(player, technique)
         result['special_effect_description'] = technique_special_effect(technique)

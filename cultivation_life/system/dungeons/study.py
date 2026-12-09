@@ -1,6 +1,6 @@
 """Paid, time-bearing growth for acquired complete manuals; no menu-time gains."""
 from ...content_registry import WORLD_SYSTEMS
-from ...rules import can_player_practice_technique
+from ...rules import can_player_practice_technique, settle_technique_trait
 from ...models import HistoryRecord
 
 
@@ -53,5 +53,6 @@ def finish(game,elapsed):
     p=game.player
     for book in [*p.known_techniques,p.technique,p.support_technique,p.body_technique,p.divine_sense_technique,p.transformation_technique,*p.combat_techniques]:
         if book and book.id==key:book.level=row['level'];evolve_technique(book)
+    settle_technique_trait(p, next(book for book in p.known_techniques if book.id == key))
     game.history.append(HistoryRecord(key,1,p.age,'参悟副本传承','dungeon_study','completed',
         f"《{row['book']['name']}》参悟至 Lv{row['level']}；道域修习与道祖称号另依自身造诣取得。",{},['dungeon','technique']))

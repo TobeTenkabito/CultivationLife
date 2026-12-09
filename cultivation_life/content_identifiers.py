@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+DEFAULT_TECHNIQUE_ID = "MAIN_QI_GUIDE"
 
 LEGACY_CONTENT_IDS = {
     'TECH_COMMON_CORE': 'TECH_BAOPU_CANON',

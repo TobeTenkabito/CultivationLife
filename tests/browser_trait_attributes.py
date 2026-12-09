@@ -10,10 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from playwright.sync_api import sync_playwright
 from cultivation_life import server
+from cultivation_life.content_registry import ITEM_CATALOG
 from cultivation_life.engine import GameEngine
 from cultivation_life.traits import mastery
-from cultivation_life.models import SectNpc
-from cultivation_life.rules import add_item
+from cultivation_life.models import SectNpc, Technique
+from cultivation_life.rules import add_item, learn_technique
 from scripts.browser_navigation import navigation_locator, reveal_subpage
 
 
@@ -26,6 +27,8 @@ def main():
         game.player.divine_sense_rank = 99
         game.player.trait_state = {}
         mastery(game.player,"light:kan")
+        learn_technique(game.player, Technique(id="dungeon:test:1", name="渡江步谱", level=3))
+        learn_technique(game.player, Technique(id="dungeon:test:0", name="开弓谱", level=2))
         add_item(game.player, "green_bamboo_sword")
         disciple = SectNpc("student", "林清", "", 2, 1, 30, 200, world=game.player.world,
                            location_id=game.player.location_id, combat_artifact_id="soul_lamp")
@@ -40,7 +43,8 @@ def main():
         class Handler(server.Handler):
             def log_message(self,*args):
                 pass
-        with patch.object(server,"ENGINE",engine), ThreadingHTTPServer(("127.0.0.1",0),Handler) as http:
+        with (patch.object(server,"ENGINE",engine), patch.object(ITEM_CATALOG["soul_lamp"], "name", "归魂灯·A"),
+              ThreadingHTTPServer(("127.0.0.1",0),Handler) as http):
             threading.Thread(target=http.serve_forever,daemon=True).start()
             try:
                 with sync_playwright() as pw:
@@ -56,7 +60,21 @@ def main():
                     page.locator('[data-profile-page="traits"]').click()
                     panel=page.locator("#personal-traits")
                     assert "鱼鳞之体" in panel.inner_text()
-                    panel.get_by_role("button",name="洗去").click()
+                    generated = panel.locator(".profile-trait").filter(has_text="疏影回身")
+                    assert "失去先手" in generated.inner_text() and "渡江步谱" in generated.inner_text()
+                    url = f"http://127.0.0.1:{http.server_port}/api/games/{game.id}/trait-config"
+                    revision = page.evaluate("game.updated_at")
+                    denied = page.request.post(url, data=dict(action="study", key="dungeon:test:0", expected_revision=revision))
+                    assert denied.status == 400 and engine.store.load(game.id).updated_at == revision
+                    generated.get_by_role("button", name="洗去").click()
+                    panel.get_by_role("button", name="重炼 · 渡江步谱").click()
+                    generated.wait_for()
+                    saved = engine.store.load(game.id)
+                    key = saved.player.trait_state["mastery"]["dungeon:test:1"]
+                    stale_wash = page.request.post(url, data=dict(action="wash", key=key, expected_revision=revision))
+                    assert stale_wash.status == 400 and "已过期" in stale_wash.text()
+                    assert engine.store.load(game.id).player.trait_state == saved.player.trait_state
+                    panel.locator(".profile-trait").filter(has_text="鱼鳞之体").get_by_role("button",name="洗去").click()
                     page.wait_for_function("!busy && !game.player.trait_state.owned.fish_scales")
                     code=page.evaluate("""async id=>(await fetch('/api/games/'+id+'/trait-config',
                         {method:'POST',headers:{'Content-Type':'application/json'},
@@ -91,7 +109,6 @@ def main():
                         assert "阴抗提高 12 个百分点" in entry.inner_text()
                         assert "来源 · " + lamp_name in entry.inner_text()
 
-                    from cultivation_life.content_registry import ITEM_CATALOG
                     lamp_name = ITEM_CATALOG["soul_lamp"].name
                     verify_trait(dialog.locator(".npc-development-profile"))
                     page.keyboard.press("Escape")

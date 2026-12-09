@@ -1,6 +1,7 @@
 """Allowlisted evidence projection. Hidden motives and future nodes never leave here."""
 import copy
 from ...rules import combat_power, max_mp
+from ...content_registry import source_trait_note
 from ...cultivation_coordinates import rank_for
 from .generation import config
 from .runtime import require_actor
@@ -126,7 +127,7 @@ def public(game,maps):
         from .rewards import learning_reason
         learn_reason=learning_reason(game,row)
         result['manuals'].append(dict(id=key,name=row['book']['name'],grade=REALMS[row['book']['grade']],
-            level=row['level'],learned=row['learned'],fused=row['fused'],description=generated(row['book']),
+            level=row['level'],learned=row['learned'],fused=row['fused'],description=generated(row['book']) + source_trait_note("technique", key),
             can_learn=not learn_reason and not active and not reason,learn_reason=learn_reason,
             study=copy.deepcopy(row['study']),quote=quote(game,row)))
     if active:

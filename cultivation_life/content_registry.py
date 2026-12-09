@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .content_paths import default_content_root, default_extension_root
+from .trait_sources import bind_catalog, source_trait
 from .models import Item, RealmDef, SectNpc, Technique, TransformationForm
 from .combat_traits import COMBAT_TRAIT_REGISTRY
 from .monster_bloodline_traits import BLOODLINE_TRAIT_REGISTRY
@@ -316,34 +317,13 @@ class ContentRegistry:
         secret_doc = documents.get('secret_arts.json', {})
         techniques_doc['techniques'].extend(copy.deepcopy(secret_doc.get('techniques', [])))
         market_doc['goods'].extend(copy.deepcopy(secret_doc.get('technique_goods', [])))
-        from .building_expansion_content import expand as expand_buildings, relic_items
+        from .building_expansion_content import expand as expand_buildings
         expand_buildings(world_doc['systems']['building_system'])
-        items_doc['items'].extend(relic_items())
         monster_bloodline_doc = copy.deepcopy(documents.get("monster_bloodlines.json", {"schema_version": 1}))
-
-        from .puppet_content import item_definitions
-        items_doc["items"].extend(item_definitions())
-        from .npc_development_content import build as npc_development_definitions
-        npc_items, npc_goods = npc_development_definitions()
-        items_doc['items'].extend(npc_items)
-        market_doc['goods'].extend(npc_goods)
-        from .talisman_content import item_definitions as talisman_items
-        items_doc["items"].extend(talisman_items())
-        from .universal_manuals import build as universal_definitions
-        universal_items, universal_goods = universal_definitions(
-            world_doc['systems']['seeded_dungeons']['ceilings'], world_doc['realms'])
-        items_doc['items'].extend(universal_items)
-        market_doc['goods'].extend(universal_goods)
-        from .economy_content import build as economic_definitions
-        economic_items, economic_goods = economic_definitions(
-            world_doc['systems']['world_profiles'], world_doc['realms'])
-        items_doc['items'].extend(economic_items)
-        market_doc['goods'].extend(economic_goods)
-        from .secret_art_content import build as secret_art_definitions
-        secret_items, secret_goods = secret_art_definitions(
-            documents['secret_arts.json'], world_doc['systems']['world_profiles'])
-        items_doc['items'].extend(secret_items)
-        market_doc['goods'].extend(secret_goods)
+        from .compiled_items import build as compiled_items
+        extra_items, extra_goods = compiled_items(world_doc, secret_doc)
+        items_doc['items'].extend(extra_items)
+        market_doc['goods'].extend(extra_goods)
         items = cls._index_models(items_doc, "items", Item)
         from .guixu_items import describe as describe_guixu_item
         for item in items.values():
@@ -1884,6 +1864,15 @@ GUIXU_EXCLUSIVE_TECHNIQUE_IDS = frozenset(
 ITEM_CATALOG = CONTENT.items
 TECHNIQUE_CATALOG = CONTENT.techniques
 TRANSFORMATION_CATALOG = CONTENT.transformations
+bind_catalog(TECHNIQUE_CATALOG, ITEM_CATALOG)
+
+
+def source_trait_note(kind, identity):
+    recipe = source_trait(kind, identity)
+    if not recipe:
+        return ""
+    heading = f"修至 Lv.{recipe.threshold} 可凝成" if kind == "technique" else "出手铭纹"
+    return f"{heading}「{recipe.name}」〔{recipe.rarity}〕。{recipe.description}"
 
 def limited_trade_item(content_id: str) -> bool:
     item = ITEM_CATALOG.get(content_id)

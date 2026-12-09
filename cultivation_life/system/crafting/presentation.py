@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import Any
 from ...models import GameState
+from ...content_registry import source_trait_note
+from ...combat_attributes import engraving_origin
 from ..crafted_artifact_rules import STAT_NAMES as STAT_NAMES
 from ..crafted_artifact_rules import (
     active_crafted_artifacts as active_crafted_artifacts,
@@ -35,6 +37,8 @@ def _public_crafting_system(
         ):
             continue
         public = copy.deepcopy(row)
+        if note := source_trait_note("artifact", engraving_origin(row)):
+            public["description"] = (public.get("description") or "") + note
         public["equipped"] = str(row.get("id")) in active_ids
         if row.get("tianji"):
             raw_power = max(

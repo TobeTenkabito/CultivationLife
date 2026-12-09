@@ -54,7 +54,7 @@ window.NpcArt = (() => {
       head.append(el('span',t.name,'trait-grade-'+colors[t.rarity]));
       const line=el('div',undefined,'npc-trait-entry');
       line.append(el('b',t.rarity+' · '+t.name+' · '+t.family+' '+t.level+'级'),el('span',t.effect));
-      const sources=(t.source_names || []).filter(name=>!/[a-z_]/i.test(name));
+      const sources=t.source_names || [];
       if(sources.length)line.append(el('small','来源 · '+sources.join('、')));
       box.append(line);
     }

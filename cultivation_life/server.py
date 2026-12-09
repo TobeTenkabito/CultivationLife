@@ -298,13 +298,14 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts) != 4 or parts[:2] != ["api", "games"]:
                 raise NotFoundError("接口不存在")
             game_id, operation = parts[2], parts[3]
-            training_command = (operation in {'owned-training', 'mentorship-action'}
-                or operation == 'trait-config' and payload.get('action') == 'study'
+            training_command = (operation in {'owned-training', 'mentorship-action', 'trait-config'}
                 or operation == 'puppet-action' and payload.get('action') in {'infuse','pill','technique'}
                 or operation == 'family-action' and payload.get('action') in {'infuse','teach','gift_equipment'}
                 or operation == 'disciple-gift'
                 or operation == 'dao-companion' and payload.get('action') in {'gift_item','teach_technique'})
             if training_command and payload.get('expected_revision') != ENGINE._load(game_id).updated_at:
+                if operation == 'trait-config':
+                    raise ValueError('特质页面已过期，请刷新后重新操作')
                 raise ValueError('师门页面已过期，请刷新后重新操作' if operation == 'mentorship-action' else '培养页面已过期，请刷新后重新操作')
             ENGINE.assert_building_operation_allowed(game_id, operation)
             payload = normalize_content_references(payload)

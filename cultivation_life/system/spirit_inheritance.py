@@ -88,9 +88,10 @@ def act(deps, game_id, manual_id):
     book.level = min(4, proposal['source_level'])
     known = next((t for t in p.known_techniques if t.id == book.id), None)
     if known:
-        from ..rules import ensure_technique_set
+        from ..rules import ensure_technique_set, settle_technique_trait
         known.level = max(known.level, book.level)
         ensure_technique_set(p)
+        settle_technique_trait(p, known)
     else:
         learn_technique(p, book)
     game.doctrine_state['player'].setdefault('spirit_inheritances', {})[proposal['doctrine_id']] = record(proposal)

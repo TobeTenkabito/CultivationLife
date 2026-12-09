@@ -3,6 +3,8 @@ from .definition_data import definition as _content_definition
 import random
 from .combat_attributes import LABELS, components, read
 from .trait_mechanics import SIGNATURES
+from . import generated_traits
+from .trait_sources import source_trait
 from .trait_repertoires import ENGRAVINGS
 from .trait_lineages import ARTIFACT_TRAITS, LINEAGES, LINEAGE_BODY_TRAITS
 
@@ -28,19 +30,38 @@ def active(owner):
     return owned
 
 
+def definition(key):
+    if key in TRAITS:
+        return TRAITS[key]
+    recipe = generated_traits.decode(key)
+    if recipe and recipe.threshold:
+        return (recipe.name, recipe.rarity, generated_traits.FAMILIES[recipe.effect], recipe.rank)
+
+
+def validate_generated_families(keys):
+    families = set()
+    for key in keys:
+        recipe = generated_traits.decode(key)
+        if recipe and recipe.threshold:
+            if recipe.effect in families:
+                raise ValueError("同族功法特质不能同时生效")
+            families.add(recipe.effect)
+
+
 def grant(record, key, source):
-    if key not in TRAITS:
+    entry = definition(key)
+    if not entry or (key not in TRAITS and not valid_source(key, source)):
         raise ValueError("未知特质")
     owned = record.setdefault("owned", {})
-    family, level = TRAITS[key][2:]
+    family, level = entry[2:]
     replace = []
     for other in owned:
         pair = frozenset((key, other))
         if other != key and (pair in EXCLUSIVE or key in EXCLUSIVE_WITH_ALL or other in EXCLUSIVE_WITH_ALL
-                or family in EXCLUSIVE_TYPES.get(other, ()) or TRAITS[other][2] in EXCLUSIVE_TYPES.get(key, ())):
+                or family in EXCLUSIVE_TYPES.get(other, ()) or definition(other)[2] in EXCLUSIVE_TYPES.get(key, ())):
             return False
-        if other != key and TRAITS[other][2] == family and pair not in COMPATIBLE:
-            if TRAITS[other][3] >= level:
+        if other != key and definition(other)[2] == family and pair not in COMPATIBLE:
+            if definition(other)[3] >= level:
                 return False
             replace.append(other)
     for other in replace:
@@ -62,7 +83,7 @@ def birth(seed, identity):
 
 
 def mastery(owner, book_id):
-    key = MASTERY.get(book_id)
+    key = MASTERY.get(book_id) or state(owner).get("mastery", {}).get(book_id)
     if not key:
         return False
     record = read(owner, "trait_state")
@@ -161,6 +182,9 @@ def practice_multiplier(owner):
 
 
 def valid_source(key, source):
+    if key not in TRAITS:
+        recipe = source_trait("technique", source)
+        return source != "先天" and not source.startswith("artifact:") and recipe is not None and recipe.key == key
     if source == "先天":
         return key not in MASTERY_ONLY
     if source.startswith("artifact:"):
@@ -169,25 +193,34 @@ def valid_source(key, source):
 
 
 def public(owner):
-    return [dict(id=k, name=TRAITS[k][0], rarity=TRAITS[k][1], family=FAMILY_NAMES[TRAITS[k][2]],
-                 level=TRAITS[k][3], effect=EFFECTS[k], sources=list(sources))
-            for k, sources in active(owner).items()]
+    rows = []
+    for key, sources in active(owner).items():
+        name, rarity, family, level = definition(key)
+        effect = EFFECTS[key] if key in EFFECTS else generated_traits.decode(key).description
+        rows.append(dict(id=key, name=name, rarity=rarity, family=FAMILY_NAMES.get(family, family),
+                         level=level, effect=effect, sources=list(sources)))
+    return rows
 
 
 def validate(record):
     if not isinstance(record, dict) or set(record) - {"owned","mastery","ward","flame","failed_gate"}:
         raise ValueError("特质记录字段无效")
     owned = record.get("owned", {})
-    if not isinstance(owned, dict) or set(owned) - TRAITS.keys():
+    if not isinstance(owned, dict) or any(not definition(k) for k in owned):
         raise ValueError("持有特质无效")
+    validate_generated_families(owned)
     for key,sources in owned.items():
         if (not isinstance(sources,list) or not sources or not all(isinstance(s,str) for s in sources)
                 or len(sources) != len(set(sources))
                 or any(not valid_source(key, s) for s in sources)):
             raise ValueError("特质来源无效")
     mastery = record.get("mastery", {})
-    if not isinstance(mastery,dict) or any(MASTERY.get(s) != k or k not in TRAITS for s,k in mastery.items()):
+    if not isinstance(mastery,dict) or any(not isinstance(s, str) or not isinstance(k, str)
+            or not ((k in TRAITS and MASTERY.get(s) == k) or (k not in TRAITS and valid_source(k, s)))
+            for s,k in mastery.items()):
         raise ValueError("大成记录无效")
+    if any(mastery.get(s) != k for k, sources in owned.items() if k not in TRAITS for s in sources):
+        raise ValueError("功法特质缺少参悟记录")
     from .combat_attributes import LABELS, FIVE
     if ("ward" in record and record["ward"] not in set(LABELS)-{"physical"}
             or "flame" in record and record["flame"] not in FIVE):
@@ -200,13 +233,26 @@ def validate(record):
     return record
 
 
-def attack_components(profile, identity, setup, ward, defense_traits, own_ward):
+def has_attack_engraving(setup):
+    artifact = setup.get("attacks", {}).get("artifact", {})
+    return bool(artifact.get("engraving") or (artifact.get("artifact_origin_id") or artifact.get("id")) in ENGRAVINGS)
+
+
+def attack_components(profile, identity, setup, ward, defense_traits, own_ward, *, kind=None):
+    attacks = setup.get("attacks", {})
+    artifact = attacks.get("artifact", {})
+    if kind is None and identity:
+        if identity == attacks.get("technique", {}).get("id"):
+            kind = "technique"
+        elif identity == artifact.get("id"):
+            kind = "artifact"
     traits = setup.get("traits", ())
     flame = SPECIAL_EFFECTS["selectable_flame"]
-    if MASTERY.get(identity) == flame and flame in traits:
+    if kind != "artifact" and MASTERY.get(identity) == flame and flame in traits:
         profile = {setup.get("flame", SPECIAL_EFFECTS["default_flame"]): 1.}
-    artifact = setup.get("attacks", {}).get("artifact", {})
     engraving = None
-    if identity and identity == artifact.get("id"):
+    relic = None
+    if kind == "artifact" and identity and identity == artifact.get("id"):
         engraving = ENGRAVINGS.get(artifact.get("artifact_origin_id") or identity)
-    return components(profile, traits, ward, defense_traits, own_ward, engraving=engraving)
+        relic = generated_traits.decode(artifact.get("engraving"))
+    return components(profile, traits, ward, defense_traits, own_ward, engraving=engraving, relic=relic)

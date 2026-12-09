@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from ..models import Technique, HistoryRecord
-from ..rules import learn_technique
+from ..rules import learn_technique, settle_technique_trait
 from .doctrine.provider import player_record, config
 from .doctrine.fusion import eligible, manual_id, compile_manual
 from .cultivation_dependencies import DoctrineFusionDependencies
@@ -71,6 +71,7 @@ def _finish_fusion_study(game, elapsed):
     for book in [*p.known_techniques, p.technique, p.support_technique, *p.combat_techniques]:
         if book and book.id == manual_id(key):
             book.level = fusion['level']
+            settle_technique_trait(p, book)
     game.history.append(HistoryRecord('SYS_DOCTRINE_FUSION_STUDY', 1, p.age, '参悟合练功法', key,
         'completed', f"合练功法参悟至 Lv{fusion['level']}，无需外求玉简；道统层级仍须另行参悟。", {}, ['system','doctrine']))
 

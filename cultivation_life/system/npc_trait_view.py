@@ -29,15 +29,15 @@ def _disclosure(game, owner):
     return min(4, max(0, 2 - gap) + fame // 25)
 
 
-def _traits(owner):
+def _traits(game, owner):
     if read(owner, "trait_state") is None:
         return None
-    return [dict(row, source_names=[source_name(key) for key in row["sources"]])
+    return [dict(row, source_names=[source_name(game, owner, key) for key in row["sources"]])
             for row in personal_traits(owner)]
 
 
 def visible_traits(game, owner):
-    return _traits(owner) if _disclosure(game, owner) >= 4 else None
+    return _traits(game, owner) if _disclosure(game, owner) >= 4 else None
 
 
 def known_profile(game, owner):
@@ -66,7 +66,7 @@ def known_profile(game, owner):
         item = ITEM_CATALOG.get(read(owner, "treasure_item_id"))
         result["valuables"] = [item.name] if item and not read(owner, "treasure_looted", False) else []
     if tier >= 4:
-        result["traits"] = _traits(owner)
+        result["traits"] = _traits(game, owner)
         from ..trait_repertoires import engraving_description
         if marking := engraving_description(read(owner, "combat_artifact_id")):
             result["engraving"] = marking

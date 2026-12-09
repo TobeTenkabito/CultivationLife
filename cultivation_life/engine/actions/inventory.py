@@ -449,16 +449,16 @@ def upgrade_technique(deps: InventoryDependencies, game_id: str, technique_id: s
         if technique_copy_count(game.player, technique_id, old_level) else
         f'{universal_manuals.name(known.path, known.grade, known.level)} ×1')
     prior = set(game.player.trait_state.get("owned", {}))
+    previous_mastery = technique_id in game.player.trait_state.get("mastery", {})
     new_level = upgrade_known_technique(game.player, technique_id)
-    from ...traits import active, MASTERY, TRAITS
+    from ...traits import active, definition
     outcome = ""
-    if new_level == 9 and technique_id in MASTERY:
-        key = MASTERY[technique_id]
+    if not previous_mastery and (key := game.player.trait_state.get("mastery", {}).get(technique_id)):
         owned = active(game.player)
-        outcome = ("凝成" + TRAITS[key][0] if key in owned else "特质冲突，未凝成" + TRAITS[key][0]) + "。"
+        outcome = ("凝成" if key in owned else "特质冲突，未凝成") + definition(key)[0] + "。"
         displaced = prior - owned.keys()
         if displaced:
-            outcome += "覆盖" + "、".join(TRAITS[k][0] for k in sorted(displaced)) + "。"
+            outcome += "覆盖" + "、".join(definition(k)[0] for k in sorted(displaced)) + "。"
     if row:
         row['level'] = new_level
     game.history.append(HistoryRecord(

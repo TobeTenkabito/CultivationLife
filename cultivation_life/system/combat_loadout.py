@@ -6,7 +6,7 @@ not invent equipment, and a combat snapshot is not another ownership ledger.
 from ..definition_data import definition as _content_definition
 from dataclasses import replace
 
-from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG
+from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG, source_trait
 from .combat.contracts import CapabilitySource, Intervention
 from .combat.npc_lifecycle import read
 from .cultivation_ranks import npc_golden_light
@@ -39,28 +39,31 @@ def public_loadout(game, npc):
 
 def player_equipment(game, owner):
     techniques = [t for t in [owner.technique, *owner.combat_techniques] if t and t.active_in(owner.world)]
-    # Ordinary Item equipment is passive while held under the existing bag
-    # model; crafted items must still occupy an equipped crafted slot.
+    # Crafted inventory items are handles; their eligibility and effects belong
+    # to the forge record, including the activation requirement for Tianji.
     from ..rules import passive_inventory
     artifacts = [i for i in passive_inventory(owner) if i.quantity > 0 and set(i.tags) & {'artifact', 'equipment'}
-                 and (not i.crafted_artifact_id or i.crafted_artifact_id in owner.equipped_crafted_artifact_ids)]
+                 and not i.crafted_artifact_id]
     from .crafting_system import active_crafted_artifacts
-    artifacts.extend(active_crafted_artifacts(owner))
+    from .tianji_system import tianji_content_available
+    tianji_enabled = tianji_content_available()
+    crafted = {a["id"]: a for a in active_crafted_artifacts(owner) if tianji_enabled or not a.get("tianji")}
+    artifacts.extend(crafted.values())
     # The bound item has left the ordinary bag. Its real capability still
     # participates once; a cultivation grade never supplies attack tier.
     if game.natal_artifact:
         from .immortal_artifacts import active_natal_tier
         bound = game.natal_artifact
-        entry = bound.get('source_item') or next((a for a in owner.crafted_artifacts if a['id'] == bound.get('crafted_artifact_id')), None)
-        if entry is None:
-            entry = ITEM_CATALOG.get(bound.get('item_id')) or bound
-        from ..combat_attributes import profile_for
-        artifacts.append(dict(id=bound.get('item_id'), artifact_origin_id=read(entry, 'artifact_origin_id'),
+        if bound.get('crafted_artifact_id'):
+            entry = crafted.get(bound['crafted_artifact_id'])
+            if entry is None:
+                return techniques, artifacts
+        else:
+            entry = bound.get('source_item') or ITEM_CATALOG.get(bound.get('item_id')) or bound
+        from ..combat_attributes import engraving_origin, profile_for
+        artifacts.append(dict(id=bound.get('item_id'), artifact_origin_id=engraving_origin(entry),
                               name=bound.get('name') or read(entry,'name'),
                               combat_bonus=owner.natal_artifact_combat_bonus, damage_profile=profile_for(entry), force_tier=active_natal_tier(game)))
-    from .tianji_system import tianji_content_available
-    if not tianji_content_available():
-        artifacts = [a for a in artifacts if not read(a, "tianji")]
     return techniques, artifacts
 
 
@@ -124,7 +127,7 @@ def project_loadout(game, owner, source=None, *, player=False, tianji_artifacts=
 
 
 def project_attributes(owner, techniques, artifacts, *, player=False):
-    from ..combat_attributes import profile_for
+    from ..combat_attributes import engraving_origin, profile_for
     from ..traits import SPECIAL_EFFECTS, NON_COMBAT_TRAITS, active, state
     from ..technique_affinity import can_practice_technique
     attacks = {}
@@ -159,8 +162,12 @@ def project_attributes(owner, techniques, artifacts, *, player=False):
             best = max(entries, key=lambda e: (attack_tier(e), power(e)))
             attacks[kind] = dict(name=read(best,"name") or "法宝", id=read(best,"id"), tier=attack_tier(best),
                                  profile=profile_for(best), power=power(best))
-            if kind == "artifact" and (origin := read(best, "artifact_origin_id")):
-                attacks[kind]["artifact_origin_id"] = origin
+            if kind == "artifact":
+                origin = engraving_origin(best)
+                if origin and origin != attacks[kind]["id"]:
+                    attacks[kind]["artifact_origin_id"] = origin
+                if recipe := source_trait(kind, origin):
+                    attacks[kind]["engraving"] = recipe.key
     ward_sources = {}
     for kind, entries in (("technique", permitted), ("artifact", artifacts)):
         for entry in entries:
@@ -182,7 +189,7 @@ def project_attributes(owner, techniques, artifacts, *, player=False):
 
 
 def npc_attribute_sources(attackers, defenders, sources):
-    from ..traits import active
+    from ..traits import active, has_attack_engraving
     sources = dict(sources or {})
     for npc, _ in [*attackers, *defenders]:
         if npc.id in sources:
@@ -192,7 +199,7 @@ def npc_attribute_sources(attackers, defenders, sources):
         if book or artifact or active(npc):
             projection = project_attributes(npc, [book] if book and book.active_in(npc.world) else [],
                                             [artifact] if artifact else [])
-            if projection["ward"] or projection["traits"]:
+            if projection["ward"] or projection["traits"] or has_attack_engraving(projection):
                 from ..trait_mechanics import combat_rules as trait_rules
                 sources[npc.id] = CapabilitySource(attributes=projection, trait_rules=trait_rules(projection["traits"]),
                     technique_tier=projection["attacks"].get("technique", {}).get("tier",1),

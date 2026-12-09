@@ -119,6 +119,8 @@ def test_tianji_start_is_unique_and_dlc_gated(engine):
     assert 41 <= definition['rank'] <= 60
     assert key not in game.tianji_state['holders']
     assert game.tianji_state['true_body_states'][key]['holder_ref'] == item['id']
+    assert game.tianji_state['activated_artifact_id'] == item['id']
+    assert item['id'] in game.player.equipped_crafted_artifact_ids
     with patch('cultivation_life.system.tianji_system.tianji_content_available', return_value=False):
         with pytest.raises(ValueError, match='DLC'):
             custom(engine, tianji_bracket=1)

@@ -4,6 +4,7 @@ import hashlib
 import random
 
 from ..generated_loot_schema import validate_reward
+from ..content_registry import source_trait_note
 from ..models import Item, Technique
 from ..rules import expected_combat_power, add_item, learn_technique
 from .crafting_system import store_crafted_artifact
@@ -67,4 +68,8 @@ def grant(game, reward):
         item = Item(id=identity,name=name,damage_profile=reward.get('damage_profile'),force_tier=force_tier,description=description,
             tags=['generated_loot', 'pill' if consumable else 'equipment', f'grade:{tier}'],**stats)
         add_item(game.player,item)
-    return f'获得{roll["quality"]}遗泽“{name}”。'
+    note = ""
+    if roll["family"] in {"technique", "artifact", "treasure"}:
+        kind = "technique" if roll["family"] == "technique" else "artifact"
+        note = source_trait_note(kind, identity)
+    return f'获得{roll["quality"]}遗泽“{name}”。' + note

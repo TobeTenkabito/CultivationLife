@@ -432,7 +432,7 @@ document.querySelectorAll('#history-filters input').forEach(input => input.addEv
 async function mutate(path, payload) {
   if (busy) return;
   const trainingOperation=path.split('/').pop();
-  if (trainingOperation==='trait-config' && payload?.action==='study' || trainingOperation==='owned-training' || trainingOperation==='disciple-gift' || trainingOperation==='mentorship-action' ||
+  if (trainingOperation==='owned-training' || trainingOperation==='disciple-gift' || trainingOperation==='mentorship-action' ||
       trainingOperation==='puppet-action' && ['infuse','pill','technique'].includes(payload?.action) ||
       trainingOperation==='family-action' && ['infuse','teach','gift_equipment'].includes(payload?.action) ||
       trainingOperation==='dao-companion' && ['gift_item','teach_technique'].includes(payload?.action)) {
@@ -3675,7 +3675,7 @@ function renderPersonalTraits(p, data) {
   window.PersonPages.combat(p, damageNames, percent);
   const wards = document.querySelector('#profile-wards');
   wards.replaceChildren();
-  const post = (action,key) => mutate('/api/games/'+data.id+'/trait-config',{action,key});
+  const post = (action,key) => mutate('/api/games/'+data.id+'/trait-config',{action,key,expected_revision:data.updated_at});
   const disabled = !!(data.pending_event || data.active_trial || !p.alive || p.imprisonment || p.ghost_captor);
   const button = (target,text,fn) => {
     const b=document.createElement('button'); b.textContent=text; b.disabled=disabled; b.onclick=fn; target.append(b);

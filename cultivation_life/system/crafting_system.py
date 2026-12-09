@@ -80,7 +80,7 @@ def store_crafted_artifact(player: Player, artifact: dict[str, Any]) -> None:
             id=artifact_id,
             name=str(artifact.get("name", "无名法宝")),
             quantity=1,
-            crafted_artifact_id=artifact_id, damage_profile=artifact["damage_profile"],
+            crafted_artifact_id=artifact_id, artifact_origin_id=artifact.get("artifact_origin_id"), damage_profile=artifact["damage_profile"],
             description=str(artifact["description"]),
             tags=["artifact", "equipment", "crafted_artifact"],
         ))

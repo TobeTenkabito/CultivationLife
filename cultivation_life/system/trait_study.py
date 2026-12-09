@@ -2,23 +2,36 @@
 import copy
 
 from ..combat_attributes import read
-from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG
-from ..traits import ARTIFACT_TRAITS, BODY_TRAITS, EFFECTS, MASTERY, TRAITS, grant, mastery, state
+from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG, source_trait
+from ..generated_traits import decode
+from ..traits import ARTIFACT_TRAITS, BODY_TRAITS, EFFECTS, MASTERY, definition, grant, mastery, state
 from .combat.actor_state import has_body
 from .combat_loadout import player_equipment
-from .npc_techniques import levels
+from .npc_techniques import levels, resolve
 
 
-def source_name(source):
+def source_name(game, owner, source):
+    if source == "先天":
+        return source
     if source.startswith("artifact:"):
-        return ITEM_CATALOG[source.removeprefix("artifact:")].name
-    book = TECHNIQUE_CATALOG.get(source)
-    if book:
-        return book.name
+        identity = source.removeprefix("artifact:")
+        item = ITEM_CATALOG.get(identity)
+        if item:
+            return item.name
+        if owner is game.player:
+            for item in owner.inventory:
+                if (item.artifact_origin_id or item.id) == identity:
+                    return item.name
+        return "法宝传承"
     if source.startswith("light:") and source in MASTERY:
         from .divine_lights import definitions
-        return next((row["name"] for row in definitions() if row["id"] == source[6:]), source)
-    return source
+        return next((row["name"] for row in definitions() if row["id"] == source[6:]), "神光传承")
+    if owner is game.player:
+        book = next((book for book in owner.known_techniques if book.id == source), None)
+        if book:
+            return book.name
+    book = TECHNIQUE_CATALOG.get(source) or resolve(game, source)
+    return book.name if book else "功法传承"
 
 
 def available_sources(game, owner):
@@ -34,6 +47,12 @@ def available_sources(game, owner):
     record = state(owner)
     result = {book: MASTERY[book] for book, level in books.items()
               if level == 9 and book in MASTERY and book not in record.get("mastery", {})}
+    if owner is game.player:
+        for book, level in books.items():
+            if book not in record.get("mastery", {}) and book not in MASTERY:
+                recipe = source_trait("technique", book)
+                if recipe and level >= recipe.threshold:
+                    result[book] = recipe.key
     for item in sorted(items.intersection(ARTIFACT_TRAITS)):
         result["artifact:" + item] = ARTIFACT_TRAITS[item]
     return result
@@ -47,9 +66,11 @@ def options(game, owner):
             continue
         preview = {"owned": copy.deepcopy(owned)}
         allowed = (key not in BODY_TRAITS or has_body(owner)) and grant(preview, key, source)
-        replaced = [TRAITS[k][0] for k in owned if k not in preview["owned"]]
-        rows.append(dict(id=source, source=source_name(source), name=TRAITS[key][0], rarity=TRAITS[key][1],
-                         effect=EFFECTS[key], allowed=allowed, replaces=replaced))
+        replaced = [definition(k)[0] for k in owned if k not in preview["owned"]]
+        recipe = decode(key)
+        name = source_name(game, owner, source)
+        rows.append(dict(id=source, source=name, name=definition(key)[0], rarity=definition(key)[1],
+                         effect=recipe.description if recipe else EFFECTS[key], allowed=allowed, replaces=replaced))
     return rows
 
 
@@ -68,6 +89,10 @@ def study(game, owner, source):
         raise ValueError("已从此来源领悟特质")
     if source.startswith("artifact:"):
         success = grant(record, key, source)
+    elif decode(key):
+        from ..rules import settle_technique_trait
+        book = next(b for b in owner.known_techniques if b.id == source)
+        success = grant({"owned": copy.deepcopy(record.get("owned", {}))}, key, source) and settle_technique_trait(owner, book)
     else:
         # Book mastery also records blocked milestones during normal training. An explicit
         # study request must leave the person untouched when its preview is blocked.

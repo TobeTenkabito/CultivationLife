@@ -237,6 +237,8 @@ def test_wrong_mold_never_consumes_materials(tianji_game: tuple[GameEngine, str]
 
 
 def test_npc_holder_combat_injection_and_drop(tianji_game: tuple[GameEngine, str]) -> None:
+    from cultivation_life.content_registry import source_trait
+    from cultivation_life.system.combat_loadout import player_attributes
     engine, game_id = tianji_game
     game = engine.store.load(game_id)
     assert game.tianji_state["holders"]
@@ -254,4 +256,35 @@ def test_npc_holder_combat_injection_and_drop(tianji_game: tuple[GameEngine, str
     text = engine._tianji_handle_npc_kill(game, holder["npc_id"])
     assert "天工神机" in text
     assert artifact_id not in game.tianji_state["holders"]
-    assert any(row.get("tianji", {}).get("definition_id") == artifact_id for row in game.player.crafted_artifacts)
+    instance = next(row for row in game.player.crafted_artifacts if row.get("tianji", {}).get("definition_id") == artifact_id)
+    game.player.equipped_crafted_artifact_ids = [instance["id"]]
+    recipe = source_trait("artifact", artifact_id)
+    assert player_attributes(game)["attacks"]["artifact"].get("engraving") == (recipe.key if recipe else None)
+    wrapper = next(i for i in game.player.inventory if i.crafted_artifact_id == instance["id"])
+    assert wrapper.artifact_origin_id == artifact_id
+
+
+def test_starting_tianji_keeps_its_engraving_in_bag_forge_and_battle_after_load(tianji_game):
+    from cultivation_life.content_registry import source_trait
+    from cultivation_life.system.tianji.starting_artifact import grant
+    from cultivation_life.system.tianji_system import _scaled_effects
+    engine, game_id = tianji_game
+    game = engine.store.load(game_id)
+    definition = next(a for a in game.tianji_state["artifacts"] if source_trait("artifact", a["id"]))
+    recipe = source_trait("artifact", definition["id"])
+    from unittest.mock import Mock
+    grant(game, (definition["rank"] - 1) // 20 + 1, Mock(choice=lambda options: definition),
+          scale=_scaled_effects, available=True)
+    instance = game.player.crafted_artifacts[-1]
+    wrapper = next(i for i in game.player.inventory if i.crafted_artifact_id == instance["id"])
+    for old_record in (False, True):
+        if old_record:
+            del instance["artifact_origin_id"]
+            wrapper.artifact_origin_id = None
+        engine.store.save(game)
+        view = engine.get_game(game_id)
+        assert view["player"]["attribute_setup"]["attacks"]["artifact"]["engraving"] == recipe.key
+        item = next(i for i in view["player"]["inventory"] if i["id"] == instance["id"])
+        assert recipe.name in item["description"]
+        row = next(a for a in view["crafting_system"]["artifacts"] if a["id"] == instance["id"])
+        assert recipe.name in row["description"]

@@ -48,10 +48,10 @@ def public(game,power=None):
                 row['portrait']['traits'] = row['traits']
                 row['portrait']['known_profile'] = row['known_profile']
         if target.kind != 'puppet' and row.get('traits') is not None and not row.get('reason'):
-            from ...traits import active, TRAITS
+            from ...traits import active, definition
             from ..trait_study import options
             row['trait_study'] = options(game, facts)
-            row['trait_sources'] = [dict(id=s,name=TRAITS[k][0]) for s,k in
+            row['trait_sources'] = [dict(id=s,name=definition(k)[0]) for s,k in
                 facts.get('trait_state', {}).get('mastery', {}).items() if s not in active(facts).get(k, ())]
         if target.kind=='puppet':
             from ..puppet_energy import current, CAPACITY, attack_cost, charge_quote, source_definition, source_id, force_tier, replacements, operation

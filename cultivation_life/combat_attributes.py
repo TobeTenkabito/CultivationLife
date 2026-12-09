@@ -29,6 +29,19 @@ def read(owner, key, default=None):
     return owner.get(key, default) if isinstance(owner, dict) else getattr(owner, key, default)
 
 
+def engraving_origin(entry):
+    identity = read(entry, "id")
+    origin = read(entry, "artifact_origin_id")
+    if origin:
+        return origin
+    # Existing transferred Tianji have a new inventory ID but retain their
+    # original ranking entry. Independently forged replicas have their own ID.
+    tianji = read(entry, "tianji") or {}
+    if tianji.get("definition_id") and identity and identity.startswith(("tianji-loot-", "tianji-start-")):
+        return tianji["definition_id"]
+    return identity
+
+
 def validate_profile(profile):
     if (not isinstance(profile, dict) or not profile or set(profile) - LABELS.keys()
             or any(type(v) not in (int, float) or not isfinite(v) or v <= 0 for v in profile.values())
@@ -102,7 +115,7 @@ def lineage_damage(lineage, element, profile, own_ward):
     return 0.
 
 
-def components(profile, traits, ward, defense_traits, own_ward=None, *, engraving=None):
+def components(profile, traits, ward, defense_traits, own_ward=None, *, engraving=None, relic=None):
     # Each stance uses one live ward, so their conversions are mutually exclusive.
     for key, recipe in STANCES.items():
         if key in traits:
@@ -116,6 +129,9 @@ def components(profile, traits, ward, defense_traits, own_ward=None, *, engravin
         return max(0., resist - penetration / 100)
 
     personal = next((key for key in traits if key in WEAVES), None)
+    if relic:
+        from .generated_traits import engraved_profile
+        profile = engraved_profile(relic, profile, ward, own_ward, effective_resistance)
     if engraving:
         profile = woven_profile(profile, WEAVES[engraving], ward, own_ward, effective_resistance)
     if personal and personal != engraving:

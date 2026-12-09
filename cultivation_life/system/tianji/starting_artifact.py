@@ -17,7 +17,7 @@ def grant(game, bracket, rng, *, scale, available):
     p = game.player
     p.crafting_sequence += 1
     identity = f'tianji-start-{game.id}-{p.crafting_sequence}'
-    artifact = dict(id=identity, name=definition['name'], mold_id=definition['mold_id'],
+    artifact = dict(id=identity, artifact_origin_id=definition['id'], name=definition['name'], mold_id=definition['mold_id'],
         **STARTING_BODY,
         creator_name=p.name, creator_id=game.id, created_year=p.age, materials=[], material_effects=[],
         actual_stats={'combat_power': definition['base_combat_power'], **persistent}, combat_effects=effects,
@@ -30,4 +30,5 @@ def grant(game, bracket, rng, *, scale, available):
     state['true_body_states'][definition['id']] = dict(status='player', holder_ref=identity)
     state['player_artifacts'].append(identity)
     state['knowledge'][definition['id']] = 4
+    state['activated_artifact_id'] = identity
     p.equipped_crafted_artifact_ids.append(identity)

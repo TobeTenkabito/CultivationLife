@@ -76,7 +76,7 @@ def prepare_view(deps: ViewPreparationDependencies, game: GameState) -> dict[str
     player_data["attribute_setup"] = player_attributes(game)
     from ..system.trait_study import options, source_name
     player_data["trait_study"] = options(game, game.player)
-    player_data["artifact_source_names"] = {s: source_name(s) for trait in player_data["traits"]
+    player_data["artifact_source_names"] = {s: source_name(game, game.player, s) for trait in player_data["traits"]
                                             for s in trait["sources"] if s.startswith("artifact:")}
     from ..combat_attributes import LABELS, PHYSICAL, resistance
     from ..traits import attack_components
@@ -85,7 +85,7 @@ def prepare_view(deps: ViewPreparationDependencies, game: GameState) -> dict[str
     sources = setup["attacks"] or {"body": {"name": "本体出手", "profile": PHYSICAL}}
     player_data["attack_preview"] = []
     for kind, source in sources.items():
-        parts = attack_components(source["profile"], source.get("id"), setup, None, (), setup["ward"])
+        parts = attack_components(source["profile"], source.get("id"), setup, None, (), setup["ward"], kind=kind)
         player_data["attack_preview"].append(dict(kind=kind, name=source["name"],
             elements=[dict(element=key, share=row["share"], bonus=row["bonus"], multiplier=row["multiplier"])
                       for key, row in parts.items()]))
@@ -102,8 +102,17 @@ def prepare_view(deps: ViewPreparationDependencies, game: GameState) -> dict[str
     if natal_inventory_item:
         player_data["inventory"].insert(0, natal_inventory_item)
     from ..trait_repertoires import engraving_description
+    from ..content_registry import source_trait_note
+    from ..combat_attributes import engraving_origin
+    crafted = {row["id"]: row for row in game.player.crafted_artifacts}
     for item in player_data["inventory"]:
-        if note := engraving_description(item.get("artifact_origin_id") or item["id"]):
+        identity = engraving_origin(crafted.get(item.get("crafted_artifact_id"), item))
+        note = engraving_description(identity)
+        if not note and set(item.get("tags", ())) & {"artifact", "equipment"}:
+            note = source_trait_note("artifact", identity)
+        if item.get("technique_id"):
+            note = source_trait_note("technique", item["technique_id"])
+        if note and note not in (item.get("description") or ""):
             item["description"] = (item.get("description") or "") + note
     location_id = deps.maps.normalize_location(game.player.world, game.player.location_id)
     player_data["location_id"] = location_id

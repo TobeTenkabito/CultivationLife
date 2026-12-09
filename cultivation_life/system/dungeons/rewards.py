@@ -215,6 +215,8 @@ def recipe(rng, identity, realm, path, theme, quality, core=False,world=None):
 
 
 def grant(game, reward):
+    from ...content_registry import source_trait_note
+    note = ""
     if reward['kind']=='fixed':
         key=reward['items'][0]['id'];world=game.player.world;realm=reward['realm']
         special=(world=='celestial' and realm>=9 and key==f'cavern_trace_{realm}' or 6<=realm<=8 and
@@ -231,12 +233,15 @@ def grant(game, reward):
         # Keep the original frozen book until lawful study; do not mark it learned.
         state['manuals'][book.id]=dict(book=copy.deepcopy(reward['book']),fused=reward['fused'],
             acquired=True,learned=False,level=1,study=None)
+        note = source_trait_note("technique", book.id)
         add_item(game.player,Item(id='MANUAL_DUNGEON_'+book.id,name='《'+book.name+'》传承',
-            description='此卷得自秘境，可前往“探幽寻宝”的传承页研习。',
+            description='此卷得自秘境，可前往“探幽寻宝”的传承页研习。' + note,
             force_tier=book.force_tier,tags=['dungeon_manual']))
     else:
         add_item(game.player,Item(**reward['item']))
-    return '获得'+reward['name']+'。'
+        if reward["kind"] == "artifact":
+            note = source_trait_note("artifact", reward["item"].get("artifact_origin_id") or reward["item"]["id"])
+    return '获得'+reward['name']+'。' + note
 
 
 def learning_reason(game, row):

@@ -155,6 +155,7 @@ def _tianji_handle_npc_kill(deps: TianjiNpcsDependencies, game: GameState, npc_i
     game.player.crafting_sequence += 1
     instance_id = f"tianji-loot-{game.id}-{game.player.crafting_sequence}"
     instance = {
+        "artifact_origin_id": artifact_id,
         "force_tier": artifact.get('force_tier', 1),
         "id": instance_id, "name": artifact["name"] if is_true else f"仿·{artifact['name']}",
         "mold_id": artifact["mold_id"], "mold_name": deps._tianji_config()["mold_nouns"][artifact["mold_id"]],

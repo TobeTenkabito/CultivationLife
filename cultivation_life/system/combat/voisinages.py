@@ -463,18 +463,21 @@ class VoisinageBattle(CombatSemantics, VoisinageEffects, DivineLights, BodyEvent
         if not stats and not defense:
             return amount
         if book is None:
-            choices = [v for k,v in stats.get("attacks", {}).items() if k not in attacker.restrictions]
-            attack = max(choices, key=lambda v:(v["tier"], v.get("power", 0)), default={})
+            choices = ((k, v) for k, v in stats.get("attacks", {}).items() if k not in attacker.restrictions)
+            kind, attack = max(choices, key=lambda pair: (pair[1]["tier"], pair[1].get("power", 0),
+                                                          pair[0] == "technique"), default=("body", {}))
             if self._ordinary_attacks.get(source, 1) > attack.get("tier", 1):
+                kind = "body"
                 attack = {"name": "本体出手"}
             profile = attack.get("profile", PHYSICAL)
             name = attack.get("name", "肉身")
             identity = attack.get("id")
         else:
+            kind = "technique"
             profile = book.get("damage_profile", PHYSICAL)
             name, identity = book["name"], book["id"]
         ward = self.active_element_ward(target)
-        parts = attack_components(profile, identity, stats, ward, defense.get("traits", ()), self.active_element_ward(source))
+        parts = attack_components(profile, identity, stats, ward, defense.get("traits", ()), self.active_element_ward(source), kind=kind)
         loss = amount * sum(part["multiplier"] for part in parts.values())
         self.attribute_hits.append(dict(source=source,target=target,name=name,base=amount,
                                         ward=ward,components=parts,adjusted=loss))
