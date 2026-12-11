@@ -80,12 +80,13 @@ def _player_combat_units(deps: CombatDependencies, game: GameState, target: dict
             continue
         if str(relation.get("id")) in (target or {}).get("exclude_allied_ids", []) or str(relation.get('id')) in {u.id for u in units}:
             continue
-        power = max(0.0, float(relation.get("combat_power", 0)))
-        units.append(BattleUnit(
-            str(relation.get("id", "companion")), str(relation.get("name", "同行者")),
-            "companion", power, int(relation.get("realm_index", player.realm_index)),
-            str(relation.get("path", "dao")),
-        ))
+        person = find_person(game, relation["id"])
+        if person and person.loadout_version:
+            units.append(BattleUnit(person.id, person.name, "companion", deps._npc_power(person), person.realm_index, person.path))
+        else:
+            units.append(BattleUnit(str(relation["id"]), str(relation.get("name", "同行者")), "companion",
+                                   max(0.0, float(relation.get("combat_power", 0))),
+                                   int(relation.get("realm_index", player.realm_index)), str(relation.get("path", "dao"))))
     for puppet in player.puppets:
         if not usable_puppet(puppet, game) or not puppet_can_deploy(player,puppet) or puppet.get("type") != "living":
             continue
@@ -197,7 +198,25 @@ def _combat(deps: CombatDependencies, game: GameState, target: dict[str, Any], l
         if roles or target.get("relationship_kind") == "party":
             emit(game, "relationship.attacked", roles=roles, kind=target.get("relationship_kind"))
             target["penalty_handled"] = True
+    if target.get("personal_encounter") and not target.get("_tianji_injected"):
+        from ..system.combat_adapter import persistent_owners
+        from ..system.npc_system import npc_team_combat_power
+        from ..models import SectNpc
+        members = target["members"]
+        owners = persistent_owners(game, {m["npc_id"] for m in members})
+        for member in members:
+            person = owners.get(member["npc_id"])
+            if isinstance(person, dict):
+                person = SectNpc.from_dict(person)
+            if person is None or not person.alive:
+                raise ValueError("遭遇人物已离场")
+            member["power"] = deps._npc_power(person)
+        target.update(primary_power=members[0]["power"], target_power=npc_team_combat_power(m["power"] for m in members))
+        target.pop("_tianji_power_injected", None)
     deps._inject_tianji_npc_artifacts(game, target)
+    if target.get("personal_encounter"):
+        for member in target["members"]:
+            member["full_power"] = member["power"]
     ensure_formation_state(player)
     portable_formation = active_formation_profile(player)
     if target.get("local_dungeon"):
@@ -656,19 +675,19 @@ def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: di
             player.dao_companion["alive"] = False
             player.dao_companion["death_reason"] = npc.death_reason
         treasure_id = npc.treasure_item_id
-        if npc.combat_artifact_id in ITEM_CATALOG:
-            add_item(player, npc.combat_artifact_id)
-            npc.combat_artifact_id = None
+        from ..system.npc_gear import transfer_artifact
+        transfer_artifact(player, npc)
         if treasure_id in ITEM_CATALOG and not limited_trade_item(treasure_id):
             add_item(player, treasure_id)
             npc.treasure_item_id = None
             npc.treasure_looted = True
+        from ..npc_custody import sync_offspring
+        sync_offspring(game, npc)
     elif npc_id:
         cached = next((row for row in game.encounter_npc_cache if row.get("id") == npc_id), None)
         if cached:
-            artifact_id = cached.get('npc', {}).get('combat_artifact_id')
-            if artifact_id in ITEM_CATALOG:
-                add_item(player, artifact_id)
+            from ..system.npc_gear import transfer_artifact
+            transfer_artifact(player, cached['npc'])
             treasure_id = cached.get("npc", {}).get("treasure_item_id")
             if treasure_id in ITEM_CATALOG and not limited_trade_item(treasure_id):
                 add_item(player, str(treasure_id))

@@ -2,10 +2,25 @@ from __future__ import annotations
 from typing import Any
 from ...models import GameState
 from ...models import HistoryRecord
+from ...npc_custody import is_free
+from ...relationship_records import find_person
+from ..npc_strength import power
 from ...content_registry import REALMS
 from ...rules import expected_combat_power
 import random
 from .dependencies import GuixuNpcsDependencies
+
+
+def actor_power(game, actor, world):
+    if not actor.get("npc_id"):
+        return float(actor["power"])
+    npc = fixed_participant(game, actor, world)
+    return power(npc) if npc is not None else None
+
+
+def fixed_participant(game, actor, world):
+    npc = find_person(game, actor["npc_id"])
+    return npc if npc is not None and is_free(npc) and npc.world == world else None
 
 
 def _guixu_relation_ids(deps: GuixuNpcsDependencies, game: GameState) -> set[str]:
@@ -24,7 +39,7 @@ def _generate_guixu_roster(
     maximum = tuple(map(int, dungeon["max_entry_rank"]))
     fixed_candidates = [
         npc for npc in deps._all_world_npcs(game)
-        if npc.alive and npc.world == dungeon["world"]
+        if is_free(npc) and npc.world == dungeon["world"]
         and (npc.realm_index, npc.layer) <= maximum
     ]
     rng.shuffle(fixed_candidates)
@@ -219,8 +234,11 @@ def _simulate_guixu_npc_conflict(
         if not attackers:
             continue
         attacker = rng.choice(attackers)
-        attacker_power = max(1.0, float(attacker.get("power", 1)))
-        defender_power = max(1.0, float(defender.get("power", 1)))
+        attacker_power = actor_power(game, attacker, dungeon["world"])
+        defender_power = actor_power(game, defender, dungeon["world"])
+        if attacker_power is None or defender_power is None:
+            continue
+        attacker_power, defender_power = max(1.0, attacker_power), max(1.0, defender_power)
         attacker_wins = rng.random() < attacker_power / (attacker_power + defender_power)
         winner, loser = (attacker, defender) if attacker_wins else (defender, attacker)
         if rng.random() < float(deps._guixu_settings().get("npc_combat_kill_chance", .62)):

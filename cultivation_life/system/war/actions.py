@@ -152,6 +152,10 @@ def _maybe_map_war_encounter(deps: WarActionsDependencies, game, rng):
               "target_power_display": power, "path": npc.path, "race": npc.race,
               "faction_id": deps._npc_faction_id(game, npc.id), "combat_type": "cultivator",
               "player_defending": True, "kill_karma": False, "action": "slay", "war_id": war["id"]}
+    if npc.loadout_version:
+        target.update(personal_encounter=True, members=[dict(npc_id=npc.id, name=npc.name, power=power,
+                      realm_index=npc.realm_index, layer=npc.layer, race=npc.race, path=npc.path,
+                      faction_id=target["faction_id"], treasure_item_id=npc.treasure_item_id)])
     event = deps._instantiate_event(deps.events_by_id["EVT_ENCOUNTER_AMBUSH_001"], game, rng)
     site = war_site(deps.maps, war)
     event.update(title="战区遭遇", runtime=target,

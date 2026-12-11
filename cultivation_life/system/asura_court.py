@@ -47,15 +47,17 @@ def ensure(game):
         return False
     entity = game.sects.get(COURT)
     if entity:
-        existing = people(game)
+        from ..relationship_records import find_person
         for raw in FACTION_NPC_TEMPLATES[COURT]:
-            if raw['id'] not in existing:
+            if find_person(game, raw['id'], include_inactive=True) is None:
                 from .combat.npc_lifecycle import initialize_native
                 npc = SectNpc.from_dict(copy.deepcopy(raw))
                 if "trait_state" not in raw:
                     npc.trait_state = birth(game.seed, npc.id)
                 npc.faction_id = COURT
                 initialize_native(npc, WORLD_SYSTEMS['transcendent_combat'], now=game.player.age)
+                from .npc_possessions import initialize_new
+                initialize_new(npc, game.seed)
                 entity.npcs.append(npc)
     state['court'] = initial(state)
     asura_factions.ensure(state)

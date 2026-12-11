@@ -17,7 +17,7 @@ def test_shipped_instance_catalogs_match_their_production_readers():
     root = default_content_root()
     package = Path(__file__).resolve().parents[1] / "cultivation_life"
     catalog_root = root / "definitions"
-    used = set()
+    used = {}
     for source in package.rglob("*.py"):
         text = source.read_text(encoding="utf-8-sig")
         if "definition_data import definition" not in text:
@@ -30,17 +30,22 @@ def test_shipped_instance_catalogs_match_their_production_readers():
         if not calls:
             continue
         relative = source.relative_to(package)
-        path = catalog_root / relative.with_suffix(".json")
         module = importlib.import_module("cultivation_life." + ".".join(relative.with_suffix("").parts))
-        keys = set()
         for call in calls:
+            owner = call.args[0]
+            if isinstance(owner, ast.Name):
+                assert owner.id == "__name__", relative
+                catalog = module.__name__
+            else:
+                catalog = ast.literal_eval(owner)
             key = ast.literal_eval(call.args[1])
             constructors = [getattr(module, arg.id) for arg in call.args[2:]]
-            definition(module.__name__, key, *constructors)
-            keys.add(key)
-        assert keys == json.loads(path.read_text(encoding="utf-8"))["definitions"].keys(), relative
-        used.add(path)
-    assert used == set(catalog_root.rglob("*.json"))
+            definition(catalog, key, *constructors)
+            path = catalog_root / (catalog.removeprefix("cultivation_life.").replace(".", "/") + ".json")
+            used.setdefault(path, set()).add(key)
+    assert set(used) == set(catalog_root.rglob("*.json"))
+    for path, keys in used.items():
+        assert keys == json.loads(path.read_text(encoding="utf-8"))["definitions"].keys(), path
 
 
 def test_instance_catalog_preserves_typed_keys_and_independent_records(tmp_path, monkeypatch):

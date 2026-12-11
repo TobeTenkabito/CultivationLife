@@ -72,14 +72,15 @@ def _party_crossing_candidate(deps: RelationshipDependencies, game: GameState, n
 
 def _persist_relationship_npc(deps: RelationshipDependencies, game: GameState, relation: dict[str, Any], reason: str) -> SectNpc:
     from ...system.npc_social import instantiate_social
-    existing = find_person(game, str(relation.get("id", "")))
+    existing = find_person(game, str(relation.get("npc_id") or relation.get("id", "")), include_inactive=True)
     if existing and existing.roster_state != "active":
         raise ValueError("受控或离册人物不能加入自由活动名册")
     if existing:
         if existing.id in game.relationship_npcs:
             game.notable_npcs[existing.id] = game.relationship_npcs.pop(existing.id)
             existing.title = reason
-            existing.treasure_item_id = next(iter(relation.get('items', {})), None)
+            if not existing.treasure_item_id and not existing.treasure_looted and not existing.loadout_version:
+                existing.treasure_item_id = next(iter(relation.get('items', {})), None)
             relation['source'] = 'world'
         instantiate_social(game, existing)
         return existing
@@ -95,17 +96,22 @@ def _persist_relationship_npc(deps: RelationshipDependencies, game: GameState, r
         world=str(relation.get("world", game.player.world)), alive=bool(is_free(relation)),
         death_reason=relation.get("death_reason"), affinity=float(relation.get("affinity", 0)),
         gender=str(relation.get("gender", "")),
-        treasure_item_id=next(iter(relation.get("items", {})), None),
+        treasure_item_id=relation.get("treasure_item_id") or next(iter(relation.get("items", {})), None),
         main_technique_id=relation.get('main_technique_id'),
         main_technique_level=int(relation.get('main_technique_level', 1)),
         technique_levels=copy.deepcopy(relation.get('technique_levels', {})),
         technique_slots=copy.deepcopy(relation.get('technique_slots', {})),
         combat_artifact_id=relation.get('combat_artifact_id'),
+        duel_technique_ids=copy.deepcopy(relation.get('duel_technique_ids')),
+        loadout_version=relation.get('loadout_version', 0),
+        treasure_looted=relation.get('treasure_looted', False),
         next_tribulation_age=relation.get("next_tribulation_age"),
         tribulation_count=int(relation.get("tribulation_count", 0)),
         tribulation_power=relation.get("tribulation_power"),
         transcendence=copy.deepcopy(relation.get("transcendence")),
     )
+    from ...system.npc_possessions import initialize_new
+    initialize_new(npc, game.seed)
     game.notable_npcs[npc.id] = npc
     instantiate_social(game, npc)
     relation["id"] = npc.id
@@ -357,6 +363,8 @@ def _annual_offspring_and_family_update(deps: RelationshipDependencies, game: Ga
     player = game.player
     family_ids = {npc.id for npc in game.family.npcs} if game.family and not game.family.extinct else set()
     independent = {npc.id:npc for sect in game.sects.values() for npc in sect.npcs}
+    independent.update(game.relationship_npcs)
+    independent.update(game.world_npcs)
     independent.update(game.notable_npcs)
     independent.update(game.inactive_npcs)
     if game.family and not game.family.extinct:
@@ -395,26 +403,19 @@ def _annual_offspring_and_family_update(deps: RelationshipDependencies, game: Ga
         if child.get("spirit_root", "none") != "none" and not child.get("cultivation_started") and child["age"] >= int(WORLD_SYSTEMS["family"]["cultivation_start_age"]):
             child.update(cultivation_started=True, realm_index=1, layer=1, lifespan=rng.randint(100, 120))
             summary = f"后代{child['name']}在{child['age']}岁正式引气入体，踏入练气一层。"
+            from ...system.family_system import _family_child_npc
+            from ...system.npc_possessions import initialize_new
+            new_cultivator = _family_child_npc({"race": player.race, "path": player.path, **child})
+            initialize_new(new_cultivator, game.seed)
+            child.update(new_cultivator.to_dict())
             news.append(f"{player.age}岁：{summary}")
             game.history.append(HistoryRecord(
                 "SYS_CHILD_CULTIVATION",1,player.age,"血脉问道",child["id"],"cultivator",summary,
                 {"child_id":child["id"],"realm_index":1},["system","family","offspring",f"world:{child.get('world',player.world)}"],
             ))
         if child.get("cultivation_started"):
-            descendant = SectNpc(
-                str(child["id"]), str(child["name"]), "后代",
-                int(child.get("realm_index", 1)), int(child.get("layer", 1)),
-                int(child["age"]), child.get("lifespan"),
-                trait_state=child.setdefault("trait_state", {}),
-                spirit_root=str(child.get("spirit_root", "none")),
-                cultivation_progress=float(child.get("cultivation_progress", 0)),
-                path=str(child.get("path", player.path)), race=player.race,
-                world=str(child.get("world", player.world)),
-                gender=str(child.get("gender") or deps._stable_gender(str(child.get("id", "")))),
-                next_tribulation_age=child.get("next_tribulation_age"),
-                tribulation_count=int(child.get("tribulation_count", 0)),
-                tribulation_power=child.get("tribulation_power"),
-            )
+            from ...system.family_system import _family_child_npc
+            descendant = _family_child_npc({"race": player.race, "path": player.path, **child})
             tribulation = deps._resolve_npc_periodic_tribulation(game, descendant, rng, "后代")
             result = None if not descendant.alive else deps._advance_npc_cultivation(descendant, rng, world_age=game.player.age)
             child.update(
@@ -480,6 +481,8 @@ def _annual_offspring_and_family_update(deps: RelationshipDependencies, game: Ga
         if (child is None and npc.realm_index == 0 and npc.family_traits.get('parents')
                 and npc.spirit_root != 'none' and npc.age >= int(WORLD_SYSTEMS['family']['cultivation_start_age'])):
             npc.realm_index=1;npc.layer=1;npc.lifespan=rng.randint(100,120)
+            from ...system.npc_possessions import initialize_new
+            initialize_new(npc, game.seed)
             game.history.append(HistoryRecord('SYS_FAMILY_CHILD_CULTIVATION',1,player.age,'族人问道',npc.id,'cultivator',
                 f'{family.name}后辈{npc.name}正式引气入体，踏入练气一层。',{'npc_id':npc.id},['family','npc',f'world:{npc.world}']))
         provision=support(game,'family',family.id,npc.realm_index) if npc.world==family.world else 0.
@@ -527,6 +530,8 @@ def _annual_offspring_and_family_update(deps: RelationshipDependencies, game: Ga
         if newcomer is None:
             return news
         newcomer.trait_state = game.next_npc_birth("family_recruit")
+        from ...system.npc_possessions import settle_study
+        settle_study(newcomer)
         newcomer.title = "外姓门人"
         summary = f"低阶散修{newcomer.name}请求依附{family.name}，列入外门。"
         game.history.append(HistoryRecord(
@@ -540,6 +545,11 @@ def _relationship_cultivation_perception(
     deps: RelationshipDependencies, game: GameState, person: dict[str, Any], title: str = "故交",
 ) -> dict[str, Any]:
     """Apply the same secret-art visibility rules to compact relationship snapshots."""
+    if person.get("loadout_version"):
+        from ...relationship_records import find_person
+        owner = find_person(game, person.get("id"))
+        if owner:
+            return deps._npc_cultivation_perception(game, owner)
     realm_index = int(person.get("realm_index", 0))
     layer = int(person.get("layer", 1))
     shell = SectNpc(

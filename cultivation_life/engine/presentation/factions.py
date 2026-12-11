@@ -83,7 +83,8 @@ def _public_governance(deps: FactionViewDependencies, game: GameState) -> dict[s
             npc = SectNpc.from_dict(raw)
             candidates[npc.id] = {
                 "id":npc.id,"name":npc.name,"realm_name":deps._npc_realm_name(npc),
-                "source":"路人缓存池","combat_power":round(float(row.get("combat_power",deps._npc_power(npc))),1),
+                "source":"路人缓存池", "combat_power":round(deps._npc_power(npc) if npc.loadout_version or
+                                                       "combat_power" not in row else float(row["combat_power"]), 1),
             }
     race_voice = deps._has_race_voice(game)
     sect_voice = deps._has_sect_voice(game)

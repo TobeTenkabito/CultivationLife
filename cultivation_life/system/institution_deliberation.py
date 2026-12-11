@@ -1,6 +1,9 @@
 """Shared finite decisions, co-signatures and institutional case records."""
 import copy
+from itertools import islice
 from .institution_ai.rules import choose
+
+MAX_SIGNERS = 8
 
 
 def decide(options, *, budget, preference=None):
@@ -13,7 +16,7 @@ def decide(options, *, budget, preference=None):
 def cosign(offers, people, policy, budget):
     """Adapters supply verified original people and actual needs, never votes."""
     result={}
-    for person in list(dict.fromkeys(people))[:8]:
+    for person in islice(dict.fromkeys(people), MAX_SIGNERS):
         choice=choose(offers,policy,budget,allow_zero=True)
         if choice:result.setdefault(choice['key'],[]).append(person)
     return result

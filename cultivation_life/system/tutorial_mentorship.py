@@ -66,6 +66,8 @@ def mentor_action(engine, game, action):
         from .spatial_capabilities import site_key
         npc.location_id = site_key(game)
         ensure_npc(npc)
+        from .npc_possessions import initialize_new
+        initialize_new(npc, game.seed)
         game.notable_npcs[key] = npc
         instantiate_social(game, npc)
         state['mentor_id'] = key

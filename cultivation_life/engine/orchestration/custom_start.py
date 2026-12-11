@@ -149,6 +149,8 @@ def configure(game, data, rng, *, sync_natal):
                 world=p.world, faction_id=identity, location_id=site, spirit_root='supreme_earth',
                 birth_seed=game.seed)
             initialize_native(npc, WORLD_SYSTEMS.get('transcendent_combat', {}), now=p.age)
+            from ...system.npc_possessions import initialize_new
+            initialize_new(npc, game.seed)
             clan.npcs.append(npc)
         clan.founder_npc_id = clan.npcs[0].id
         game.sects[identity] = clan
@@ -169,6 +171,8 @@ def configure(game, data, rng, *, sync_natal):
                     spirit_root=p.spirit_root, race=p.race,
                     trait_state=game.next_npc_birth("custom_" + kind))
                 initialize_native(member, WORLD_SYSTEMS.get('transcendent_combat', {}), now=p.age)
+                from ...system.npc_possessions import initialize_new
+                initialize_new(member, game.seed)
                 entity.npcs.append(member)
         else:
             entity = game.sects[choice]

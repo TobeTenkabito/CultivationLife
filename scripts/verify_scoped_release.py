@@ -34,6 +34,10 @@ SOCIETY_TESTS = [
 SOCIETY_BROWSERS = ['browser_local_race_council', 'browser_npc_promises', 'browser_events_212']
 
 TRAIT_TESTS = SOCIETY_TESTS + [
+    'tests/test_npc_possessions.py', 'tests/test_generator_catalog.py', 'tests/test_duel_techniques.py',
+    'tests/test_persistence_pipeline.py', 'tests/test_mentorship_peers.py',
+    'tests/test_mentorship.py', 'tests/test_heavens_visits.py', 'tests/test_institution_ai.py',
+    'tests/test_asura_court.py', 'tests/test_family_expansion.py',
     'tests/test_trait_attributes.py', 'tests/test_trait_lineages.py', 'tests/test_trait_mechanics.py',
     'tests/test_trait_repertoires.py', 'tests/test_instance_catalogs.py', 'tests/test_trial_pressure.py',
     'tests/test_immortal_trials.py', 'tests/test_asura_manifestation.py', 'tests/test_buddhist_dharma.py',
@@ -454,7 +458,12 @@ def main():
         parser.error('--focused-visual requires --profile visual')
     tag=BASE_GAME_VERSION.replace('.','');before=inputs_digest(ROOT);runs=[]
     selected=TEACHINGS_TESTS if profile=='teachings' else NATAL_TESTS if profile=='natal' else NAMING_TESTS if profile=='naming' else BUGFIX_TESTS if profile=='bugfix' else ECONOMY_TESTS if profile=='economy' else TESTS
-    if profile=='traits':selected=[TRAIT_TESTS[i::options.shards] for i in range(options.shards)]
+    if profile=='traits':
+        selected=[TRAIT_TESTS[i::options.shards] for i in range(options.shards)]
+        if options.balance_tests:
+            history=[ROOT/f'build/scoped-{tag}-{i}.xml' for i in range(options.shards)]
+            if any(path.is_file() for path in history):
+                selected=balanced_test_shards(TRAIT_TESTS,options.shards,history)
     if profile=='society':selected=[SOCIETY_TESTS[i::options.shards] for i in range(options.shards)]
     if profile=='dungeon-art':selected=[DUNGEON_ART_TESTS[i::options.shards] for i in range(options.shards)]
     if profile=='common-techniques':selected=COMMON_TECHNIQUES_TESTS

@@ -50,8 +50,8 @@
     }).join('');
     const actors = (session.actors || []).map(actor => {
       const team = actor.team_name ? ` · ${actor.team_name}` : '';
-      if (actor.status === 'recruited') return `<div class="guixu-actor"><div><b>${esc(actor.name)}</b><small>${esc(actor.realm_name)} · 与你临时同行 · 战力 ${esc(actor.power)}</small></div></div>`;
-      return `<div class="guixu-actor"><div><b>${esc(actor.name)}</b><small>${esc(actor.protected ? '与你关系深厚 · ' : '')}${esc(actor.realm_name)}${esc(team)} · 战力 ${esc(actor.power)}</small></div><div>
+      if (actor.status === 'recruited') return `<div class="guixu-actor"><div><b>${esc(actor.name)}</b><small>${esc(actor.realm_name)} · 与你临时同行 · 战力 ${esc(actor.power ?? '未明')}</small></div></div>`;
+      return `<div class="guixu-actor"><div><b>${esc(actor.name)}</b><small>${esc(actor.protected ? '与你关系深厚 · ' : '')}${esc(actor.realm_name)}${esc(team)} · 战力 ${esc(actor.power ?? '未明')}</small></div><div>
         ${button('夺宝战', 'fight', {actor_id:actor.actor_id, protected:!!actor.protected, actor_name:actor.name}, interactionLocked, 'danger')}
         ${button('遁走', 'flee', {actor_id:actor.actor_id}, interactionLocked, 'guixu-flee')}
         ${button('邀为队友', 'recruit', {actor_id:actor.actor_id}, interactionLocked, 'guixu-recruit')}

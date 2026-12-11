@@ -223,10 +223,13 @@ def _intrigue_apply_resolution(
             npc = SectNpc(f"intrigue_recruit_{index}", rng.choice(RECRUIT_NAMES),
                           "新晋成员", realm_index, 1, age, lifespan, path=entity.path,
                           race=entity.allegiance_race or "human", world=entity.world,
-                          affinity=rng.uniform(8, 28), faction_id=faction_id if kind == "sect" else None)
+                          affinity=rng.uniform(8, 28), location_id=entity.location_id,
+                          faction_id=faction_id if kind == "sect" else None)
             if not can_enter_faction(entity, npc):
                 continue
             npc.trait_state = game.next_npc_birth("intrigue_recruit")
+            from ..npc_possessions import initialize_new
+            initialize_new(npc, game.seed)
             entity.npcs.append(npc)
             deps._ensure_intrigue_personality(game, npc)
         record["unrest"] = max(0.0, float(record.get("unrest", 0)) - 2)

@@ -17,6 +17,8 @@ from ...rules import (
     recommended_combat_power,
 )
 from ...runtime import decode_rng, encode_rng, now_iso
+from ...system.npc_system import perceived_power_text
+from ...spatial_people import accessible
 from ...world_state import encounter_weight, race_pair
 from ...system.possession_system import advance_player_age, current_body_age
 from ..dependencies import EncounterActionDependencies
@@ -284,7 +286,7 @@ def _personal_combat_step(deps: EncounterActionDependencies, game: GameState, ac
                 player, target_name, settings, rng, game=game,
                 use_player_concealment=True,
             )
-            deps._cache_encounter_target(game, target, rng)
+            deps._cache_encounter_target(game, target, rng, personal=True)
     target["kill_karma"] = bool(settings.get("kill_karma", True))
     target["capture"] = bool(settings.get("capture", False))
     target["action"] = action
@@ -299,7 +301,7 @@ def _personal_combat_step(deps: EncounterActionDependencies, game: GameState, ac
         replacements = {
             "{team_size}": str(len(target["members"])),
             "{target_realm}": str(target["target_realm_display"]),
-            "{target_power}": f"{target.get('target_power_display', target['target_power']):.0f}",
+            "{target_power}": perceived_power_text(target),
             "{player_power}": f"{player_power:.0f}",
         }
         for marker, value in replacements.items():
@@ -321,7 +323,7 @@ def _personal_combat_step(deps: EncounterActionDependencies, game: GameState, ac
         )
         summary = (
             f"{race_text}你判断对方修为为{target['target_realm_display']}{team_text}，"
-            f"表面战斗力约 {target.get('target_power_display', target['target_power']):.0f}。"
+            f"表面战力{perceived_power_text(target)}。"
             f"{rumor}" + summary
         )
     return deps._apply_combat_action_rewards(game, action, result, summary, rng)
@@ -376,6 +378,9 @@ def _known_npc_encounter_target(
         known_chance += min(0.18, len(game.encounter_npc_cache) * 0.005)
     if not candidates or rng.random() >= known_chance:
         return None
+    candidates = [entry for entry in candidates if entry[0].roster_state == "active" and accessible(game, entry[0])]
+    if not candidates:
+        return None
     weights = [
         (3.5 if npc.notorious else 1.0) * encounter_weight(
             str(relations_for(game).get(race_pair(deps._player_allegiance_race(player), npc.race), {}).get("status", "neutral")),
@@ -387,7 +392,6 @@ def _known_npc_encounter_target(
     if from_cache:
         cached = next(row for row in game.encounter_npc_cache if row.get("id") == npc.id)
         cached["seen_count"] = int(cached.get("seen_count", 1)) + 1
-        cached["last_seen_age"] = player.age
         npc = deps._promote_cached_npc(game, npc.id, "再度相逢") or npc
     npc.encountered_player = True
     from ...system.duel_techniques import ensure_npc
@@ -396,9 +400,11 @@ def _known_npc_encounter_target(
     perception = deps._npc_cultivation_perception(game, npc, True)
     visible = perception["realm_name"] != "无法看清"
     race_definition = RACE_DEFINITIONS.get(npc.race, RACE_DEFINITIONS["human"])
+    strength = deps._npc_power(npc)
     target = {
-        "target_name": npc.name, "target_power": deps._npc_power(npc), "primary_power": deps._npc_power(npc),
-        "target_power_display": perception["display_power"] or deps._npc_power(npc),
+        "target_name": npc.name, "target_power": strength, "primary_power": strength,
+        "target_power_display": perception["display_power"] or strength,
+        "power_obscured": perception["display_power"] is None,
         "target_expected_power": expected_combat_power(npc.realm_index, npc.layer),
         "target_realm_index": npc.realm_index, "target_layer": npc.layer,
         "target_realm_visible": visible,
@@ -411,5 +417,9 @@ def _known_npc_encounter_target(
         "notorious": npc.notorious, "notoriety": npc.notoriety,
     }
     target = deps._add_enemy_party(target, settings, rng)
+    if any(not m.get('npc_id') for m in target['members']):
+        deps._cache_encounter_target(game, target, rng, personal=True)
+    if npc.loadout_version:
+        target["personal_encounter"] = True
     deps._tianji_preview_npc_power(game, target)
     return target

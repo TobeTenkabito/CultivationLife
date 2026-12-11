@@ -117,16 +117,18 @@ def _generate_intrigue_recruitment_session(
             spirit_root=spirit_root, path=path,
             race=sect.allegiance_race or game.player.race, world=sect.world,
             affinity=rng.uniform(8, 26), combat_factor=rng.uniform(.68, 1.34),
-            faction_id=sect.id, gender=gender,
+            faction_id=sect.id, location_id=sect.location_id, gender=gender,
         )
         npc.treasure_item_id = deps._select_npc_treasure(npc, rng)
+        from ..combat.npc_lifecycle import initialize_native
+        initialize_native(npc, WORLD_SYSTEMS.get("transcendent_combat", {}), now=game.player.age)
+        npc.trait_state = game.next_npc_birth("disciple_candidate")
+        from ..npc_possessions import initialize_new
+        initialize_new(npc, game.seed)
         power = deps._npc_power(npc)
         ratio = power / max(1.0, expected_combat_power(realm_index, layer))
         if ratio < minimum_ratio:
             continue
-        from ..combat.npc_lifecycle import initialize_native
-        initialize_native(npc, WORLD_SYSTEMS.get("transcendent_combat", {}), now=game.player.age)
-        npc.trait_state = game.next_npc_birth("disciple_candidate")
         candidates.append({
             "npc": npc.to_dict(), "combat_power": round(power, 1),
             "combat_ratio": round(ratio, 3),
@@ -190,7 +192,10 @@ def intrigue_recruitment_action(
         ]))
         if len(requested) > capacity:
             raise ValueError(f"宗门名册仅余 {capacity} 个空位")
+        from ...relationship_records import find_person
         for candidate_id in requested:
+            if find_person(game, candidate_id, include_inactive=True) is not None:
+                raise ValueError("候选人身份已变动，请重新查看名册")
             require_faction_admission(sect, available[candidate_id]["npc"])
         joined: list[SectNpc] = []
         for candidate_id in requested:

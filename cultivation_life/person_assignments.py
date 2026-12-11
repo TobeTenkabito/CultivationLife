@@ -11,78 +11,138 @@ def assignment_person(echo, row):
     return row.get('person_id', echo['visitor_id'])
 
 
-def deployment_assignment(game, identity, *, exclude_war=None):
-    for scope in game.economy_v2.get('administrations',{}).values():
-        for unit in scope.get('garrison',{}).get('units',[]):
-            if unit['person_id']==identity and unit['phase'] not in {'home','lost'}:
-                return {**unit,'id':'garrison:'+scope['id'],'scope':scope['id'],
-                        'observed':unit['phase']=='stationed' and game.player.world==scope['world'] and game.player.location_id==unit['destination']}
-    for row in game.heavens_state.get('runtime', {}).get('outposts', {}).values():
-        unit = next((u for u in row['units'] if u['person_id'] == identity and u['phase'] not in {'home', 'lost'}), None)
-        if unit and (not exclude_war or unit.get('war_id') != exclude_war):
-            return {**unit, 'observed': True, 'outpost_id': row['id']}
+_ANY_PERSON = object()
+
+
+def _deployment_rows(game, exclude_war=None, target=_ANY_PERSON):
+    runtime = game.heavens_state.get('runtime', {})
+    for scope in game.economy_v2.get('administrations', {}).values():
+        for unit in scope.get('garrison', {}).get('units', []):
+            if target is not _ANY_PERSON and unit['person_id'] != target:
+                continue
+            if unit['phase'] not in {'home', 'lost'}:
+                observed = (unit['phase'] == 'stationed' and game.player.world == scope['world']
+                            and game.player.location_id == unit['destination'])
+                yield unit['person_id'], {**unit, 'id': 'garrison:' + scope['id'],
+                                          'scope': scope['id'], 'observed': observed}
+    for outpost in runtime.get('outposts', {}).values():
+        # Only the first active unit per person at each outpost participates
+        # in the exclusion check, even if several journeys mention that person.
+        seen = set()
+        for unit in outpost['units']:
+            identity = unit['person_id']
+            if target is not _ANY_PERSON and identity != target:
+                continue
+            if unit['phase'] not in {'home', 'lost'} and identity not in seen:
+                seen.add(identity)
+                if not exclude_war or unit.get('war_id') != exclude_war:
+                    yield identity, {**unit, 'observed': True, 'outpost_id': outpost['id']}
     for war in game.wars:
-        if war.get("id") == exclude_war or not (war.get("strategic_war_id") or war.get('outpost_id')) or war.get("status") not in {"active", "peace_ready", "withdrawing"}:
+        if war.get('id') == exclude_war or not (war.get('strategic_war_id') or war.get('outpost_id')):
             continue
-        for journeys in war.get("journeys", {}).values():
-            for row in journeys:
-                if row["person_id"] == identity and row["phase"] not in {"home", "lost"}:
-                    return {**row, "war_id": war["id"]}
-    campaign = game.heavens_state.get('runtime', {}).get('campaign')
+        if war.get('status') in {'active', 'peace_ready', 'withdrawing'}:
+            for journeys in war.get('journeys', {}).values():
+                for row in journeys:
+                    if target is not _ANY_PERSON and row['person_id'] != target:
+                        continue
+                    if row['phase'] not in {'home', 'lost'}:
+                        yield row['person_id'], {**row, 'war_id': war['id']}
+    campaign = runtime.get('campaign')
     if campaign:
-        unit = next((u for u in campaign['units'] if u['person_id'] == identity and u['phase'] not in {'home', 'lost'}), None)
-        if unit:
-            return unit
-    row = game.heavens_state.get('runtime', {}).get('frontier')
-    return row if row and row['status'] == 'active' and row['person_id'] == identity else None
+        for unit in campaign['units']:
+            if target is not _ANY_PERSON and unit['person_id'] != target:
+                continue
+            if unit['phase'] not in {'home', 'lost'}:
+                yield unit['person_id'], unit
+    frontier = runtime.get('frontier')
+    if frontier and frontier['status'] == 'active':
+        yield frontier['person_id'], frontier
+
+
+def _assignment_rows(game, exclude_war=None, target=_ANY_PERSON):
+    for scope in game.economy_v2.get('administrations', {}).values():
+        for case in scope.get('protocols', {}).get('cases', []):
+            if target is not _ANY_PERSON and case.get('reviewer') != target:
+                continue
+            if case['stage'] == 'reviewing':
+                yield case.get('reviewer'), dict(id=case['id'], phase='review')
+    agendas = game.economy_v2.get('institution_agendas', {}).get('scopes', {})
+    for row in agendas.values():
+        job = row.get('job')
+        if job and (target is _ANY_PERSON or job['person'] == target):
+            yield job['person'], job
+    for key, row in agendas.items():
+        if target is _ANY_PERSON or row.get('delegate') == target:
+            yield row.get('delegate'), dict(id='institution-delegate:' + key, phase='institution')
+    westward = game.yaochi_state.get('westward', {})
+    lesson = westward.get('project')
+    if lesson and lesson.get('kind') == 'guidance':
+        yield lesson.get('teacher'), dict(id='guidance:' + lesson['id'], phase='guidance')
+    chapter = westward.get('purple_east', {}).get('work')
+    if chapter:
+        yield chapter.get('companion'), dict(id='purple-east:celestial:cloud-palace', phase='purple_east')
+    visit = westward.get('antiquity', {}).get('active')
+    if visit:
+        yield visit.get('companion'), dict(id=visit['id'], phase='antiquity')
+    for estate in game.economy_v2.get('estates', {}).values():
+        steward = estate.get('operating_lease', {}).get('steward')
+        if (target is _ANY_PERSON and steward is not None) or target == steward:
+            yield steward, dict(id=estate['id'], phase='garden')
+    for entry in westward.get('fair', {}).get('entries', []):
+        if entry['status'] == 'active':
+            yield entry.get('opponent'), dict(id=entry['id'], phase='fair')
+    bureaus = game.heavenly_court.get('bureaus', {})
+    for job in bureaus.get('jobs', []):
+        if job['status'] == 'active':
+            if job['person'] != 'player':
+                yield job['person'], job
+            if job['offer'].get('operation') == 'rescue' and job['offer']['target'] != 'player':
+                yield job['offer']['target'], job
+    for case in bureaus.get('inquiries', []):
+        if case['status'] == 'active' and case['stage'] in {'review', 'execute'}:
+            yield case.get('reviewer'), dict(id=case['id'], phase='review')
+    yield from _deployment_rows(game, exclude_war, target)
+    for key in ('ruins', 'mirror'):
+        survey = game.heavens_state.get('runtime', {}).get(key, {}).get('survey')
+        if survey and survey['status'] == 'active':
+            yield survey['person_id'], survey
+    for echo, mission in research_assignments(game):
+        if mission['status'] == 'active':
+            yield assignment_person(echo, mission), mission
+
+
+def _first_by_person(rows):
+    result = {}
+    for identity, row in rows:
+        if identity is not None:
+            result.setdefault(identity, row)
+    return result
+
+
+def deployment_index(game):
+    return _first_by_person(_deployment_rows(game))
+
+
+def assignment_index(game):
+    """Local to one roster traversal. Actions must resolve current assignments anew."""
+    return _first_by_person(_assignment_rows(game))
+
+
+def deployment_assignment(game, identity, *, exclude_war=None):
+    return next((row for person, row in _deployment_rows(game, exclude_war, identity) if person == identity), None)
 
 
 def research_assignment(game, identity, *, exclude_war=None):
-    for scope in game.economy_v2.get('administrations',{}).values():
-        for case in scope.get('protocols',{}).get('cases',[]):
-            if case.get('reviewer')==identity and case['stage']=='reviewing':
-                return dict(id=case['id'],phase='review')
-    agendas=game.economy_v2.get('institution_agendas',{}).get('scopes',{})
-    for row in agendas.values():
-        job=row.get('job')
-        if job and job['person']==identity:return job
-    for key,row in agendas.items():
-        if row.get('delegate')==identity:return dict(id='institution-delegate:'+key,phase='institution')
-    lesson=game.yaochi_state.get('westward',{}).get('project')
-    if lesson and lesson.get('kind')=='guidance' and lesson.get('teacher')==identity:
-        return dict(id='guidance:'+lesson['id'],phase='guidance')
-    chapter=game.yaochi_state.get('westward',{}).get('purple_east',{}).get('work')
-    if chapter and chapter.get('companion')==identity:return dict(id='purple-east:celestial:cloud-palace',phase='purple_east')
-    visit=game.yaochi_state.get('westward',{}).get('antiquity',{}).get('active')
-    if visit and visit.get('companion')==identity:return dict(id=visit['id'],phase='antiquity')
-    for estate in game.economy_v2.get('estates',{}).values():
-        lease=estate.get('operating_lease',{})
-        if lease.get('steward')==identity:return dict(id=estate['id'],phase='garden')
-    for entry in game.yaochi_state.get('westward',{}).get('fair',{}).get('entries',[]):
-        if entry['status']=='active' and entry.get('opponent')==identity:return dict(id=entry['id'],phase='fair')
-    # Compatibility accessor: old consumers must also respect military occupancy.
-    court = next((j for j in game.heavenly_court.get('bureaus',{}).get('jobs',[])
-                  if identity!='player' and j['status']=='active' and (j['person']==identity
-                      or j['offer'].get('operation')=='rescue' and j['offer']['target']==identity)),None)
-    if court:
-        return court
-    inquiry=next((c for c in game.heavenly_court.get('bureaus',{}).get('inquiries',[])
-                  if c['status']=='active' and c.get('reviewer')==identity and c['stage'] in {'review','execute'}),None)
-    if inquiry:return dict(id=inquiry['id'],phase='review')
-    deployment = deployment_assignment(game, identity, exclude_war=exclude_war)
-    if deployment:
-        return deployment
-    for key in ('ruins', 'mirror'):
-        survey = game.heavens_state.get('runtime', {}).get(key, {}).get('survey')
-        if survey and survey['status'] == 'active' and survey['person_id'] == identity:
-            return survey
-    return next((mission for echo, mission in research_assignments(game)
-                 if assignment_person(echo, mission) == identity and mission['status'] == 'active'), None)
+    return next((row for person, row in _assignment_rows(game, exclude_war, identity) if person == identity), None)
+
+
+def travelling(mission):
+    return bool(mission and mission['phase'] in {'gathering', 'outbound', 'transport', 'returning',
+                                                'homeward', 'local_outbound', 'local_return', 'campaign'})
 
 
 def in_transit(game, identity):
-    mission = research_assignment(game, identity)
-    return bool(mission and mission['phase'] in {'gathering', 'outbound', 'transport', 'returning', 'homeward', 'local_outbound', 'local_return', 'campaign'})
+    return travelling(research_assignment(game, identity))
 
 
 def require_unassigned(game, identity):

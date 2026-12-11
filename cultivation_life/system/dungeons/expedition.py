@@ -1,6 +1,6 @@
 """Frozen branch, contract and evidence definitions; no offscreen person inventories."""
 from ...definition_data import definition as _content_definition
-from ...rules import combat_power, expected_combat_power, max_hp, max_mp, remove_item
+from ...rules import combat_power, max_hp, max_mp, remove_item
 from . import prose
 from .ecology import appearance_depth, close_realms
 from .prose_expansion import EPIC_RESULTS, LEGENDARY_RESULTS, RUMORS, DEPARTURES, TREASURES
@@ -190,7 +190,8 @@ def bargain(game,site,role,choice,log):
 
 
 def escape_chance(game,site,enemies):
-    strength=sum(expected_combat_power(r['realm'],r['layer'])*r['power_factor'] for r in enemies)
+    from .ecology import power
+    strength = sum(power(game, role) for role in enemies)
     ratio=combat_power(game.player)/max(1,strength)
     health=max(.1,game.player.hp/max(1,max_hp(game.player)))
     preparation=min(.2,site['preparations']*.025)

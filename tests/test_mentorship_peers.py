@@ -37,6 +37,8 @@ def test_all_peer_commands_transfer_original_assets_and_animate(peers):
     item_id = npc.treasure_item_id
     quantity = sum(i.quantity for i in game.player.inventory if i.id == item_id)
     reward = round(max(1, opportunity_required(game.player) * .01), 1)
+    teachable = m.teachable_arts(game, npc)
+    assert art.id in {book.id for book in teachable}
     for action in m.PEER_ACTIONS:
         engine.mentorship_action(game.id, action, npc.id)
     saved = engine.store.load(game.id)
@@ -44,7 +46,7 @@ def test_all_peer_commands_transfer_original_assets_and_animate(peers):
     original = m.person(saved, npc.id)
     assert original.treasure_looted and original.treasure_item_id is None
     assert sum(i.quantity for i in saved.player.inventory if i.id == item_id) == quantity + 1
-    assert art.id in {t.id for t in saved.player.known_techniques}
+    assert teachable[0].id in {t.id for t in saved.player.known_techniques}
     assert art.id in original.technique_levels
     assert original.alive and saved.player.alive
     report = saved.last_combat_report
@@ -104,7 +106,9 @@ def test_same_space_type_different_instance_is_not_contact(peers,world):
 
 def test_reads_are_pure_and_missing_assets_do_not_consume_quota(peers):
     engine, game, npc, _ = peers
-    npc.treasure_item_id = None;npc.technique_levels = {};npc.main_technique_id = None
+    npc.treasure_item_id = npc.combat_artifact_id = npc.main_technique_id = None
+    npc.technique_levels = {}
+    npc.duel_technique_ids = []
     before = copy.deepcopy(game.to_dict())
     for _ in range(2):
         view = m.public(game)

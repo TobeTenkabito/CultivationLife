@@ -115,3 +115,19 @@ def test_malformed_policy_is_domain_rejection(setup,policy):
 def test_original_institution_prisoner_cannot_be_delegated(setup):
     e,g,scope=setup;person=scope['people'][0];g.intrigue_state.setdefault('npc_prisons',{})[person]={'holder':'original'}
     assert rules.person_reason(g,person,scope['world'],scope['location'])
+
+
+def test_late_delegate_and_first_eight_free_signers(setup):
+    from cultivation_life.models import SectNpc
+    e, game, scope = setup
+    sect = game.sects[scope['identity']]
+    for i in range(20):
+        sect.npcs.append(SectNpc(f'000-review-{i:02}', '议事门人', '', 1, 1, 30, 100,
+                                 world=sect.world, faction_id=sect.id, location_id=scope['location']))
+    ids = [f'000-review-{i:02}' for i in range(20)]
+    game.intrigue_state.setdefault('npc_prisons', {})[ids[0]] = scope['id']
+    record = rules.ensure(game, scope['id'])
+    record.update(delegate=ids[-1], automatic=False)
+    runtime.advance(game, e.maps, base)
+    assert record['proposals'] and all(p['proposer'] == ids[-1] for p in record['proposals'])
+    assert any(p['supporters'] == ids[1:9] for p in record['proposals'])

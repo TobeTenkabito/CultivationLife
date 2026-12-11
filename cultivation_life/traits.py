@@ -203,6 +203,8 @@ def public(owner):
 
 
 def validate(record):
+    if type(record) is dict and not record:
+        return record
     if not isinstance(record, dict) or set(record) - {"owned","mastery","ward","flame","failed_gate"}:
         raise ValueError("特质记录字段无效")
     owned = record.get("owned", {})

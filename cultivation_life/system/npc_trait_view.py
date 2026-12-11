@@ -6,6 +6,7 @@ from ..reputation import npc_reputation
 from ..spatial_people import accessible
 from ..traits import public as personal_traits
 from .trait_study import source_name
+from .npc_gear import equipped_artifact
 from .npc_concealment import concealed_rank
 
 
@@ -32,8 +33,12 @@ def _disclosure(game, owner):
 def _traits(game, owner):
     if read(owner, "trait_state") is None:
         return None
-    return [dict(row, source_names=[source_name(game, owner, key) for key in row["sources"]])
-            for row in personal_traits(owner)]
+    rows = personal_traits(owner)
+    for row in rows:
+        row["source_names"] = [source_name(game, owner, key) for key in row["sources"]]
+        if any(key.startswith("NPC1T_") for key in row["sources"]):
+            row.pop("sources")
+    return rows
 
 
 def visible_traits(game, owner):
@@ -45,7 +50,7 @@ def known_profile(game, owner):
     tier = _disclosure(game, owner)
     result = dict(artifacts=None, techniques=None, valuables=None, traits=None)
     if tier >= 1:
-        item = ITEM_CATALOG.get(read(owner, "combat_artifact_id"))
+        item = equipped_artifact(owner)
         result["artifacts"] = [item.name] if item else []
         state = game.tianji_state
         identified = {key: holder for key, holder in state.get("holders", {}).items()
@@ -68,14 +73,17 @@ def known_profile(game, owner):
     if tier >= 4:
         result["traits"] = _traits(game, owner)
         from ..trait_repertoires import engraving_description
-        if marking := engraving_description(read(owner, "combat_artifact_id")):
+        artifact_id = read(owner, "combat_artifact_id")
+        from ..content_registry import source_trait
+        recipe = source_trait("artifact", artifact_id) if artifact_id and artifact_id.startswith("NPC1A_") else None
+        if marking := (f"「{recipe.name}」{recipe.description}" if recipe else engraving_description(artifact_id)):
             result["engraving"] = marking
     return result
 
 
 def _project(row, profile):
     # Relationship snapshots and roster rows may start as detached save records.
-    for key in ("trait_state", "family_traits", "main_technique_id", "technique_levels",
+    for key in ("loadout_version", "trait_state", "family_traits", "main_technique_id", "technique_levels",
                 "technique_slots", "duel_technique_ids", "combat_artifact_id",
                 "treasure_item_id", "treasure_looted"):
         row.pop(key, None)

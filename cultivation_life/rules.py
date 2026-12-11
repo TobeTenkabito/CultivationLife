@@ -414,13 +414,14 @@ def settle_technique_trait(player, known):
     """Settle once per source, including books first learned above their threshold."""
     from .content_registry import source_trait
     from .traits import mastery, MASTERY
-    if known.id in player.trait_state.get("mastery", {}):
+    record = player.setdefault("trait_state", {}) if isinstance(player, dict) else player.trait_state
+    if known.id in record.get("mastery", {}):
         return False
     if known.id in MASTERY:
         return known.level == TECHNIQUE_MAX_LEVEL and mastery(player, known.id)
     recipe = source_trait("technique", known.id)
     if recipe and known.level >= recipe.threshold:
-        player.trait_state.setdefault("mastery", {})[known.id] = recipe.key
+        record.setdefault("mastery", {})[known.id] = recipe.key
         return mastery(player, known.id)
     return False
 

@@ -88,13 +88,14 @@ def _maybe_wanted_encounter(deps: HostilityDependencies, game: GameState, rng: r
     key, hostility = rng.choices(hostiles, weights=[value for _, value in hostiles], k=1)[0]
     kind, entity_id = key.split(":", 1)
     target = deps._wanted_target(game, kind, entity_id, hostility, rng)
-    deps._cache_encounter_target(game, target, rng)
+    deps._cache_encounter_target(game, target, rng, personal=True)
     event = deps.events_by_id["EVT_WANTED_ENCOUNTER_001"]
     game.pending_event = deps._instantiate_event(event, game, rng)
     game.pending_event["runtime"] = {"hostility_key": key, "hostility": hostility, "target": target}
     game.pending_event["body"] = game.pending_event["body"].replace("{pursuer}", deps._hostility_name(key, game))
     if len(target.get("members", [])) > 1:
-        game.pending_event["body"] += f" 此次追兵共有{len(target['members'])}人，合计战斗力约{target['target_power']:.0f}。"
+        from ...system.npc_system import perceived_power_text
+        game.pending_event["body"] += f" 此次追兵共有{len(target['members'])}人，合计战力{perceived_power_text(target)}。"
     interval = deps._record_revenge_trigger(game, "wanted", key)
     game.pending_event["runtime"]["revenge_cooldown_units"] = interval
     return True

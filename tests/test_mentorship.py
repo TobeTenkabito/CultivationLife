@@ -58,6 +58,7 @@ def test_reads_do_not_generate_peers_or_touch_rng(school):
     assert restored.rng_state == before['rng_state']
     for key in peers:
         assert restored.notable_npcs[key].location_id == 'place'
+        assert restored.notable_npcs[key].loadout_version == 1
         assert m.public(restored)['peers'][0]['portrait']['age'] >= 18
 
 

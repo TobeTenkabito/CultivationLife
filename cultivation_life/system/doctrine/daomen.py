@@ -1,5 +1,7 @@
 """Lazy discovery of real peers. No complete NPC roster or annual simulation."""
 from ...models import SectNpc
+from ...npc_custody import is_free
+from ...relationship_records import find_person
 from ..combat.npc_lifecycle import initialize_native
 from .generation import rng_for
 
@@ -29,7 +31,7 @@ def discover(game, key, definition, combat_config, words, candidate=None):
     if candidate:
         name = candidate["name"]
     stage = definition["stages"][level - 1]
-    npc = game.notable_npcs.get(npc_id)
+    npc = find_person(game, npc_id, include_inactive=True)
     if npc is None:
         realm = max(stage['realm'], 10 if level >= 4 else 9)
         npc = SectNpc(npc_id, name, "", realm, 1, 10000 + level * 1000, None, world="celestial",
@@ -43,16 +45,19 @@ def discover(game, key, definition, combat_config, words, candidate=None):
             "active": key, "origin": key if level >= 5 else None,
             "at": game.player.age, "world": "celestial", "mentor": True,
         }
+        from ..npc_possessions import initialize_new
+        initialize_new(npc, game.seed)
         game.notable_npcs[npc_id] = npc
-    known.append(npc_id)
+    if npc_id not in known:
+        known.append(npc_id)
     return npc
 
 
 def mentor(game, key, npc_id):
     if npc_id not in game.doctrine_state["player"].get("daomen", {}).get(key, []):
         raise ValueError("尚未结识这位同道")
-    npc = game.notable_npcs.get(npc_id)
-    if not npc or not npc.alive or npc.world != "celestial":
+    npc = find_person(game, npc_id, include_inactive=True)
+    if not npc or not is_free(npc) or npc.world != "celestial":
         raise ValueError("这位同道当前无法传授注解")
     return npc
 
@@ -60,9 +65,9 @@ def mentor(game, key, npc_id):
 def public_peers(game, key):
     rows = []
     for npc_id in game.doctrine_state["player"].get("daomen", {}).get(key, []):
-        npc = game.notable_npcs.get(npc_id)
+        npc = find_person(game, npc_id, include_inactive=True)
         if npc:
             level = npc.transcendence.get("doctrine", {}).get("progress", {}).get(key, {}).get("level", 0)
             rows.append({"id": npc_id, "name": npc.name, "level": level,
-                         "available": npc.alive and npc.world == "celestial"})
+                         "available": is_free(npc) and npc.world == "celestial"})
     return rows

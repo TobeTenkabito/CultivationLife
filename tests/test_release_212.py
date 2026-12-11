@@ -100,6 +100,8 @@ def test_real_relationship_interception_warning_remains_actionable(local, kind):
     target, leader = sect.npcs[:2]
     target.alive, target.realm_index, target.layer = True, 1, 1
     target.treasure_item_id = None
+    # This fixture requires a weak victim so a same-sect kill issues the warning.
+    target.combat_artifact_id = None
     leader.alive, leader.realm_index, leader.layer = True, 5, 9
     setattr(player, 'master' if kind == 'master' else 'dao_companion', target.to_dict())
     engine.store.save(game)

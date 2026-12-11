@@ -66,6 +66,8 @@ class SaveStore:
         self.directory.mkdir(parents=True, exist_ok=True)
         self._summary_index = OrderedDict()
         self._summary_bytes = 0
+        # A single verified byte digest, never a cached game or a file timestamp.
+        self._current_schema_digest = None
         self._summary_lock = threading.RLock()
         self._file_lock = directory_io_lock(directory)
         with self._registry_lock:
@@ -81,24 +83,28 @@ class SaveStore:
         if type(game.version) is not int or game.version != SAVE_SCHEMA_VERSION:
             raise ValueError('只能保存当前结构版本的游戏状态')
         game.last_saved_with_game_version = BASE_GAME_VERSION
-        self._write_document(game.id, game.to_dict())
+        self._write_document(game.id, game.to_dict(compact_npcs=True))
 
     def _write_document(self, game_id: str, document: dict) -> None:
         """Atomically commit an already validated document, retaining extension fields."""
         path = self._path(game_id)
-        data = json.dumps(document, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        data = json.dumps(document, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode('utf-8')
+        version = document.get('version')
+        digest = hashlib.sha256(data).digest() if type(version) is int and version == SAVE_SCHEMA_VERSION else None
         with self.lock:
             temporary = None
             try:
-                with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=self.directory,
+                with tempfile.NamedTemporaryFile(mode='wb', dir=self.directory,
                                                  prefix=f'{game_id}.', suffix='.tmp', delete=False) as output:
                     temporary = Path(output.name)
                     output.write(data)
                 with self._file_lock:
                     if path.exists():
-                        with path.open("rb") as existing:
-                            migration_path(schema_version(json.load(existing)))
+                        existing = path.read_bytes()
+                        if hashlib.sha256(existing).digest() != self._current_schema_digest:
+                            migration_path(schema_version(json.loads(existing)))
                     temporary.replace(path)
+                    self._current_schema_digest = digest
             finally:
                 if temporary is not None:
                     temporary.unlink(missing_ok=True)
@@ -108,7 +114,8 @@ class SaveStore:
         with self.lock:
             if not path.exists():
                 raise NotFoundError("存档不存在")
-            original = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            original = json.loads(raw.decode('utf-8'))
             data = migrate_document(original)
             if data.get('id') != game_id:
                 raise ValueError('存档编号与文件名不一致')
@@ -116,6 +123,8 @@ class SaveStore:
             if data is not original:
                 # Commit only after the full migration and model decode succeed.
                 self._write_document(game_id, data)
+            else:
+                self._current_schema_digest = hashlib.sha256(raw).digest()
             return game
 
     def delete(self, game_id: str) -> None:

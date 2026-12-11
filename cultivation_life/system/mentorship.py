@@ -159,6 +159,8 @@ def initialize_peers(game, teacher):
         instance = instance_of(game, master.id)
         if instance is not None: game.spatial_state['instances'][instance].setdefault('npc_ids', []).append(identity)
         initialize_native(peer, WORLD_SYSTEMS.get('transcendent_combat', {}), now=game.player.age)
+        from .npc_possessions import initialize_new
+        initialize_new(peer, game.seed)
         row = _admit(game, teacher, identity, 'personal' if index == 0 else 'true')
         # These are the teacher's existing students, even if the player only
         # registers the old school years later. Registration is not admission.
@@ -333,7 +335,14 @@ def grant_support(game, npc, kind, gain=0):
         return f'{npc.name}悉心指点，机缘 +{gain:g}。'
     if kind == 'item':
         item = ITEM_CATALOG.get(npc.treasure_item_id)
-        if not item or npc.treasure_looted: raise ValueError('对方当前没有可赠予的实际随身物品')
+        if not item or npc.treasure_looted:
+            from .npc_gear import transferable_personal_artifact, transfer_artifact
+            if not transferable_personal_artifact(npc):
+                raise ValueError('对方当前没有可赠予的实际随身物品')
+            artifact = transfer_artifact(game.player, npc)
+            from ..npc_custody import sync_offspring
+            sync_offspring(game, npc)
+            return f'{npc.name}解下{artifact.name}交给你。'
         add_item(game.player, item.id)
         npc.treasure_looted = True
         npc.treasure_item_id = None
@@ -368,7 +377,8 @@ def peer_reason(game, identity, action):
     required = {'peer_consult':0, 'peer_spar':0, 'peer_item':20, 'peer_technique':30}[action]
     if (npc.affinity or 0) < required: return f'此项事务需要同门好感至少{required}'
     if action == 'peer_spar' and game.player.hp <= 0: return '当前伤势无法切磋'
-    if action == 'peer_item' and (npc.treasure_looted or npc.treasure_item_id not in ITEM_CATALOG):
+    from .npc_gear import transferable_personal_artifact
+    if action == 'peer_item' and (npc.treasure_looted or npc.treasure_item_id not in ITEM_CATALOG) and not transferable_personal_artifact(npc):
         return '对方当前没有可赠予的实际随身物品'
     if action == 'peer_technique' and not teachable_arts(game, npc):
         return '对方没有已掌握且适合传授给你的新功法'

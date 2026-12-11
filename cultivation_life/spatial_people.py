@@ -25,7 +25,10 @@ def people(game, scene=None):
 
 
 def instance_of(game, identity):
-    owner = next((key for key, scene in game.spatial_state.get('instances', {}).items()
+    instances = game.spatial_state.get('instances')
+    if not instances:
+        return None
+    owner = next((key for key, scene in instances.items()
                   if identity in scene.get('npc_ids', [])), None)
     if owner is None:
         return None
@@ -35,11 +38,14 @@ def instance_of(game, identity):
     return owner
 
 
-def accessible(game, person):
+def accessible(game, person, *, assignments=None):
     """Same 'lost' world code is insufficient: instances cannot contact each other."""
     identity = person.get('npc_id', person.get('id')) if isinstance(person, dict) else person.id
-    from .person_assignments import research_assignment
-    assignment = research_assignment(game, identity)
+    if assignments is None:
+        from .person_assignments import research_assignment
+        assignment = research_assignment(game, identity)
+    else:
+        assignment = assignments.get(identity)
     if assignment:
         location = person.get('location_id') if isinstance(person, dict) else person.location_id
         scene = game.spatial_state.get('instances', {}).get(game.spatial_state.get('current'), {})

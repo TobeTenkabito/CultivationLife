@@ -41,6 +41,7 @@ def test_instance_seats_base_game_and_pure_view(ready):
     for rank, identity in state['court']['holders'].items():
         npc = e._find_npc(g, identity)
         assert npc.alive and npc.title == court.cfg()['ranks'][int(rank)]
+        assert npc.loadout_version == 1
     before = copy.deepcopy(g.to_dict())
     for _ in range(3):
         view = public_institution(g)

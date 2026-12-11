@@ -315,7 +315,8 @@ def _annual_sect_update(deps: FactionDependencies, game: GameState, rng: random.
             newcomer = deps._recruit_sect_npc(sect, player.age, rng)
             if newcomer is None:
                 continue
-            newcomer.trait_state = game.next_npc_birth("sect_recruit")
+            from ...system.npc_possessions import finalize_recruit
+            finalize_recruit(game, newcomer)
             if referred:
                 places[sect.id] -= 1
                 council.setdefault('used_at', {})[sect.id] = player.age
@@ -844,13 +845,14 @@ def _maybe_race_war_ambush(deps: FactionDependencies, game: GameState, rng: rand
     target["player_defending"] = True
     target["kill_karma"] = True
     target["action"] = "slay"
-    deps._cache_encounter_target(game, target, rng)
+    deps._cache_encounter_target(game, target, rng, personal=True)
     ambush = deps._instantiate_event(deps.events_by_id["EVT_ENCOUNTER_AMBUSH_001"], game, rng)
     ambush["title"] = f"{RACE_DEFINITIONS[enemy]['name']}边境截杀"
     ambush["runtime"] = target
+    from ...system.npc_system import perceived_power_text
     ambush["body"] = (
         f"两族正在交战，{RACE_DEFINITIONS[enemy]['name']}修士循踪截住了你。"
-        f"来者修为{target['target_realm_display']}，战斗力约{target['target_power']:.0f}。你必须立即应对。"
+        f"来者修为{target['target_realm_display']}，战力{perceived_power_text(target)}。你必须立即应对。"
     )
     interval = deps._record_revenge_trigger(game, "race_war", enemy)
     ambush.setdefault("runtime", {})["revenge_cooldown_units"] = interval

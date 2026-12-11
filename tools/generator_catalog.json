@@ -583,7 +583,8 @@
       ],
       "tests": [
         "tests/test_guixu_tide.py::GuixuTideTests::test_popup_setting_keeps_cycles_running_without_blocking_event",
-        "tests/test_guixu_tide.py::GuixuTideTests::test_npc_team_breaks_immediately_when_a_member_claims_treasure"
+        "tests/test_guixu_tide.py::GuixuTideTests::test_npc_team_breaks_immediately_when_a_member_claims_treasure",
+        "tests/test_npc_possessions.py::test_guixu_fixed_fighter_reads_transferred_gear_and_anonymous_keeps_cycle_power"
       ]
     },
     {
@@ -591,17 +592,46 @@
       "name": "世界人物与宗门招新",
       "group": "探索、空间与人物",
       "kind": "人物实例",
-      "revision": 1,
+      "revision": 4,
       "inputs": "世界与宗门目录、招募条件、年份与种子",
-      "output": "世界初始化与宗门招新为人物配置境界、灵根、道途、寿元和宝物等。",
+      "output": "新建持久人物在实际生成入口配置行装，预设功法、物品优先保留；扩招按已生成行装计算战力，录取沿用候选快照。",
       "entries": [
         "cultivation_life/engine/engine_world_runtime.py:_ensure_world_npcs",
         "cultivation_life/engine/engine_world_runtime.py:_ensure_sects",
-        "cultivation_life/engine/world/npcs.py:_recruit_sect_npc"
+        "cultivation_life/engine/world/npcs.py:_recruit_sect_npc",
+        "cultivation_life/system/npc_possessions.py:initialize",
+        "cultivation_life/generators/npc_possessions.py:identity",
+        "cultivation_life/engine/orchestration/session.py:create_game",
+        "cultivation_life/engine/orchestration/custom_start.py:configure",
+        "cultivation_life/engine/actions/factions.py:create_faction",
+        "cultivation_life/engine/world/npcs.py:_maybe_npc_found_power",
+        "cultivation_life/engine/world/relationships.py:_annual_offspring_and_family_update",
+        "cultivation_life/system/intrigue/recruitment.py:_generate_intrigue_recruitment_session",
+        "cultivation_life/system/intrigue/resolutions.py:_intrigue_apply_resolution",
+        "cultivation_life/system/mentorship.py:initialize_peers",
+        "cultivation_life/system/npc_social.py:instantiate_social",
+        "cultivation_life/system/tutorial_mentorship.py:mentor_action",
+        "cultivation_life/system/family_system.py:family_action",
+        "cultivation_life/system/spatial.py:create_instance",
+        "cultivation_life/system/merchant/state.py:office_leader",
+        "cultivation_life/system/economy/fleet_network.py:leader_record",
+        "cultivation_life/engine/composition/heavens.py:bind_heavens",
+        "cultivation_life/system/doctrine/daomen.py:discover",
+        "cultivation_life/system/asura_court.py:ensure",
+        "cultivation_life/system/dungeons/people.py:materialize",
+        "cultivation_life/system/npc_possessions.py:initialize_new"
       ],
       "tests": [
         "tests/test_engine.py::EngineTests::test_every_game_initializes_catalog_and_remote_sects_with_sorted_human_rosters",
-        "tests/test_npc_combat_lifecycle.py::test_new_upper_world_recruits_receive_basic_resources"
+        "tests/test_npc_combat_lifecycle.py::test_new_upper_world_recruits_receive_basic_resources",
+        "tests/test_npc_possessions.py::test_annual_recruitment_preserves_original_people",
+        "tests/test_npc_possessions.py::test_power_counts_eligible_trained_books_once_and_study_crosses_threshold",
+        "tests/test_intrigue_system.py::test_filtered_disciple_recruitment_votes_then_lets_player_choose",
+        "tests/test_npc_possessions.py::test_template_ownership_and_independent_merchant_offices",
+        "tests/test_npc_possessions.py::test_mass_recruitment_family_and_founders",
+        "tests/test_npc_possessions.py::test_custom_founding_events_space_and_temporary_populations",
+        "tests/test_npc_possessions.py::test_child_joining_family_keeps_original_person_and_sect",
+        "tests/test_npc_possessions.py::test_doctrine_peer_keeps_actual_teachable_manual"
       ]
     },
     {
@@ -609,17 +639,31 @@
       "name": "游历遭遇与敌方同伴",
       "group": "探索、空间与人物",
       "kind": "人物与队伍",
-      "revision": 1,
-      "inputs": "玩家境界、遭遇配置、同行规则与随机流",
+      "revision": 4,
+      "inputs": "玩家境界、遭遇配置、同行规则、当地书目与随机流",
       "output": "生成修士遭遇目标并组装敌方同行者；姓名另有共享词库。",
       "entries": [
         "cultivation_life/engine/events/encounters.py:_generate_cultivator_target",
+        "cultivation_life/engine/events/encounters.py:_cache_encounter_target",
+        "cultivation_life/system/npc_possessions.py:initialize",
         "cultivation_life/engine/events/encounters.py:_add_enemy_party",
-        "cultivation_life/npc_names.py:person_name"
+        "cultivation_life/npc_names.py:person_name",
+        "cultivation_life/engine/world/hostility.py:_maybe_wanted_encounter",
+        "cultivation_life/engine/world/factions.py:_maybe_race_war_ambush",
+        "cultivation_life/system/dungeons/ecology.py:power"
       ],
       "tests": [
         "tests/test_relationship_story_update.py::RelationshipStoryUpdateTests::test_team_generation_is_probabilistic_and_beasts_are_never_teamed",
-        "tests/test_relationship_story_update.py::RelationshipStoryUpdateTests::test_cultivator_team_is_previewed_before_combat"
+        "tests/test_relationship_story_update.py::RelationshipStoryUpdateTests::test_cultivator_team_is_previewed_before_combat",
+        "tests/test_npc_possessions.py::test_same_realm_specialty_and_frozen_gear",
+        "tests/test_npc_possessions.py::test_encounter_reunion_and_master_transfer",
+        "tests/test_npc_possessions.py::test_damaged_cached_person_fails_load_without_overwriting_save",
+        "tests/test_npc_possessions.py::test_reject_damaged_personal_recipes_and_preserve_legacy",
+        "tests/test_npc_possessions.py::test_group_preview_reload_submit_and_duplicate_loot",
+        "tests/test_npc_possessions.py::test_transferred_engraving_can_be_equipped_by_another_person",
+        "tests/test_npc_possessions.py::test_wanted_original_and_new_pursuers",
+        "tests/test_npc_possessions.py::test_dungeon_existing_and_new_person_after_transfer",
+        "tests/test_npc_possessions.py::test_child_first_cultivation_and_border_ambush"
       ]
     },
     {

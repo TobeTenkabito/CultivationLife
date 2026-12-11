@@ -117,6 +117,7 @@ def bind_guixu_actions(host, *, _get_MOVE_COSTS: Callable[..., Any], decode_rng:
 
 def bind_guixu_presentation(host, *, guixu_content_available: Callable[..., Any]) -> GuixuPresentationDependencies:
     return GuixuPresentationDependencies(
+        _npc_cultivation_perception=lambda *args, **kwargs: host._npc_cultivation_perception(*args, **kwargs),
         _ensure_guixu_state=lambda *args, **kwargs: host._ensure_guixu_state(*args, **kwargs),
         _guixu_cycle_and_definition=lambda *args, **kwargs: host._guixu_cycle_and_definition(*args, **kwargs),
         _guixu_definitions=lambda *args, **kwargs: host._guixu_definitions(*args, **kwargs),

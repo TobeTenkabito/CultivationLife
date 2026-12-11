@@ -99,6 +99,7 @@ def test_no_interaction_before_adulthood_or_equal_rank(engine):
 def test_marriage_birth_guaranteed_roots_and_stop_decision(engine):
     g=family_game(engine);engine.family_action(g.id,'marry',{'npc_id':'family_heir'})
     g=engine.store.load(g.id);assert len(g.family.npcs)==2
+    assert g.family.npcs[-1].loadout_version == 1
     rng=Mock();rng.random.return_value=0;rng.choice.side_effect=lambda v:v[0];rng.randint.return_value=90
     engine._family_annual_governance(g,rng)
     assert len(g.player.offspring)==2 and g.player.offspring[-1]['spirit_root']!='none'

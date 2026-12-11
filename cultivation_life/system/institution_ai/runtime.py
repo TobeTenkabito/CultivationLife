@@ -1,5 +1,6 @@
 """One agenda, original people, one escrow, and actual regional years."""
 import copy
+from itertools import islice
 from .rules import ensure,record,state,person_reason,choose,proposals
 from ..economy.ledger import account,balance,transfer_value
 from ...regional_context import ordinary_year,region
@@ -77,13 +78,20 @@ def advance(game,maps,adapter):
         # Observe at most once per 25 ordinary years. Reading the UI does not propose.
         if now//25<=row.get('last_observed',-1):continue
         offers=adapter.offers(game,maps,scope)
-        eligible=[n for n in scope['people'] if not person_reason(game,n,world,scope['location'],assignment='institution-delegate:'+scope['id'])]
-        if not offers or not eligible:continue
+        if not offers:continue
+        from ..institution_deliberation import MAX_SIGNERS, cosign
+        assignment = 'institution-delegate:' + scope['id']
+        def eligible(person):
+            return not person_reason(game, person, world, scope['location'], assignment=assignment)
+        signers = list(islice(filter(eligible, dict.fromkeys(scope['people'])), MAX_SIGNERS))
+        if not signers:continue
         row=ensure(game,scope['id']);row['last_observed']=now//25;row['last_tick']=now;row['provider']=scope['provider']
-        proposer=row.get('delegate') if row.get('delegate') in eligible else eligible[0]
+        delegate = row.get('delegate')
+        proposer = signers[0]
+        if delegate in signers or (delegate and delegate in scope['people'] and eligible(delegate)):
+            proposer = delegate
         row['proposals']=proposals(offers,[proposer]*3,row['policy'],scope['available'],now)
-        from ..institution_deliberation import cosign
-        signatures=cosign(offers,eligible,row['policy'],scope['available'])
+        signatures=cosign(offers,signers,row['policy'],scope['available'])
         for proposal in row['proposals']:proposal['supporters']=signatures.get(proposal['key'],[])
         row['revision']+=1
         if row.get('job'):continue

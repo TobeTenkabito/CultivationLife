@@ -227,7 +227,7 @@ def teach(game,kind,identity,book_id,*,slot=None,family=False):
                  combat_power=round(base+book.combat_bonus*.1*scale,1))
     else:
         learn(owner,book,slot=slot if family else slot or expected)
-        if family:
+        if family and not read(owner, 'loadout_version'):
             traits=read(owner,'family_traits',{})
             learned=traits.setdefault('techniques',{})
             previous=learned.get(book.id,0);bonus=max(0.,book.combat_bonus)
@@ -264,6 +264,19 @@ def equip(game,identity,item_id,equipment_quote):
     if not quoted:raise ValueError('请选择可转移装备；本命法宝及天机神兵不能直接赠与')
     if game.natal_artifact and item_id==game.natal_artifact.get('item_id'):raise ValueError('本命法宝不能赠与')
     bonus,artifact=quoted
+    from ...generators.npc_possessions import ARTIFACT
+    if item.id.startswith(ARTIFACT) or read(owner, 'loadout_version') and item.id in ITEM_CATALOG:
+        from ..npc_gear import equipped_artifact, transfer_artifact
+        previous = equipped_artifact(owner)
+        if read(owner, 'combat_artifact_id') and previous is None:
+            raise ValueError('当前法宝无法交还')
+        if previous:
+            transfer_artifact(p, owner)
+        remove_item(p, item.id)
+        _write(owner, 'combat_artifact_id', item.id)
+        if target.person:
+            sync_offspring(game, target.person)
+        return f"{read(owner, 'name')}接过{item.name}，将它祭炼为随身法宝。"
     if artifact:
         from ..crafting_system import remove_crafted_artifact
         remove_crafted_artifact(p,artifact)

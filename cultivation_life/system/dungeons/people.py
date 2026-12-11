@@ -5,7 +5,7 @@ from ...relationship_records import find_person
 from ...rules import expected_combat_power, combat_power, max_hp
 from ...cultivation_coordinates import rank_for
 from ...reputation import true_rank
-from .ecology import close_realms, appearance_depth
+from .ecology import close_realms, appearance_depth, power
 
 
 
@@ -58,6 +58,8 @@ def materialize(game, site, role):
             attainments={'dungeon_domain': field_rank},
             voisinage_ids=[domain] if field_rank else [], doctrine={'manuals': [], 'manual_level': 0,
                 'progress': {}, 'active': None, 'at': game.player.age, 'world': site['world']})
+    from ..npc_possessions import initialize_new
+    initialize_new(npc, game.seed)
     game.world_npcs[identity] = npc
     role.update(npc_id=identity, materialized=True)
     return npc
@@ -67,12 +69,6 @@ def gratitude(game,role,amount):
     role['trust']=min(100,role['trust']+amount)
     npc=find_person(game,role['npc_id']) if role['npc_id'] else None
     if npc:npc.affinity=min(100,(npc.affinity or 0)+amount)
-
-
-def power(game, role):
-    npc = find_person(game, role['npc_id']) if role['npc_id'] else None
-    realm, layer = (npc.realm_index, npc.layer) if npc else (role['realm'], role['layer'])
-    return expected_combat_power(realm, layer) * (npc.combat_factor if npc else role['power_factor']) * (max(.35,1-npc.wounds*.15) if npc else 1)
 
 
 def candidates(game):
@@ -192,7 +188,7 @@ def fight(deps, game, site, enemy, allies=(), *, attack=False):
     target = dict(npc_id=npc.id, target_name=npc.name, faction_id=npc.faction_id,
         target_power=actual_power, target_realm_index=npc.realm_index, target_layer=npc.layer,
         combat_type='dungeon', objective='kill' if attack else 'repel', player_defending=not attack, non_story_combat=True,
-        dungeon_allies=own_ids, local_dungeon=True,
+        dungeon_allies=own_ids, local_dungeon=True, personal_encounter=True,
         natural_terrain=site['terrain'], artificial_conditions=site['conditions'],
         members=members)
     if attack:

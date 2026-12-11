@@ -47,7 +47,7 @@ def _public_intrigue_recruitment(
                 "path": npc.path, "path_name": PATH_NAMES.get(npc.path, npc.path),
                 "gender": npc.gender, "gender_name": "男" if npc.gender == "male" else "女",
                 "age": npc.age, "lifespan": npc.lifespan,
-                "combat_power": float(candidate.get("combat_power", deps._npc_power(npc))),
+                "combat_power": float(candidate["combat_power"] if "combat_power" in candidate else deps._npc_power(npc)),
                 "combat_ratio": float(candidate.get("combat_ratio", 0)),
             })
         public_pending = {

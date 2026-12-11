@@ -3,9 +3,7 @@
 from __future__ import annotations
 from ...definition_data import definition as _content_definition
 
-from ...traits import birth
 
-import copy
 import random
 
 from ...content_registry import REALMS, WORLD_SYSTEMS
@@ -26,6 +24,13 @@ def _merchant_realm_cap(world):
     profile = WORLD_SYSTEMS["world_profiles"][world]
     return int(profile.get("npc_realm_cap", {1: 5, 2: 8, 3: 12}[int(profile["tier"])]))
 
+
+def office_leader(game, world, identity, name, realm):
+    from ..npc_possessions import initialize_new
+    npc = SectNpc(identity, name, "分部主事", realm, REALMS[realm].layers,
+                  100, None, world=world, birth_seed=game.seed)
+    initialize_new(npc, game.seed)
+    return npc.to_dict()
 
 def _ensure_merchant(deps: MerchantStateDependencies, game) -> bool:
     if game.merchant_state.get("version") == 2:
@@ -62,14 +67,12 @@ def _ensure_merchant(deps: MerchantStateDependencies, game) -> bool:
             chief_power = expected_combat_power(chief_realm, REALMS[chief_realm].layers) * 35
             offices = []
             for site in locations:
-                deputy = copy.deepcopy(leader)
-                deputy.id += f"-{site}"
-                deputy.trait_state = birth(game.seed, deputy.id)
-                deputy.name = rng.choice(WORKER_SURNAMES) + rng.choice(WORKER_GIVEN_NAMES)
-                deputy.title = "分部主事"
-                deputy.realm_index = max(1, realm_index - 1)
-                deputy.layer = REALMS[deputy.realm_index].layers
-                offices.append({"location_id": site, "leader": deputy.to_dict()})
+                deputy = office_leader(game, world, f"{leader.id}-{site}",
+                                      rng.choice(WORKER_SURNAMES) + rng.choice(WORKER_GIVEN_NAMES),
+                                      max(1, realm_index - 1))
+                offices.append({"location_id": site, "leader": deputy})
+            from ..npc_possessions import initialize_new
+            initialize_new(leader, game.seed)
             alliances.append({
                 "id": alliance_id, "name": name, "world": world, "hq": headquarters,
                 "home_world": cross[1] if cross else world, "linked_worlds": cross[2] if cross else [world],

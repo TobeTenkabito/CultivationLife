@@ -59,18 +59,18 @@ def player_books(player):
 
 
 def npc_eligible(npc, book):
+    if (book.category != 'spiritual'
+            or not 1 <= book.grade <= read(npc, 'realm_index', read(npc, 'target_realm_index', 0))
+            or not book.active_in(read(npc, 'world', ''))
+            or book.required_body_training > (read(npc, 'body_training', 0) or 0)
+            or (book.requires_immortal_power and (read(npc, 'transcendence') or {}).get('conversion', 0) < 1)):
+        return False
     # Some scripted combat actors have no recorded affinity. They can use
     # unconditional neutral books, but must never gain an invented root.
     try:
-        root_allowed = can_practice_technique(npc, book)
+        return can_practice_technique(npc, book)
     except KeyError:
-        root_allowed = False
-    return (book.category == 'spiritual'
-            and 1 <= book.grade <= read(npc, 'realm_index', read(npc, 'target_realm_index', 0))
-            and book.active_in(read(npc, 'world', ''))
-            and root_allowed
-            and book.required_body_training <= (read(npc, 'body_training', 0) or 0)
-            and (not book.requires_immortal_power or (read(npc, 'transcendence') or {}).get('conversion', 0) >= 1))
+        return False
 
 
 def target_count(rank, rng):

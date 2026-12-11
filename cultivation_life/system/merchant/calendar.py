@@ -4,7 +4,6 @@ from __future__ import annotations
 from ...definition_data import definition as _content_definition
 from ..merchant_definitions import intelligence_route
 
-import copy
 import random
 
 from ...models import SectNpc
@@ -52,8 +51,9 @@ def _advance_merchant_year(deps: MerchantCalendarDependencies, game):
                          if not row.get("min_realm_index") and row["id"] not in occupied]
             if not alliance.get('player_owned') and expansion and alliance['reserves'] >= 40000 and rng.random() < .2:
                 location = rng.choice(expansion)
-                deputy = copy.deepcopy(alliance["offices"][0]["leader"] if alliance['offices'] else alliance['leader'])
-                deputy.update(id=f"merchant-{world}-{alliance['id']}-{location}", name=rng.choice(WORKER_NAMES))
+                from .state import office_leader
+                deputy = office_leader(game, world, f"merchant-{world}-{alliance['id']}-{location}-{alliance['board_epoch']}",
+                                      rng.choice(WORKER_NAMES), max(1, alliance['leader']['realm_index'] - 1))
                 alliance["offices"].append({"location_id": location, "leader": deputy})
                 transfer_value(game, treasury(world, alliance['id']), f'background:{world}', 10000, '商盟分部建设')
             elif not alliance.get('player_owned') and len(alliance["offices"]) > 1 and alliance["reserves"] < 3000:

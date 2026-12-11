@@ -55,6 +55,27 @@ def _family_child_npc(child):
     return SectNpc(**data)
 
 
+def register_descendant(game, family, child):
+    """Keep the existing person and their sect affiliation when adding a clan member."""
+    from ..relationship_records import find_person
+    member = find_person(game, child["id"], include_inactive=True)
+    if member is not None and any(n is member for n in family.npcs):
+        return member
+    if member is None:
+        member = _family_child_npc({"path": family.path, "race": game.player.race, **child})
+    elif not is_free(member) or member.world != family.world or not can_enter_faction(family, member):
+        return None
+    else:
+        for roster in game.sects.values():
+            roster.npcs[:] = [n for n in roster.npcs if n.id != member.id]
+        for registry in (game.relationship_npcs, game.world_npcs, game.notable_npcs):
+            registry.pop(member.id, None)
+    if member.affinity is None:
+        member.affinity = 60.0
+    member.family_traits["kin"] = True
+    family.npcs.append(member)
+    return member
+
 def _family_register_children(deps: FamilySocietyDependencies, game):
     family = game.family
     if (not family or family.extinct or not task_active(game, family.world)
@@ -68,10 +89,8 @@ def _family_register_children(deps: FamilySocietyDependencies, game):
         if (is_free(child) and child.get('cultivation_started')
                 and child.get('world') == family.world and child['id'] not in known
                 and not child.get('family_traits', {}).get('expelled') and can_enter_faction(family, child)):
-            member = deps._family_child_npc(child)
-            member.family_traits['kin'] = True
-            family.npcs.append(member)
-            known.add(member.id)
+            if register_descendant(game, family, child) is not None:
+                known.add(child["id"])
 
 
 def _family_is_kin(game, npc):
@@ -238,6 +257,8 @@ def family_action(deps: FamilyActionsDependencies, game_id, action, payload):
             require_faction_admission(family, partner)
             from .combat.npc_lifecycle import initialize_native
             initialize_native(partner, WORLD_SYSTEMS.get("transcendent_combat", {}), now=player.age)
+            from .npc_possessions import initialize_new
+            initialize_new(partner, game.seed)
             family.npcs.append(partner)
         npc.family_traits['spouse_id'] = partner.id
         partner.family_traits['spouse_id'] = npc.id

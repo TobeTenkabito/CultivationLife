@@ -2,11 +2,11 @@
 
 《浮生问道》是一款本地运行、以浏览器为界面的修仙人生模拟游戏。玩家从凡人或快速开局踏入不同道途，在修炼、游历、战斗、关系与势力经营中推进人生；NPC 同时经历成长、寿尽、争斗和世界变迁。
 
-**当前本体版本：v3.18.0**，以 [version.py](cultivation_life/version.py) 为准。当前更新见[3.18.0发行说明](docs/release-3180.md)及[更新日志](CHANGELOG.md)，历史发行与安装包见[GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)。
+**当前本体版本：v3.19.0**，以 [version.py](cultivation_life/version.py) 为准。当前更新见[3.19.0发行说明](docs/release-3190.md)及[更新日志](CHANGELOG.md)，历史发行与安装包见[GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)。
 
 当前开发源码使用存档结构 **13**，仅支持 **13 → 13**。结构1–12拒绝加载或导入，不迁移、不映射、不覆盖原存档。当前提供山海图志与沧海夜色两个像素主题、十一界和十二个官方DLC；DLC的专属玩法与各自配色按实际加载状态生效。
 
-3.18.0 启用 180 套主角外观的六姿战斗画稿、20 套参战修士画稿和 20 种共用术法特效，新增 48 项传承特质。完整规则从[文档索引](docs/README.md)按专题查阅。
+3.19.0 为修士保存个人行装、调整同境斗法难度，并优化大量常驻人物时的读档和回合推进。完整规则从[文档索引](docs/README.md)按专题查阅。
 
 开发入口：[项目架构与边界](docs/project-diagnosis.md)、[引擎说明](cultivation_life/engine/README.md)、[Debug开发规范](docs/debug-development.md)。
 
@@ -14,7 +14,7 @@
 
 ### Android 12
 
-当前安卓版本为 3.18.0-android.113，仅携带新版浅暗两种配色与十二个 DLC，可离线运行。支持 64 位 ARM 手机及 x86_64 模拟器；设备验收范围为 Android 12 模拟器。支持离线存档码导入、导出与分段复制，可在支持相同存档结构的 Windows 与 Android 版本间互通。发行包和验收清单统一发布于 [GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)，`dist/`不保留安装包。使用与构建说明见 [安卓说明](android/README.md)。
+当前安卓版本为 3.19.0-android.114，仅携带新版浅暗两种配色与十二个 DLC，可离线运行。支持 64 位 ARM 手机及 x86_64 模拟器；设备验收范围为 Android 12 模拟器。支持离线存档码导入、导出与分段复制，可在支持相同存档结构的 Windows 与 Android 版本间互通。发行包和验收清单统一发布于 [GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)，`dist/`不保留安装包。使用与构建说明见 [安卓说明](android/README.md)。
 
 ### Windows 启动器
 

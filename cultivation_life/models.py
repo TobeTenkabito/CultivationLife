@@ -4,7 +4,7 @@ import copy
 import math
 from .snapshot_copy import copy_plain_data
 from .authored_technique_schema import validate_library as validate_authored_library
-from dataclasses import InitVar, asdict, dataclass, field
+from dataclasses import InitVar, asdict, dataclass, field, fields
 from typing import Any
 
 from .generated_event_schema import decode_state as decode_generated_event_state
@@ -16,6 +16,10 @@ from .content_identifiers import DEFAULT_TECHNIQUE_ID, normalize_content_referen
 from .relationship_schema import normalize_relationship_document
 from .relationship_records import bind_relationship, bind_relationships
 from .npc_custody import bind_custody, detain_person
+from .npc_body_schema import validate as validate_npc_body
+from .npc_mana_schema import validate as validate_npc_mana
+from .npc_technique_schema import normalize as normalize_npc_levels
+from .duel_technique_schema import validate_ids as validate_duel_ids
 from .system.heavens.schema import decode_state as decode_heavens_state, validate_state as validate_heavens_state, validate_references as validate_heavens_references
 
 
@@ -150,6 +154,14 @@ class Technique:
     def __post_init__(self) -> None:
         from .combat_attributes import profile_for, catalog_profile
         self.damage_profile = catalog_profile(self) if self.damage_profile is None and self.id.startswith("TECH_") else profile_for(self)
+        # Early personal manuals already taught to the player saved all three
+        # practice bonuses as zero. Recover only those missing recipe values.
+        if self.id.startswith("NPC1T_") and self.opportunity_bonus == self.hp_bonus == self.mp_bonus == 0:
+            from .generators.npc_possessions import definition
+            recipe = definition(self.id)
+            self.opportunity_bonus = recipe["opportunity_bonus"]
+            self.hp_bonus = recipe["hp_bonus"]
+            self.mp_bonus = recipe["mp_bonus"]
         # The first expedition recipe omitted this required field. Complete
         # only that identifiable recipe when materializing its Technique;
         # frozen loot stats, seed and identity are never regenerated.
@@ -315,6 +327,7 @@ class SectNpc:
 
     trait_state: dict[str, Any] | None = None
     birth_seed: InitVar[int | None] = None
+    loadout_version: int = 0
 
     @property
     def reputation(self) -> int:
@@ -322,21 +335,29 @@ class SectNpc:
         return npc_reputation(self.id, self.tribulation_count)
 
     def __post_init__(self, birth_seed=None) -> None:
+        if type(self.loadout_version) is not int or self.loadout_version not in (0, 1):
+            raise ValueError('人物行装版本无效')
         from .traits import birth, validate as validate_traits
         if self.trait_state is None:
             self.trait_state = {} if birth_seed is None else birth(birth_seed, self.id)
         validate_traits(self.trait_state)
-        import math
         from .soul_rules import validate_spirit
         if type(self.roaming_years) is not int or self.roaming_years < 0:
             raise ValueError('人物游历年数无效')
         self.spirit_state = validate_spirit(self.spirit_state)
-        from .npc_technique_schema import normalize
-        self.technique_levels = normalize(self.technique_levels, self.main_technique_id, self.main_technique_level, self.family_traits)
-        from .duel_technique_schema import validate_ids
-        self.duel_technique_ids = validate_ids(self.duel_technique_ids, uninitialized=True)
-        from .npc_mana_schema import validate as validate_mana
-        self.ordinary_mana = validate_mana(self.ordinary_mana)
+        self.technique_levels = normalize_npc_levels(self.technique_levels, self.main_technique_id, self.main_technique_level, self.family_traits)
+        if self.loadout_version:
+            from .generators.npc_possessions import ARTIFACT, MANUAL, PATTERN
+            if self.duel_technique_ids is None:
+                raise ValueError('人物行装缺少斗法书目')
+            key = self.combat_artifact_id
+            if key is not None and (not isinstance(key, str) or
+                    key.startswith("NPC1") and not (key.startswith(ARTIFACT) and PATTERN.fullmatch(key))):
+                raise ValueError('人物法宝记录无效')
+            if any(k.startswith("NPC1") and not (k.startswith(MANUAL) and PATTERN.fullmatch(k)) for k in self.technique_levels):
+                raise ValueError('人物功法记录无效')
+        self.duel_technique_ids = validate_duel_ids(self.duel_technique_ids, uninitialized=True)
+        self.ordinary_mana = validate_npc_mana(self.ordinary_mana)
         if self.duel_technique_ids and any(key not in self.technique_levels for key in self.duel_technique_ids):
             raise ValueError('人物斗法功法尚未习得')
         if not isinstance(self.technique_slots, dict) or set(self.technique_slots) - {'support','combat','body','sense','transformation'} or any(k not in self.technique_levels for k in self.technique_slots.values()):
@@ -356,22 +377,50 @@ class SectNpc:
             identity = self.id or self.name
             self.gender = "female" if sum(ord(char) for char in identity) % 2 else "male"
 
-    def to_dict(self) -> dict[str, Any]:
-        result = asdict(self)
-        from .npc_technique_schema import normalize
-        result['technique_levels'] = normalize(self.technique_levels,self.main_technique_id,self.main_technique_level,self.family_traits)
+    def to_dict(self, *, compact=False) -> dict[str, Any]:
+        if compact and type(self) is SectNpc:
+            # Only declared fields belong on disk. Runtime attributes can point back to a session.
+            result = {}
+            for name, default in _NPC_DISK_FIELDS:
+                value = getattr(self, name)
+                if value is default or (type(value) in (dict, list) and type(value) is type(default) and not value):
+                    continue
+                if name != 'technique_levels':
+                    result[name] = value if type(value) in _NPC_SCALARS else copy_plain_data(value)
+        else:
+            result = asdict(self)
+        result['technique_levels'] = normalize_npc_levels(self.technique_levels,self.main_technique_id,self.main_technique_level,self.family_traits)
         if self.location_id is None:
-            result.pop('location_id')
+            result.pop('location_id', None)
+        if not self.loadout_version:
+            result.pop('loadout_version')
         if not self.roaming_years:
             result.pop('roaming_years')
         return result
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> SectNpc:
-        from .npc_body_schema import validate
-        validate(value.get("body_attainments", {}))
-        from .traits import validate as validate_traits
-        return cls(**(value | {"trait_state": validate_traits(value.get("trait_state", {}))}))
+        validate_npc_body(value.get("body_attainments", {}))
+        # The constructor validates the complete trait ledger. An explicit null
+        # in a save is invalid, even though new births accept None as a sentinel.
+        if 'trait_state' not in value:
+            return cls(**value, trait_state={})
+        if value['trait_state'] is None:
+            raise ValueError('特质记录字段无效')
+        return cls(**value)
+
+
+# Structure 13 readers already supply these defaults. Keep identity, life,
+# location world, learned levels and the validated trait ledger explicit.
+_NPC_EMPTY_FIELDS = {'technique_slots': {}, 'family_traits': {}, 'body_attainments': {},
+                     'roster_origin': [], 'spirit_state': {}}
+_NPC_ZERO_FIELDS = {'tribulation_count', 'notorious', 'notoriety', 'encountered_player',
+                    'wounds', 'immortal_body_level', 'treasure_looted'}
+_NPC_REQUIRED = object()
+_NPC_DISK_FIELDS = tuple((f.name, f.default if f.name in _NPC_ZERO_FIELDS
+                          or (f.default is None and f.name != 'trait_state')
+                          else _NPC_EMPTY_FIELDS.get(f.name, _NPC_REQUIRED)) for f in fields(SectNpc))
+_NPC_SCALARS = frozenset((str, int, float, bool, type(None)))
 
 
 @dataclass
@@ -399,10 +448,10 @@ class SectState:
         from .organization_heritage_schema import validate
         validate(self.heritage)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, *, compact_npcs=False) -> dict[str, Any]:
         return {
             "id": self.id, "name": self.name, "world": self.world,
-            "npcs": [npc.to_dict() for npc in self.npcs],
+            "npcs": [npc.to_dict(compact=compact_npcs) for npc in self.npcs],
             "description": self.description, "path": self.path, "extinct": self.extinct,
             "founded_by_player": self.founded_by_player, "founder_player_id": self.founder_player_id,
             "pressure": self.pressure,
@@ -1155,7 +1204,7 @@ class GameState:
     def detain_person(self, seed, *, kind='prisoner'):
         return detain_person(self, seed, SectNpc, kind=kind)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self, *, compact_npcs=False) -> dict[str, Any]:
         validate_heavens_state(self.heavens_state)
         from .mentorship_schema import validate as validate_mentorship
         validate_mentorship(self.mentorship_state)
@@ -1177,17 +1226,17 @@ class GameState:
             "trial_site_state": decode_trial_site_state(self.trial_site_state),
             "dungeon_state": copy_plain_data(self.dungeon_state),
             "history": [record.to_dict() for record in self.history],
-            "sects": {sect_id: sect.to_dict() for sect_id, sect in self.sects.items()},
-            "world_npcs": {npc_id: npc.to_dict() for npc_id, npc in self.world_npcs.items()},
+            "sects": {sect_id: sect.to_dict(compact_npcs=compact_npcs) for sect_id, sect in self.sects.items()},
+            "world_npcs": {npc_id: npc.to_dict(compact=compact_npcs) for npc_id, npc in self.world_npcs.items()},
             "world_npc_template_ages": self.world_npc_template_ages,
-            "notable_npcs": {npc_id: npc.to_dict() for npc_id, npc in self.notable_npcs.items()},
-            "relationship_npcs": {key: npc.to_dict() for key, npc in self.relationship_npcs.items()},
-            "inactive_npcs": {key: npc.to_dict() for key, npc in self.inactive_npcs.items()},
+            "notable_npcs": {npc_id: npc.to_dict(compact=compact_npcs) for npc_id, npc in self.notable_npcs.items()},
+            "relationship_npcs": {key: npc.to_dict(compact=compact_npcs) for key, npc in self.relationship_npcs.items()},
+            "inactive_npcs": {key: npc.to_dict(compact=compact_npcs) for key, npc in self.inactive_npcs.items()},
             "encounter_npc_cache": self.encounter_npc_cache,
             "race_relations": self.race_relations,
             "sect_relations": self.sect_relations,
             "story_trigger_attempts": self.story_trigger_attempts,
-            "family": self.family.to_dict() if self.family else None,
+            "family": self.family.to_dict(compact_npcs=compact_npcs) if self.family else None,
             "family_state": copy.deepcopy(self.family_state),
             "player_bounties": self.player_bounties,
             "governance_actions": self.governance_actions,
@@ -1267,6 +1316,12 @@ class GameState:
             if {"equipment","artifact"}.intersection(item.get("tags", ())):
                 validate_profile(item.get("damage_profile"))
         value = normalize_content_references(value)
+        for entry in value.get("encounter_npc_cache", ()):
+            raw = entry.get("npc", {})
+            if "loadout_version" in raw:
+                if raw.get("id") != entry.get("id"):
+                    raise ValueError("遭遇人物身份不一致")
+                SectNpc.from_dict(raw)
         from .reputation import decode_pending
         value['pending_event'] = decode_pending(value.get('pending_event'))
         from .economy_schema import validate_economy

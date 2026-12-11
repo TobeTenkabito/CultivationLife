@@ -49,7 +49,7 @@ def test_real_roundtrip_all_four_worlds(local, site):
     assert stones(before) - stones(game) == 4000
     assert set(game.world_npcs) == origin_npcs
     visitor = game.world_npcs[get_echo(game.heavens_state['runtime'], site.id)['visitor_id']]
-    assert visitor.world == site.world
+    assert visitor.world == site.world and visitor.loadout_version == 1
     assert not game.player.sealed_cultivation
     assert operations.command(deps, initial.id, 1, before.heavens_state['revision'], 'visit_depart', site.id, {}) == result
     issue(local, 'visit_study', target=site.id)

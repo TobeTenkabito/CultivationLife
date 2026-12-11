@@ -124,6 +124,7 @@ class GuixuActionsDependencies:
 
 @dataclass(frozen=True, slots=True)
 class GuixuPresentationDependencies:
+    _npc_cultivation_perception: Callable[..., Any]
     _ensure_guixu_state: Callable[..., Any]
     _guixu_cycle_and_definition: Callable[..., Any]
     _guixu_definitions: Callable[..., Any]

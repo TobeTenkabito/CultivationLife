@@ -2,6 +2,7 @@
 import base64
 import copy
 import json
+import os
 import zlib
 from dataclasses import fields
 from pathlib import Path
@@ -65,6 +66,23 @@ def test_current_schema_read_is_pure_and_no_copy_migration_is_needed(saved, monk
     assert loaded.rng_state == game.rng_state
     assert store._path(game.id).read_bytes() == original
     commit.assert_not_called()
+
+
+def test_overwrite_rechecks_externally_replaced_same_size_save(saved):
+    store, game = saved
+    store.load(game.id)
+    path = store._path(game.id)
+    original = path.read_bytes()
+    metadata = path.stat()
+    document = json.loads(original)
+    document['version'] = SAVE_SCHEMA_VERSION - 1
+    edited = json.dumps(document, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    assert len(edited) == len(original)
+    path.write_bytes(edited)
+    os.utime(path, ns=(metadata.st_atime_ns, metadata.st_mtime_ns))
+    with pytest.raises(ValueError, match='旧存档'):
+        store.save(game)
+    assert path.read_bytes() == edited
 
 
 def test_future_migration_runner_orders_registered_steps_on_a_copy_once():

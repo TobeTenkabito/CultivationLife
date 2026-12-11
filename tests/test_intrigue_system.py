@@ -204,12 +204,32 @@ def test_filtered_disciple_recruitment_votes_then_lets_player_choose(
     assert all(row["realm_index"] < section["decision_threshold"] for row in pending["candidates"])
 
     chosen = [row["id"] for row in pending["candidates"][:2]]
+    assert chosen
+    saved = engine.store.load(game_id)
+    record = engine._ensure_intrigue_faction(saved, "sect", saved.player.faction_id)
+    snapshots = {r["npc"]["id"]: r for r in record["pending_recruitment"]["candidates"]}
+    for row in snapshots.values():
+        npc = SectNpc.from_dict(row["npc"])
+        assert npc.loadout_version == 1
+        assert row["combat_power"] == round(engine._npc_power(npc), 1)
     before = len(section["members"])
     confirmed = engine.intrigue_recruitment_action(game_id, "confirm", candidate_ids=chosen)
     after = _sect_section(confirmed)
     assert len(after["members"]) == before + len(chosen)
     assert after["disciple_recruitment"]["pending"] is None
     assert set(chosen).issubset({row["id"] for row in after["members"]})
+    saved = engine.store.load(game_id)
+    for identity, snapshot in snapshots.items():
+        people = [n for n in saved.sects[saved.player.faction_id].npcs if n.id == identity]
+        if identity not in chosen:
+            assert not people
+            continue
+        npc, = people
+        for field in ("combat_artifact_id", "treasure_item_id", "technique_levels", "duel_technique_ids", "trait_state"):
+            assert npc.to_dict().get(field) == snapshot["npc"].get(field)
+        assert round(engine._npc_power(npc), 1) == snapshot["combat_power"]
+    with pytest.raises(ValueError):
+        engine.intrigue_recruitment_action(game_id, "confirm", candidate_ids=chosen)
 
 
 def test_disciple_filters_reject_decision_realm_and_enforce_strict_matches(

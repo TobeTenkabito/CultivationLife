@@ -38,6 +38,39 @@ def occupy(e, g, kind="secluded"):
     return scene
 
 
+def test_roster_reads_follow_current_assignment_and_location(ready):
+    from cultivation_life.person_assignments import deployment_assignment
+    from cultivation_life.spatial_people import accessible
+
+    engine, game = ready
+    npc = SectNpc("duty-test", "云客", "", 2, 1, 40, 200, spirit_root="supreme_metal",
+                  world=game.player.world, location_id=game.player.location_id, affinity=5)
+    game.world_npcs[npc.id] = npc
+    journey = dict(person_id=npc.id, phase="outbound", war_id="w")
+    runtime = game.heavens_state.setdefault("runtime", {})
+    runtime["outposts"] = {"post": dict(id="post", units=[
+        journey, dict(person_id=npc.id, phase="returning", war_id="other")])}
+    case = dict(id="review", stage="reviewing", reviewer=npc.id)
+    game.economy_v2.setdefault("administrations", {})["office"] = dict(protocols=dict(cases=[case]))
+
+    def check(in_roster, can_help):
+        assert (npc in engine._all_world_npcs(game)) is in_roster
+        assert accessible(game, npc) is can_help
+        assert talismans.helper_available(game, npc) is can_help
+        assert any(row["id"] == npc.id for row in talismans.public(game)["helpers"]) is can_help
+
+    check(True, False)  # A stationary review takes precedence over the journey.
+    assert deployment_assignment(game, npc.id, exclude_war="w") is None
+    case["stage"] = "closed"
+    check(False, False)
+    del runtime["outposts"]["post"]
+    check(True, True)
+    runtime["ruins"] = dict(survey=dict(status="active", phase="studying", person_id=npc.id))
+    check(True, True)
+    npc.location_id += "-elsewhere"
+    check(True, False)
+
+
 def test_lazy_persisted_independent_instances(ready):
     e, g = ready
     assert not g.spatial_state.get("instances")

@@ -50,3 +50,13 @@ def appearance_depth(site,role):
 
 def close_realms(player_realm,other_realm):
     return abs(player_realm-other_realm)<=1
+
+
+def power(game, role):
+    from ...relationship_records import find_person
+    from ...rules import expected_combat_power
+    npc = find_person(game, role['npc_id']) if role['npc_id'] else None
+    if npc is not None:
+        from ..npc_strength import power as npc_power
+        return npc_power(npc)
+    return expected_combat_power(role['realm'], role['layer']) * role['power_factor']

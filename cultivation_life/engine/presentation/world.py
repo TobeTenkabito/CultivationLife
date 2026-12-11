@@ -28,6 +28,7 @@ from ..dependencies import WorldViewDependencies
 
 
 def _public_world_npcs(deps: WorldViewDependencies, game: GameState) -> list[dict[str, Any]]:
+    from ...person_assignments import assignment_index, deployment_index
     from ...system.npc_whereabouts import reply_index
     replies = reply_index(game)
     result: list[dict[str, Any]] = []
@@ -56,9 +57,10 @@ def _public_world_npcs(deps: WorldViewDependencies, game: GameState) -> list[dic
         world_people = {npc.id: npc for npc in people(game)}
     else:
         world_people = {key: npc for key, npc in world_people.items() if not instance_of(game, key)}
+    deployments = deployment_index(game)
+    assignments = assignment_index(game)
     for npc in sorted(world_people.values(), key=lambda value: (-value.realm_index, -value.layer, value.name)):
-        from ...person_assignments import deployment_assignment
-        deployment = deployment_assignment(game, npc.id)
+        deployment = deployments.get(npc.id)
         if deployment and not deployment.get('observed',False):
             continue
         same_world = npc.world == game.player.world
@@ -73,8 +75,7 @@ def _public_world_npcs(deps: WorldViewDependencies, game: GameState) -> list[dic
             status = "魂灯熄灭，当前界面将其记录为死亡"
         else:
             status = "不在当前界面，生死不明"
-        from ...person_assignments import research_assignment
-        assignment = research_assignment(game, npc.id)
+        assignment = assignments.get(npc.id)
         if same_world and npc.alive and assignment:
             status = (('正在遗址勘察' if assignment['phase'] == 'studying' else '勘察途中，暂不可交往') if 'origin_location' in assignment else
                       ('正在当地安置' if assignment['phase'] == 'settling' else '迁居途中，暂不可交往') if 'person_id' in assignment else

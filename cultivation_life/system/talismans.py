@@ -7,6 +7,8 @@ import math
 from ..content_registry import WORLD_SYSTEMS, ROOT_DEFINITIONS
 from ..relationship_records import find_person
 from ..npc_custody import is_free
+from ..spatial_people import accessible
+from .intrigue.prison_state import is_imprisoned
 from ..rules import has_item, remove_item, player_affinities, root_elements, add_item
 from ..runtime import decode_rng, encode_rng
 from ..talisman_content import DIMENSIONS, QUALITIES, local_catalog
@@ -141,12 +143,10 @@ def consume(player, dimension):
     return value
 
 
-def helper_available(game, helper):
-    from ..spatial_people import accessible
-    from .intrigue.custody import is_imprisoned
+def helper_available(game, helper, *, assignments=None):
     return bool(helper and is_free(helper) and helper.world == game.player.world
                 and helper.spirit_root in ROOT_DEFINITIONS and (helper.affinity or 0) >= 0
-                and not is_imprisoned(game, helper.id) and accessible(game, helper))
+                and not is_imprisoned(game, helper.id) and accessible(game, helper, assignments=assignments))
 
 
 def craft(game, payload):
@@ -245,6 +245,7 @@ def act(game, action, payload):
 
 
 def public(game):
+    from ..person_assignments import assignment_index
     p = game.player
     definitions, methods = local_materials(game), local_catalog(game)[1]
     people = {
@@ -256,6 +257,7 @@ def public(game):
     if p.world in {"rift", "lost"}:
         from ..spatial_people import people as local_people
         people = {n.id: n for n in local_people(game)}
+    assignments = assignment_index(game)
     return dict(
         skill=skill(p),
         rows=[dict(copy.deepcopy(r), tier=r.get("tier", 1), value=economic_value(r),
@@ -275,6 +277,6 @@ def public(game):
         helpers=[
             dict(id=n.id, name=n.name, elements=root_elements(n.spirit_root))
             for n in people.values()
-            if helper_available(game, n)
+            if helper_available(game, n, assignments=assignments)
         ],
     )

@@ -4,6 +4,7 @@ from ..npc_custody import is_free
 from ..generators.event_templates import choose_event
 
 from ..system.path_modifiers import projected_resource
+from ..system.npc_system import perceived_power_text
 
 import copy
 import random
@@ -127,11 +128,12 @@ def _instantiate_event(deps: EventDependencies, event: dict[str, Any], game: Gam
                 "kind": "beast" if combat_type == "beast" else combat_type,
                 "path": "monster" if combat_type == "beast" else "dao",
             }]
-        deps._cache_encounter_target(game, target, rng)
+        roaming = event.get("category") in {"combat", "asura_combat", "celestial_combat", "hell_combat"}
+        deps._cache_encounter_target(game, target, rng, personal=roaming and not {"court_task", "story_chain"}.intersection(tags))
         result["runtime"] = target
         result["body"] = (
             result["body"]
-            .replace("{target_power}", f"{target['target_power']:.0f}")
+            .replace("{target_power}", perceived_power_text(target) if target.get("personal_encounter") else f"{target['target_power']:.0f}")
             .replace("{target_realm}", target["target_realm_display"])
         )
         if deps._world_supports(game.player.world, "races"):

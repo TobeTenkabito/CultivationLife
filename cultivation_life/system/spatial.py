@@ -304,6 +304,8 @@ def create_instance(game, rng, kind):
             next_tribulation_age=game.player.age + 3000,
             tribulation_count=0,
             birth_seed=game.seed)
+        from .npc_possessions import initialize_new
+        initialize_new(npc, game.seed)
         npcs.append(npc.to_dict())
     scene = dict(
         id=identity,

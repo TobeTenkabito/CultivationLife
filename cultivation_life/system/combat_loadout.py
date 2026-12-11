@@ -10,6 +10,7 @@ from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG, source_trait
 from .combat.contracts import CapabilitySource, Intervention
 from .combat.npc_lifecycle import read
 from .cultivation_ranks import npc_golden_light
+from .npc_gear import equipped_artifact
 
 
 BODY_WARDS = _content_definition(__name__, "BODY_WARDS")
@@ -31,7 +32,7 @@ def public_loadout(game, npc):
     if technique is None and key:
         definition = game.doctrine_state.get('definitions', {}).get(key.split(':manual:')[0], {})
         technique = next((t for t in definition.get('manuals', ()) if t['id'] == key), None)
-    artifact = ITEM_CATALOG.get(read(npc, 'combat_artifact_id'))
+    artifact = equipped_artifact(npc)
     return dict(main_technique_name=read(technique, 'name') if technique else None,
                 learned_techniques=public(game,npc),
                 combat_artifact_name=artifact.name if artifact else None)
@@ -81,17 +82,15 @@ def project_loadout(game, owner, source=None, *, player=False, tianji_artifacts=
         ward = 2 if golden_light(owner) else 1
         resistance = golden_light_resistance(owner)
     else:
-        key = read(owner, 'main_technique_id')
-        from .npc_techniques import resolve
-        technique = resolve(game,key)
-        if technique is None and key:
-            # Generated ids include the parent doctrine; direct lookup avoids
-            # traversing the 25-doctrine catalog for every combatant.
-            definition = game.doctrine_state.get('definitions', {}).get(key.split(':manual:')[0], {})
-            technique = next((t for t in definition.get('manuals', ()) if t['id'] == key), None)
-        worlds = read(technique, 'effective_worlds', ()) if technique else ()
-        techniques = [technique] if technique and read(owner, 'main_technique_level', 0) >= 1 and (not worlds or read(owner, 'world') in worlds) else []
-        artifact = ITEM_CATALOG.get(read(owner, 'combat_artifact_id'))
+        if read(owner, 'loadout_version'):
+            from .npc_possessions import fighting_books
+            techniques = list(fighting_books(owner, game))
+        else:
+            from .npc_techniques import resolve
+            technique = resolve(game, read(owner, 'main_technique_id'))
+            techniques = [technique] if (technique and read(owner, 'main_technique_level', 0) >= 1
+                                         and technique.active_in(read(owner, 'world'))) else []
+        artifact = equipped_artifact(owner)
         artifacts = [artifact] if artifact else []
         ward = 2 if npc_golden_light(owner) else 1
         resistance = 0.0
@@ -155,6 +154,9 @@ def project_attributes(owner, techniques, artifacts, *, player=False):
         return 1 if body_book is not None and entry is body_book else _tier(entry)
 
     def power(entry):
+        if isinstance(entry, Technique) and not player and read(owner, 'loadout_version'):
+            from ..rules import technique_scale
+            return entry.combat_bonus * technique_scale(entry)
         return read(entry, "combat_bonus", 0) or (read(entry,"actual_stats",{}) or {}).get("combat_power",0)
 
     for kind, entries in (("technique", permitted), ("artifact", artifacts)):
@@ -195,9 +197,13 @@ def npc_attribute_sources(attackers, defenders, sources):
         if npc.id in sources:
             continue
         book = TECHNIQUE_CATALOG.get(npc.main_technique_id)
-        artifact = ITEM_CATALOG.get(npc.combat_artifact_id)
-        if book or artifact or active(npc):
-            projection = project_attributes(npc, [book] if book and book.active_in(npc.world) else [],
+        artifact = equipped_artifact(npc)
+        books = [book] if book and book.active_in(npc.world) else []
+        if npc.loadout_version:
+            from .npc_possessions import fighting_books
+            books = list(fighting_books(npc))
+        if books or artifact or active(npc):
+            projection = project_attributes(npc, books,
                                             [artifact] if artifact else [])
             if projection["ward"] or projection["traits"] or has_attack_engraving(projection):
                 from ..trait_mechanics import combat_rules as trait_rules

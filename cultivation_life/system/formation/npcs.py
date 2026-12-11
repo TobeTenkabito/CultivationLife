@@ -67,7 +67,7 @@ def _ensure_npc_formations(deps: FormationNpcsDependencies, game: GameState) -> 
     # Calendar armies are absent from free-world encounter queries, but their
     # unique carried arrays must survive loading a page during the journey.
     from ...relationship_records import find_person
-    from ...person_assignments import deployment_assignment
+    from ...person_assignments import deployment_index
     for war in game.wars:
         if not war.get('strategic_war_id') or war.get('status') not in {'active','peace_ready','withdrawing'}:
             continue
@@ -86,9 +86,11 @@ def _ensure_npc_formations(deps: FormationNpcsDependencies, game: GameState) -> 
             str(definition.get("world", "human")), []
         ).append(definition)
     family_ids={n.id for n in game.family.npcs} if game.family else set()
+    material_pools = {}
+    deployments = deployment_index(game)
     for npc_id, npc in living.items():
         existing = game.npc_formations.get(npc_id)
-        assignment=deployment_assignment(game,npc_id)
+        assignment = deployments.get(npc_id)
         if assignment and assignment.get('war_id'):
             continue  # No free repairs or replacement of a deployed array.
         if (
@@ -114,11 +116,11 @@ def _ensure_npc_formations(deps: FormationNpcsDependencies, game: GameState) -> 
                 existing["last_maintenance_year"] = int(game.player.age)
                 changed = True
             continue
-        pool = [
-            row
-            for row in definitions_by_world.get(npc.world, [])
-            if int(row.get("tier", 1)) <= npc.realm_index + 2
-        ] or definitions_by_world.get(npc.world, [])
+        key = (npc.world, npc.realm_index)
+        if key not in material_pools:
+            materials = definitions_by_world.get(npc.world, [])
+            material_pools[key] = [row for row in materials if int(row.get("tier", 1)) <= npc.realm_index + 2] or materials
+        pool = material_pools[key]
         if not pool:
             continue
         rng = random.Random(

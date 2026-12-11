@@ -61,7 +61,8 @@ def instantiate_social(game: GameState, npc: SectNpc) -> None:
         return
     partner_id = f"partner_{npc.id}"
     npc.social_profile["companion_id"] = partner_id
-    if partner_id in game.notable_npcs:
+    from ..relationship_records import find_person
+    if find_person(game, partner_id, include_inactive=True) is not None:
         return
     partner = SectNpc(
         id=partner_id, name=hint["companion_name"], title=f"{npc.name}的道侣",
@@ -76,6 +77,8 @@ def instantiate_social(game: GameState, npc: SectNpc) -> None:
         game.spatial_state['instances'][instance].setdefault('npc_ids', []).append(partner.id)
     game.notable_npcs[partner_id] = partner
     initialize_native(partner, WORLD_SYSTEMS.get("transcendent_combat", {}), now=game.player.age)
+    from .npc_possessions import initialize_new
+    initialize_new(partner, game.seed)
 
 
 def migrate_fixed_couple(game: GameState) -> bool:

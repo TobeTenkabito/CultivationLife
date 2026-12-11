@@ -1472,9 +1472,9 @@ class GameEngine:
     def _encounter_person_name(race_id: str, rng: random.Random) -> str:
         return encounters._encounter_person_name(race_id, rng)
 
-    def _cache_encounter_target(self, game: GameState, target: dict[str, Any], rng: random.Random) -> None:
+    def _cache_encounter_target(self, game: GameState, target: dict[str, Any], rng: random.Random, *, personal=False) -> None:
         'Stage disposable strangers; promote only repeat/important characters.'
-        return encounters._cache_encounter_target(self._dependencies.encounters, game, target, rng)
+        return encounters._cache_encounter_target(self._dependencies.encounters, game, target, rng, personal=personal)
 
     def _would_enter_spirit_ranking(self, game: GameState, npc: SectNpc, power: float) -> bool:
         return encounters._would_enter_spirit_ranking(self._dependencies.encounters, game, npc, power)

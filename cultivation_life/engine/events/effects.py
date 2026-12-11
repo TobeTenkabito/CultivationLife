@@ -4,6 +4,7 @@ from ...npc_custody import is_free
 from ...relationship_records import RelationshipRecord
 from ...definition_data import definition as _content_definition
 from ...system.combat.npc_lifecycle import move_world
+from ...system.npc_system import perceived_power_text
 
 import copy
 import random
@@ -48,7 +49,12 @@ def _link_encounter_person(game, relation):
         if not scene or scene.get('kind') != game.player.world:
             raise ValueError('当前遭遇缺少有效空间实例')
         relation['location_id'] = scene.get('location_id') or game.player.location_id
+    from ...relationship_records import find_person
+    from ...system.npc_possessions import initialize_new
+    original = find_person(game, relation["id"], include_inactive=True)
     linked = game.link_relationship(relation)
+    if original is None:
+        initialize_new(game.relationship_npcs[linked["id"]], game.seed)
     if scene is not None:
         ids = scene.setdefault('npc_ids', [])
         if linked['id'] not in ids:
@@ -159,14 +165,14 @@ def _effect(deps: EffectDependencies, effect: dict[str, Any], game: GameState, p
         if rng.random() >= chance:
             return "ignored", "对方虽有不满，最终没有节外生枝。"
         target = deps._generate_cultivator_target(player, "心生贪念的修士", ACTIONS["slay"]["combat"], rng, game=game)
-        deps._cache_encounter_target(game, target, rng)
+        deps._cache_encounter_target(game, target, rng, personal=True)
         target["kill_karma"] = True
         target["action"] = "slay"
         ambush = deps._instantiate_event(deps.events_by_id["EVT_ENCOUNTER_AMBUSH_001"], game, rng)
         ambush["runtime"] = target
         ambush["body"] = (
             ambush["body"].replace("{target_realm}", str(target["target_realm_display"]))
-            .replace("{target_power}", f"{target['target_power']:.0f}")
+            .replace("{target_power}", perceived_power_text(target))
         )
         if len(target.get("members", [])) > 1:
             ambush["body"] += f" 对方共有{len(target['members'])}人，显示战力为小队合计值。"

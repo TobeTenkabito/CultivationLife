@@ -92,6 +92,8 @@ def bind_heavens(engine) -> HeavensDependencies:
             affinity=0, location_id=site.location_id, encountered_player=True,
             trait_state=game.next_npc_birth("visitor"))
         initialize_native(npc, WORLD_SYSTEMS.get('transcendent_combat', {}), now=game.player.age)
+        from ...system.npc_possessions import initialize_new
+        initialize_new(npc, game.seed)
         game.world_npcs[identity] = npc
 
     def person_available(game, identity):

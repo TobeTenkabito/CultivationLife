@@ -5,6 +5,25 @@ from ...models import SectNpc
 from ...content_registry import WORLD_SYSTEMS
 import copy
 from .dependencies import GuixuPresentationDependencies
+from .npcs import fixed_participant
+
+
+def public_actor(deps, game, actor, world):
+    row = copy.deepcopy(actor)
+    if actor.get("npc_id"):
+        npc = fixed_participant(game, actor, world)
+        if npc is None:
+            return None
+        seen = deps._npc_cultivation_perception(game, npc, True)
+        rating = seen["display_power"]
+        row.update(realm_name=seen["realm_name"], power=round(rating, 1) if rating is not None else None,
+                   realm_index=seen["realm_index"] if rating is not None else None,
+                   layer=seen["layer"] if rating is not None else None)
+    else:
+        shell = SectNpc("guixu-public-actor", actor.get("name", ""), "", actor["realm_index"], actor["layer"],
+                        game.player.age, None, world=world)
+        row["realm_name"] = deps._npc_realm_name(shell)
+    return row
 
 
 def _public_guixu(deps: GuixuPresentationDependencies, game: GameState) -> dict[str, Any]:
@@ -87,18 +106,13 @@ def _public_guixu(deps: GuixuPresentationDependencies, game: GameState) -> dict[
             "locked": layer["id"] == "secret" and not session.get("secret_unlocked"),
         } for layer in dungeon["layers"]]
         expedition_open = cycle.get("phase") == "open"
-        session["actors"] = ([
-            {
-                **copy.deepcopy(actor),
-                "realm_name": deps._npc_realm_name(SectNpc(
-                    "guixu-public-actor", str(actor.get("name", "")), "",
-                    int(actor.get("realm_index", 0)), int(actor.get("layer", 1)),
-                    game.player.age, None, world=dungeon["world"],
-                )),
-            }
-            for actor in cycle.get("roster", [])
-            if actor.get("layer_id") == session["layer_id"] and actor.get("status") in {"active", "recruited"}
-        ] if expedition_open else [])
+        session["actors"] = []
+        if expedition_open:
+            for actor in cycle.get("roster", []):
+                if actor.get("layer_id") == session["layer_id"] and actor.get("status") in {"active", "recruited"}:
+                    visible = public_actor(deps, game, actor, dungeon["world"])
+                    if visible is not None:
+                        session["actors"].append(visible)
         session["treasures"] = ([
             row for row in next(item for item in rows if item["id"] == dungeon["id"])["round_entries"]
             if row["layer_id"] == session["layer_id"] and row["resolution"] in {"unclaimed", "held"}

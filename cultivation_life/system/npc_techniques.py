@@ -11,10 +11,14 @@ def levels(npc):
     return normalize(read(npc,'technique_levels',{}),read(npc,'main_technique_id'),read(npc,'main_technique_level',1),read(npc,'family_traits',{}))
 
 
-def resolve(game, identity):
-    t=TECHNIQUE_CATALOG.get(identity)
-    if t:
-        return copy.deepcopy(t)
+def _fixed_template(identity):
+    if identity and identity.startswith('NPC1T_'):
+        from .npc_gear import manual_template
+        return manual_template(identity)
+    return TECHNIQUE_CATALOG.get(identity)
+
+
+def _local_book(game, identity):
     library=getattr(game,'authored_techniques',{})
     row=library.get('own',{}).get(identity) or library.get('inherited',{}).get(identity)
     if row:
@@ -24,6 +28,11 @@ def resolve(game, identity):
     return Technique(**copy.deepcopy(row)) if row else None
 
 
+def resolve(game, identity):
+    template = _fixed_template(identity)
+    return copy.deepcopy(template) if template else _local_book(game, identity)
+
+
 def learn(npc, book, level=1, slot=None):
     from ..authored_technique_schema import integer
     integer(level,1,9,'人物功法等级')
@@ -31,7 +40,12 @@ def learn(npc, book, level=1, slot=None):
                              or not can_practice_technique(npc, book)):
         raise ValueError('人物境界、灵根或功法类别不满足斗法配置')
     facts=levels(npc)
-    if level == 9 and facts.get(book.id, 0) < 9:
+    if book.id.startswith("NPC1T_") and level > facts.get(book.id, 0):
+        from ..rules import settle_technique_trait
+        learned = copy.copy(book)
+        learned.level = level
+        settle_technique_trait(npc, learned)
+    elif level == 9 and facts.get(book.id, 0) < 9:
         from ..traits import mastery
         mastery(npc, book.id)
     facts[book.id]=max(facts.get(book.id,1),level)
@@ -100,6 +114,6 @@ def public(game,npc):
     facts=levels(npc)
     rows=[]
     for identity,level in facts.items():
-        t=resolve(game,identity)
+        t = _fixed_template(identity) or _local_book(game, identity)
         if t:rows.append(dict(id=identity,name=t.name,level=level))
     return rows

@@ -243,11 +243,15 @@ def create_game(
     game.sects = deps._new_sects()
     game.world_npcs = deps._new_world_npcs()
     for npc in [*game.world_npcs.values(), *(n for sect in game.sects.values() for n in sect.npcs)]:
-        npc.trait_state = birth(actual_seed, npc.id)
+        if not npc.trait_state:
+            npc.trait_state = birth(actual_seed, npc.id)
     deps._ensure_sects(game)
     from ...system.asura_court import ensure as ensure_asura_court
     ensure_asura_court(game)
     deps._ensure_world_npcs(game)
+    from ...system.npc_possessions import initialize_new
+    for npc in [*game.world_npcs.values(), *(n for sect in game.sects.values() for n in sect.npcs)]:
+        initialize_new(npc, actual_seed)
     deps._ensure_npc_formations(game)
     deps._ensure_sage_state(game)
     deps._ensure_guixu_state(game)

@@ -216,19 +216,27 @@ def test_seed_binds_player_fixed_people_and_generated_encounters(tmp_path):
     assert traits.active(first.player)
     fixed = set(first.world_npcs) & set(second.world_npcs)
     assert any(traits.active(first.world_npcs[key]) for key in fixed)
+    def expected_with_study(npc, birth_key):
+        from cultivation_life.system.npc_possessions import settle_study
+        copy_of_person = copy.copy(npc)
+        copy_of_person.trait_state = traits.birth(seed, birth_key)
+        settle_study(copy_of_person)
+        return copy_of_person.trait_state
+
     for key in fixed:
-        assert first.world_npcs[key].trait_state == second.world_npcs[key].trait_state == traits.birth(seed, key)
+        npc = first.world_npcs[key]
+        assert npc.trait_state == second.world_npcs[key].trait_state == expected_with_study(npc, key)
 
     from cultivation_life.system.tutorial_mentorship import MENTOR_STEP, mentor_action
     first.player.tutorial_state.update(enabled=True, step=MENTOR_STEP)
     first.pending_event = None
     mentor_action(engine, first, "offer_mentor")
     mentor = first.notable_npcs[first.player.tutorial_state["mentor_id"]]
-    assert mentor.trait_state == traits.birth(seed, "tutorial_mentor")
+    assert mentor.trait_state == expected_with_study(mentor, "tutorial_mentor")
     engine._ensure_merchant(first)
     offices = [office["leader"] for alliance in first.merchant_state["worlds"]["human"]
                for office in alliance["offices"]]
-    assert offices and all(npc["trait_state"] == traits.birth(seed, npc["id"]) for npc in offices)
+    assert offices and all(npc["trait_state"] == expected_with_study(SectNpc.from_dict(npc), npc["id"]) for npc in offices)
 
     first_npc = encounter(first, 7)
     second_npc = encounter(second, 19)
@@ -248,10 +256,13 @@ def test_seed_binds_player_fixed_people_and_generated_encounters(tmp_path):
     assert first.npc_birth_counts["encounter"] == 1
     assert encounter(first, 31).trait_state == encounter(second, 41).trait_state == traits.birth(seed, "generated/encounter/1")
 
-    fixed_key = next(key for key in fixed if traits.active(first.world_npcs[key]))
+    fixed_key = max(sorted(fixed), key=lambda key: len(traits.active(first.world_npcs[key])))
     fixed_person = first.world_npcs.pop(fixed_key)
-    traits.wash(fixed_person, next(iter(traits.active(fixed_person))))
+    remaining = copy.deepcopy(traits.active(fixed_person))
+    washed = next(iter(remaining))
+    del remaining[washed]
+    traits.wash(fixed_person, washed)
     first.inactive_npcs[fixed_key] = fixed_person
     engine._ensure_world_npcs(first)
     assert fixed_key not in first.world_npcs
-    assert not traits.active(first.inactive_npcs[fixed_key])
+    assert traits.active(first.inactive_npcs[fixed_key]) == remaining

@@ -7,13 +7,11 @@ from ...system.cultivation_policy import ordinary_upper
 from ...system.combat.npc_lifecycle import initialize_native
 
 import random
-from functools import lru_cache
+from ...system.npc_possessions import faction_path as _random_npc_path, select_treasure as _select_npc_treasure
 from typing import Any
 from ...content_registry import (
     FACTION_SYSTEMS,
     GUIXU_EXCLUSIVE_TECHNIQUE_IDS,
-    ITEM_CATALOG,
-    MARKET_GOODS,
     PATH_NAMES,
     REALMS,
     RACE_DEFINITIONS,
@@ -22,7 +20,7 @@ from ...content_registry import (
     WORLD_SYSTEMS,
 )
 from ...models import GameState, HistoryRecord, Player, SectNpc, SectState
-from ...system.npc_system import npc_breakthrough_chance, npc_combat_power
+from ...system.npc_system import npc_breakthrough_chance
 from ...system.race_faction_directory import unformed_factions, adopt_support
 from ...rules import can_practice_technique, expected_combat_power, divine_sense_level
 from ..dependencies import NpcClassDependencies, NpcDependencies
@@ -31,43 +29,9 @@ from ..dependencies import NpcClassDependencies, NpcDependencies
 FACTION_NAMES = _content_definition(__name__, "FACTION_NAMES")
 
 
-@lru_cache(maxsize=1)
-def _treasure_pools(goods_identity: int, items_identity: int) -> tuple:
-    """Catalogues are fixed for a process; replacement invalidates the index."""
-    pools = {}
-    worlds = set()
-    for row in MARKET_GOODS:
-        world = str(row.get("world", "human"))
-        worlds.add(world)
-        if row["kind"] != "item" or {"currency", "root_manual"} & set(ITEM_CATALOG[row["content_id"]].tags):
-            continue
-        pools.setdefault((world, int(row["tier"])), []).append(row)
-    return worlds, {key: tuple(str(row["content_id"]) for row in sorted(rows, key=lambda row: int(row["price"]), reverse=True)[:4])
-                    for key, rows in pools.items()}
-
-
-def _select_npc_treasure(npc: SectNpc, rng: random.Random) -> str | None:
-    if npc.world in {'lost', 'rift'}:
-        return None
-    tier = max(1, min(8, npc.realm_index))
-    market_worlds, pools = _treasure_pools(id(MARKET_GOODS), id(ITEM_CATALOG))
-    world = npc.world if npc.world in market_worlds else ("spirit" if npc.realm_index >= 6 else "human")
-    candidates = pools.get((world, tier), ())
-    if not candidates:
-        return None
-    return rng.choice(candidates)
-
-
 def _npc_power(deps: NpcDependencies, npc: SectNpc) -> float:
-    from ...system.npc_techniques import family_combat_bonus
-    if (npc.body_training is None or npc.divine_sense_rank is None
-            or (npc.realm_index >= 10 and (npc.immortal_body_level <= 0 or npc.body_training < 100))):
-        from ...system.cultivation_ranks import ensure_npc
-        ensure_npc(npc)
-    treasure = ITEM_CATALOG.get(npc.treasure_item_id or "")
-    return npc_combat_power(
-        npc, expected_combat_power, deps._npc_root_efficiency(npc.spirit_root), treasure
-    ) * max(0.1, float(getattr(npc, "combat_factor", 1.0))) * max(0.35, 1 - int(getattr(npc, "wounds", 0)) * 0.15) + family_combat_bonus(npc)
+    from ...system.npc_strength import power
+    return power(npc, root_efficiency=deps._npc_root_efficiency(npc.spirit_root))
 
 
 def _npc_breakthrough_probability(deps: NpcDependencies, npc: SectNpc) -> float:
@@ -128,20 +92,6 @@ def _find_npc(deps: NpcDependencies, game: GameState, npc_id: str) -> SectNpc | 
     if npc_id in game.notable_npcs:
         return game.notable_npcs[npc_id]
     return next((npc for sect in game.sects.values() for npc in sect.npcs if npc.id == npc_id), None)
-
-
-def _random_npc_path(faction_id: str, rng: random.Random) -> str:
-    weights = FACTION_SYSTEMS["npc_path_distribution"].get(
-        faction_id, {"dao": 0.55, "confucian": 0.15, "buddhist": 0.10, "demonic": 0.10, "ghost": 0.05, "monster": 0.05},
-    )
-    roll = rng.random()
-    selected = next(reversed(weights))
-    for path, weight in weights.items():
-        roll -= float(weight)
-        if roll <= 0:
-            selected = path
-            break
-    return selected
 
 
 def _random_npc_root(realm_index: int, rng: random.Random) -> str:
@@ -333,11 +283,12 @@ def _maybe_notorious_npc_killing(deps: NpcDependencies, game: GameState, rng: ra
 def _all_world_npcs(game: GameState) -> list[SectNpc]:
     from ...regional_context import region
     from ...spatial_people import people, instance_of
-    from ...person_assignments import in_transit
+    from ...person_assignments import assignment_index, travelling
     if game.player.world in {'lost', 'rift'} and region(game) is None:
         return people(game)
+    assignments = assignment_index(game)
     return [npc for npc in [*game.world_npcs.values(), *game.notable_npcs.values(), *(npc for sect in game.sects.values() for npc in sect.npcs)]
-            if not instance_of(game, npc.id) and not in_transit(game, npc.id)]
+            if not instance_of(game, npc.id) and not travelling(assignments.get(npc.id))]
 
 
 def _npc_lethal_chance(world: str, realm_index: int, context: str) -> float:
@@ -397,6 +348,8 @@ def _maybe_npc_found_power(deps: NpcDependencies, game: GameState, rng: random.R
         spirit_root=deps._random_npc_root(realm_index, rng), path=rng.choice(list(PATH_NAMES)),
         race=race, world=world, faction_id=sect_id, affinity=0,
         trait_state=game.next_npc_birth("faction_founder"))
+    from ...system.npc_possessions import initialize_new
+    initialize_new(founder, game.seed)
     founder.lifespan = deps._scale_npc_lifespan(founder.lifespan, founder.path, founder.age)
     sect = SectState(
         sect_id, power_name, world, [founder], f"由{founder_name}自行建立的{'修仙家族' if kind == 'family' else '宗门'}。",
@@ -407,7 +360,8 @@ def _maybe_npc_found_power(deps: NpcDependencies, game: GameState, rng: random.R
     for _ in range(2):
         newcomer = deps._recruit_sect_npc(sect, game.player.age, rng)
         if newcomer is not None:
-            newcomer.trait_state = game.next_npc_birth("sect_recruit")
+            from ...system.npc_possessions import finalize_recruit
+            finalize_recruit(game, newcomer)
     from ...system.faction_geography import faction_site
     site = faction_site(sect)
     for member in sect.npcs:
@@ -719,8 +673,9 @@ def _recruit_sect_npc(deps: NpcDependencies, sect: SectState, world_age: int, rn
     race = "human"
     if race_pool is not None:
         race = rng.choice(race_pool)
+    identity = f"{sect.id}_recruit_{world_age}_{len(sect.npcs)}_{rng.getrandbits(96):024x}"
     npc = SectNpc(
-        id=f"{sect.id}_recruit_{world_age}_{len(sect.npcs)}", name=name, title=title,
+        id=identity, name=name, title=title,
         realm_index=realm_index, layer=layer, age=age, lifespan=lifespan,
         spirit_root=deps._random_npc_root(realm_index, rng),
         path=path, race=race, world=sect.world,
@@ -733,6 +688,8 @@ def _recruit_sect_npc(deps: NpcDependencies, sect: SectState, world_age: int, rn
     # Admission is at the authoritative faction site, not the player's location.
     npc.faction_id = sect.id
     npc.location_id = sect.location_id
-    sect.npcs.append(npc)
     initialize_native(npc, WORLD_SYSTEMS.get("transcendent_combat", {}), now=world_age)
+    from ...system.npc_possessions import initialize
+    initialize(npc, rng)
+    sect.npcs.append(npc)
     return npc

@@ -88,13 +88,29 @@ def _encounter_person_name(race_id: str, rng: random.Random) -> str:
     return base if race_id == "human" else f"{RACE_DEFINITIONS.get(race_id, {'name': race_id})['name']}·{base}"
 
 
-def _cache_encounter_target(deps: EncounterDependencies, game: GameState, target: dict[str, Any], rng: random.Random) -> None:
+def _record_personal_power(deps, game, target, member, npc, index):
+    seen = deps._npc_cultivation_perception(game, npc, True)
+    member["power"] = deps._npc_power(npc)
+    member["display_power"] = seen["display_power"] if seen["display_power"] is not None else member["power"]
+    if seen["display_power"] is None:
+        target["power_obscured"] = True
+    if index == 0:
+        target.update(target_realm_display=seen["realm_name"], target_realm_visible=seen["realm_name"] != "无法看清")
+
+
+def _cache_encounter_target(deps: EncounterDependencies, game: GameState, target: dict[str, Any], rng: random.Random,
+                           *, personal=False) -> None:
     """Stage disposable strangers; promote only repeat/important characters."""
     if target.get("combat_type") != "cultivator":
         return
     cache_limit = int(RACE_SYSTEMS.get("diplomacy", {}).get("encounter_cache_limit", 36))
     for index, member in enumerate(target.get("members", [])):
         if member.get("npc_id"):
+            if personal:
+                from ...relationship_records import find_person
+                original = find_person(game, member["npc_id"])
+                if original is not None:
+                    _record_personal_power(deps, game, target, member, original, index)
             continue
         realm_index = int(member["realm_index"])
         layer = int(member["layer"])
@@ -106,7 +122,7 @@ def _cache_encounter_target(deps: EncounterDependencies, game: GameState, target
         age = rng.randint(*age_ranges.get(realm_index, (18, 70)))
         span = REALMS[realm_index].lifespan
         lifespan = max(age + 1, rng.randint(*span)) if span else None
-        npc_id = f"encounter_{game.player.world}_{uuid.uuid4().hex[:12]}"
+        npc_id = f"encounter_{game.player.world}_{uuid.uuid4().hex}"
         name = deps._encounter_person_name(race_id, rng)
         npc = SectNpc(
             npc_id, name, str(target.get("target_name", "偶遇修士")) if index == 0 else "同行修士",
@@ -129,8 +145,14 @@ def _cache_encounter_target(deps: EncounterDependencies, game: GameState, target
             npc.concealed_layer = int(target.get("npc_concealed_layer") or 1)
         npc.lifespan = deps._scale_npc_lifespan(npc.lifespan, npc.path, npc.age)
         npc.treasure_item_id = deps._select_npc_treasure(npc, rng)
-        base_power = max(1.0, deps._npc_power(npc))
-        npc.combat_factor = max(0.1, float(member["power"]) / base_power)
+        if personal:
+            from ...system.npc_possessions import initialize, settle_study
+            initialize(npc, rng)
+            settle_study(npc)
+            _record_personal_power(deps, game, target, member, npc, index)
+        else:
+            base_power = max(1.0, deps._npc_power(npc))
+            npc.combat_factor = max(0.1, float(member["power"]) / base_power)
         member.update(
             name=name, npc_id=npc_id, treasure_item_id=npc.treasure_item_id, path=npc.path,
             age=npc.age, lifespan=npc.lifespan, spirit_root=npc.spirit_root,
@@ -155,6 +177,10 @@ def _cache_encounter_target(deps: EncounterDependencies, game: GameState, target
             target_name=primary["name"], npc_id=primary.get("npc_id"),
             treasure_item_id=primary.get("treasure_item_id"), primary_power=primary["power"],
         )
+        if personal:
+            target["personal_encounter"] = True
+            target["target_power"] = npc_team_combat_power(m["power"] for m in target["members"])
+            target["target_power_display"] = npc_team_combat_power(m.get("display_power", m["power"]) for m in target["members"])
 
 
 def _would_enter_spirit_ranking(deps: EncounterDependencies, game: GameState, npc: SectNpc, power: float) -> bool:
@@ -179,12 +205,17 @@ def _promote_cached_npc(deps: EncounterDependencies, game: GameState, npc_id: st
     from ...system.npc_social import instantiate_social
     if npc_id in game.inactive_npcs:
         return None
+    from ...relationship_records import find_person
+    npc = find_person(game, npc_id, include_inactive=True)
+    if npc is not None:
+        game.encounter_npc_cache[:] = [row for row in game.encounter_npc_cache if row.get("id") != npc_id]
+        if npc.alive and npc.roster_state == 'active':
+            instantiate_social(game, npc)
+            return npc
+        return None
     entry = next((row for row in game.encounter_npc_cache if row.get("id") == npc_id), None)
     if not entry:
-        npc = game.notable_npcs.get(npc_id)
-        if npc:
-            instantiate_social(game, npc)
-        return npc
+        return None
     npc = SectNpc.from_dict(entry["npc"])
     npc.age += max(0, game.player.age - int(entry.get("last_seen_age", game.player.age)))
     game.notable_npcs[npc.id] = npc

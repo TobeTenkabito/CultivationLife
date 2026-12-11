@@ -236,6 +236,10 @@ def _public_personal_relations(deps: CharacterViewDependencies, game: GameState)
 
 
 def _relationship_combat_power(deps: CharacterViewDependencies, relation: dict[str, Any]) -> float:
+    if relation.get("loadout_version"):
+        from ...relationship_schema import person_seed
+        owner = getattr(relation, "person", None) or SectNpc.from_dict(person_seed(relation))
+        return round(deps._npc_power(owner), 1)
     shell = SectNpc(
         str(relation.get("id", "relation")), str(relation.get("name", "无名")), "",
         int(relation.get("realm_index", 0)), int(relation.get("layer", 1)),

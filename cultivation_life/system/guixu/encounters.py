@@ -5,6 +5,7 @@ from ...models import HistoryRecord
 import copy
 import random
 from .dependencies import GuixuEncountersDependencies
+from .npcs import actor_power
 
 
 def _maybe_guixu_npc_threat(
@@ -101,19 +102,25 @@ def _guixu_fight(
     session: dict[str, Any], actor: dict[str, Any], rng: random.Random,
     *, player_defending: bool = False, enemy_first_round: bool = False,
 ) -> tuple[str, str]:
+    primary_power = actor_power(game, actor, dungeon["world"])
+    if primary_power is None:
+        return "escaped", f"{actor['name']}已不在此地。"
     allies = []
     for ally_id in session.get("recruited_actor_ids", []):
         ally = next((row for row in cycle.get("roster", []) if row["actor_id"] == ally_id), None)
         if ally and ally.get("status") == "recruited":
+            ally_power = actor_power(game, ally, dungeon["world"])
+            if ally_power is None:
+                continue
             allies.append({
-                "name": ally["name"], "power_ratio": float(ally["power"]) / max(1.0, float(actor["power"])),
+                "name": ally["name"], "power_ratio": ally_power / max(1.0, primary_power),
                 "realm_offset": int(ally["realm_index"]) - game.player.realm_index,
             })
     target = {
         "enemy_first_round": enemy_first_round,
         "player_defending": player_defending,
-        "target_name": actor["name"], "target_power": float(actor["power"]),
-        "primary_power": float(actor["power"]), "target_realm_index": int(actor["realm_index"]),
+        "target_name": actor["name"], "target_power": primary_power,
+        "primary_power": primary_power, "target_realm_index": int(actor["realm_index"]),
         "target_layer": int(actor["layer"]), "combat_type": "cultivator", "action": "slay",
         "npc_id": actor.get("npc_id") or actor["actor_id"], "kill_karma": True,
         "non_story_combat": True, "player_allies": allies,
@@ -127,11 +134,15 @@ def _guixu_fight(
     }
     team = deps._guixu_active_team(cycle, actor)
     if len(team) > 1:
-        target["members"] = [{"name": row["name"], "power": float(row["power"]),
-                              "realm_index": int(row["realm_index"]), "layer": int(row["layer"]),
-                              "npc_id": row.get("npc_id") or row["actor_id"], "actor_id": row["actor_id"]}
-                             for row in team]
-        target["target_power"] = sum(float(row["power"]) for row in team)
+        members = []
+        for row in team:
+            rating = primary_power if row is actor else actor_power(game, row, dungeon["world"])
+            if rating is not None:
+                members.append({"name": row["name"], "power": rating, "realm_index": int(row["realm_index"]),
+                                "layer": int(row["layer"]), "npc_id": row.get("npc_id") or row["actor_id"],
+                                "actor_id": row["actor_id"]})
+        target["members"] = members
+        target["target_power"] = sum(member["power"] for member in members)
     result, summary = deps._combat(game, target, True, rng)
     if result == "killed":
         killed_id = target.get("killed_member", {}).get("actor_id")

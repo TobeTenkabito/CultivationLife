@@ -194,13 +194,14 @@ def advance_member(game,entity,npc):
         transfer_value(game,source,depot.treasury(game,entity),price,'门人研习绝学缴纳玉简费用')
         organizations.register(game,depot.owner_kind(game,entity),entity.id,entity.world)['income']+=price
     levels[identity]=level+1
-    current=TECHNIQUE_CATALOG.get(npc.main_technique_id)
+    from .npc_gear import manual
+    current=TECHNIQUE_CATALOG.get(npc.main_technique_id) or manual(npc.main_technique_id)
     body=npc.body_training or 0
     native_power=bool(npc.transcendence and npc.transcendence.get('conversion',0)>0)
     if t.category=='spiritual' and body>=t.required_body_training and (not t.requires_immortal_power or native_power) and (not current or t.combat_bonus>=current.combat_bonus):
         from .npc_techniques import learn
         learn(npc,t,level+1,'main')
-    if body>=t.required_body_training and (not t.requires_immortal_power or native_power):
+    if not npc.loadout_version and body>=t.required_body_training and (not t.requires_immortal_power or native_power):
         learned=copy.copy(t);learned.level=level+1
         bonus=max(0.,learned.combat_bonus*technique_scale(learned))
         # One best contribution per category; replacing a book never stacks it.

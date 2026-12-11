@@ -31,6 +31,12 @@ def party_combat_power(leader_power: float, companion_powers: Iterable[float]) -
     return round(max(0.0, float(leader_power)) + sum(companions) * coefficient, 1)
 
 
+def perceived_power_text(target):
+    if target.get("power_obscured"):
+        return "难以估量"
+    return f"{target.get('target_power_display', target['target_power']):.0f}"
+
+
 def npc_team_combat_power(member_powers: Iterable[float]) -> float:
     powers = sorted((max(0.0, float(value)) for value in member_powers), reverse=True)[:3]
     if not powers:

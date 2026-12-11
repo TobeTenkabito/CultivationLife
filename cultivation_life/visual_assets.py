@@ -14,6 +14,7 @@ class _CatalogContext:
     # Static declarations only. Never retain a player, eligibility or game state.
     catalogs: dict = field(default_factory=dict)
     skin_forms: dict = field(default_factory=dict)
+    manifests: dict = field(default_factory=dict)
 
 
 _catalog_context = ContextVar('visual_catalog_context', default=None)
@@ -47,6 +48,15 @@ def catalog(root: Path):
 @lru_cache(maxsize=32)
 def _extension_registry(path, modified, size):
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def _manifest(path):
+    context = catalog_context()
+    if context is None:
+        return json.loads(path.read_text(encoding='utf-8'))
+    if path not in context.manifests:
+        context.manifests[path] = json.loads(path.read_text(encoding='utf-8'))
+    return context.manifests[path]
 
 
 def public_catalog(root: Path, extensions, extension_root=None):
@@ -84,7 +94,7 @@ def _build_public_catalog(root, loaded, extension_root):
     # A package cannot replace core assets or register another package's URL.
     for manifest in sorted(((extension_root or root)/'dlc').glob('*/manifest.json')):
         try:
-            package = json.loads(manifest.read_text(encoding='utf-8'))
+            package = _manifest(manifest)
             owner = package.get('id')
             if owner not in loaded or not package.get('visual_registry'):
                 continue
@@ -114,7 +124,7 @@ def extension_asset(root: Path, extension_root: Path, extensions, url: str):
         raise NotFoundError('素材未安装或未启用')
     _,_,package_id,relative = url.split('/',3)
     for manifest in (extension_root/'dlc').glob('*/manifest.json'):
-        if json.loads(manifest.read_text(encoding='utf-8')).get('id') != package_id:
+        if _manifest(manifest).get('id') != package_id:
             continue
         base = (manifest.parent/'assets').resolve()
         target = (base/relative).resolve()

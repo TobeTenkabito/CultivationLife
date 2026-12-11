@@ -56,6 +56,8 @@ def create_faction(deps: FactionActionDependencies, game_id: str, name: str) -> 
         npc.treasure_item_id = deps._select_npc_treasure(npc, rng)
         if can_enter_faction(sect, npc):
             initialize_native(npc, WORLD_SYSTEMS.get("transcendent_combat", {}), now=player.age)
+            from ...system.npc_possessions import initialize_new
+            initialize_new(npc, game.seed)
             sect.npcs.append(npc)
     game.sects[sect_id] = sect
     player.faction_id = sect_id
@@ -90,12 +92,12 @@ def create_family(deps: FactionActionDependencies, game_id: str, name: str) -> d
         raise ValueError("当前状态无法建立家族")
     if game.family and not game.family.extinct:
         raise ValueError("你已经建立修仙家族")
-    independent = {npc.id:npc for sect in game.sects.values() for npc in sect.npcs}
-    independent.update(game.notable_npcs)
-    independent.update(game.inactive_npcs)
+    from ...relationship_records import find_person
+    from ...system.family_system import register_descendant
     for child in player.offspring:
-        if child.get('id') in independent:
-            child.update(independent[child['id']].to_dict())
+        existing = find_person(game, child['id'], include_inactive=True)
+        if existing is not None:
+            child.update(existing.to_dict())
     heirs = [child for child in player.offspring if is_free(child) and child.get("cultivation_started")
              and child.get("world") == player.world and not child.get("family_traits", {}).get("expelled")]
     if not heirs:
@@ -117,25 +119,7 @@ def create_family(deps: FactionActionDependencies, game_id: str, name: str) -> d
     if not heirs:
         raise ValueError("后代尚不能进入此地，请到无境界限制的地图建立家族")
     for child in heirs:
-        existing = independent.get(child['id'])
-        if existing:
-            # Keep one simulated NPC while the sect reads dual membership through _sect_members.
-            for sect in game.sects.values():
-                sect.npcs[:] = [member for member in sect.npcs if member.id != existing.id]
-            game.notable_npcs.pop(existing.id, None)
-            family.npcs.append(existing)
-            continue
-        root = str(child.get("spirit_root", "none"))
-        npc = SectNpc(
-            str(child["id"]), str(child["name"]), "嫡系后人", int(child.get("realm_index", 1)),
-            int(child.get("layer", 1)), int(child.get("age", 8)), child.get("lifespan"),
-            spirit_root=root, path=str(child.get("path", family.path)), race=player.race,
-            world=player.world, affinity=60.0,
-            gender=str(child.get("gender") or deps._stable_gender(str(child.get("id", "")))),
-            family_traits=dict(child.get("family_traits", {})),
-            family_combat_bonus=float(child.get("family_combat_bonus", 0)),
-            transcendence=deepcopy(child.get("transcendence")), trait_state=child.get("trait_state", {}))
-        family.npcs.append(npc)
+        register_descendant(game, family, child)
     game.family = family
     game.family_state = {}
     game.history.append(HistoryRecord(

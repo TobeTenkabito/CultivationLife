@@ -47,12 +47,11 @@ def available_sources(game, owner):
     record = state(owner)
     result = {book: MASTERY[book] for book, level in books.items()
               if level == 9 and book in MASTERY and book not in record.get("mastery", {})}
-    if owner is game.player:
-        for book, level in books.items():
-            if book not in record.get("mastery", {}) and book not in MASTERY:
-                recipe = source_trait("technique", book)
-                if recipe and level >= recipe.threshold:
-                    result[book] = recipe.key
+    for book, level in books.items():
+        if (owner is game.player or book.startswith("NPC1T_")) and book not in record.get("mastery", {}) and book not in MASTERY:
+            recipe = source_trait("technique", book)
+            if recipe and level >= recipe.threshold:
+                result[book] = recipe.key
     for item in sorted(items.intersection(ARTIFACT_TRAITS)):
         result["artifact:" + item] = ARTIFACT_TRAITS[item]
     return result
@@ -91,7 +90,11 @@ def study(game, owner, source):
         success = grant(record, key, source)
     elif decode(key):
         from ..rules import settle_technique_trait
-        book = next(b for b in owner.known_techniques if b.id == source)
+        if owner is game.player:
+            book = next(b for b in owner.known_techniques if b.id == source)
+        else:
+            book = resolve(game, source)
+            book.level = levels(owner)[source]
         success = grant({"owned": copy.deepcopy(record.get("owned", {}))}, key, source) and settle_technique_trait(owner, book)
     else:
         # Book mastery also records blocked milestones during normal training. An explicit

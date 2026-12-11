@@ -14,6 +14,7 @@ from ..content_registry import (
     WORLD_SYSTEMS,
 )
 from ..traits import birth
+from ..system.npc_possessions import initialize_new
 from ..relationship_records import find_person
 from ..models import GameState, HistoryRecord, Player, SectNpc, SectState
 from .engine_constants import LEGACY_TRUE_DEMON_RACE_MAP
@@ -49,7 +50,9 @@ def _ensure_sects(deps: WorldRuntimeDependencies, game: GameState) -> None:
     if game.world_rules_version < 2:
         for sect in fresh.values():
             for npc in sect.npcs:
-                npc.trait_state = birth(game.seed, npc.id)
+                if not npc.trait_state:
+                    npc.trait_state = birth(game.seed, npc.id)
+                initialize_new(npc, game.seed)
         game.sects = fresh
         game.world_rules_version = 6
     rosters = [*game.sects.values(), *([game.family] if game.family else [])]
@@ -66,7 +69,9 @@ def _ensure_sects(deps: WorldRuntimeDependencies, game: GameState) -> None:
         if sect_id not in game.sects:
             new_sect.npcs = [npc for npc in new_sect.npcs if npc.id not in known_ids]
             for npc in new_sect.npcs:
-                npc.trait_state = birth(game.seed, npc.id)
+                if not npc.trait_state:
+                    npc.trait_state = birth(game.seed, npc.id)
+                initialize_new(npc, game.seed)
             game.sects[sect_id] = new_sect
             known_ids.update(npc.id for npc in new_sect.npcs)
             continue
@@ -82,7 +87,9 @@ def _ensure_sects(deps: WorldRuntimeDependencies, game: GameState) -> None:
         game.sects[sect_id].npcs = [npc for npc in game.sects[sect_id].npcs if npc.id not in relocated]
         missing = [npc for npc in new_sect.npcs if npc.id not in known_ids]
         for npc in missing:
-            npc.trait_state = birth(game.seed, npc.id)
+            if not npc.trait_state:
+                npc.trait_state = birth(game.seed, npc.id)
+            initialize_new(npc, game.seed)
         game.sects[sect_id].npcs.extend(missing)
         known_ids.update(npc.id for npc in missing)
         templates = {npc.id: npc for npc in new_sect.npcs}
@@ -180,7 +187,9 @@ def _ensure_world_npcs(deps: WorldRuntimeDependencies, game: GameState) -> bool:
         if npc_id not in game.world_npcs:
             if find_person(game, npc_id, include_inactive=True) is not None:
                 continue
-            npc.trait_state = birth(game.seed, npc.id)
+            if not npc.trait_state:
+                npc.trait_state = birth(game.seed, npc.id)
+            initialize_new(npc, game.seed)
             game.world_npcs[npc_id] = npc
             changed = True
         current = game.world_npcs[npc_id]
