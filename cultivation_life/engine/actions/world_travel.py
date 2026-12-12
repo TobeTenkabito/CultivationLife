@@ -236,7 +236,7 @@ def begin_spirit_crossing(deps: WorldTravelDependencies, game_id: str) -> dict[s
         game.pending_event["body"] = str(game.pending_event.get("body", "")).replace("灵界", destination_name)
     game.history.append(HistoryRecord(
         "SYS_SPIRIT_CROSSING_BEGIN", 1, player.age, "破界之举", None, "started",
-        f"你已锁定空间乱流，踏出后便再无回头路。偷渡{destination_name}的机会只有这一次。"
+        f"你已锁定空间乱流。偷渡{destination_name}只有一次机会，踏入后无法折返。"
         + (f" {companion['name']}接受了你的邀请，将与你共同闯过界壁。" if companion_selected else "")
         + (f" 你还邀上了{len(player.joint_friend_crossing)}位同境队友；他们没有道侣契约庇护，极可能陨落。" if player.joint_friend_crossing else ""),
         {"spirit_realm_attempted": [False, True]}, ["system", "ascension", "milestone"],

@@ -43,7 +43,7 @@ def command(game,row,op,p):
         eligible=[n['id'] for n in rules.eligible_people(game,row)]
         signatures=council.cosign([dict(key=c['id'],category='supply',urgency=80,budget=0,reason='')],eligible,'supply',0)
         c['participants']+=signatures.get(c['id'],[])[:3]
-        if len(c['participants'])<3:raise ValueError('须有至少两名原址自由修士联署，不能虚构派系代表')
+        if len(c['participants'])<3:raise ValueError('请找至少两名身在当地、行动自由的修士联署')
         text='原工程与守备缺口已形成具名联合请款，可亲赴王庭呈议。'
     elif op=='pressure_decide':
         c=active_case(row,p,'pressure');k=royal_audience(game)
@@ -98,7 +98,7 @@ def command(game,row,op,p):
         if n not in {entry['id'] for entry in rules.eligible_people(game,row)} and n!=c['reviewer']:raise ValueError('原调查人不具备本地公职资格')
         c.update(reviewer=n,stage='reviewing',last_tick=game.player.age)
         c['facts']['review_source']=row['wallet']
-        text='原调查人开始逐年查账；真实在场工时与劳务按原公款支付，失效暂停。'
+        text='查账开始后，每年从公款中按到场工时支付报酬。调查人失去资格时暂停查账。'
     elif op=='defend':
         c=active_case(row,p,'audit')
         if not rules.local(game,row):raise ValueError('须在原案所在地申辩')
@@ -130,7 +130,7 @@ def command(game,row,op,p):
 
 def verdict(game,row,c):
     guilty=c['facts']['cause']=='diversion' or c['facts'].get('unjustified',False)
-    c.update(stage='judged',result='按真实凭证责令退赔及交接。' if guilty else '原守备缺口成立，撤销不当指控。')
+    c.update(stage='judged',result='账目已核实，责令退赔并办理交接。' if guilty else '原守备缺口成立，撤销不当指控。')
     if guilty:
         if row['status'] in {'active','appointed'} and c['subject'] in (row['holder'],row['nominee']):authority.revoke(game,row)
         if c['amount']==c['paid']:council.close(row,c,'fulfilled',c['result'])

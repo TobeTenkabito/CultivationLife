@@ -1,0 +1,229 @@
+/* Surface colors and page headers shared by both palettes. */
+:root[data-visual=pixel] {
+  --journey-scene:url("/assets/dungeon/mountain.jpg");
+  --journey-art:linear-gradient(180deg,#fffc 0%,transparent 41%,#29454066);
+  --journey-banner:linear-gradient(90deg,var(--paper) 5%,color-mix(in srgb,var(--paper) 72%,transparent) 54%,var(--paper));
+  --radius:var(--journey-radius);
+}
+:root[data-visual=pixel][data-pixel-theme=dark] {
+  --journey-scene:url("/assets/dungeon/shadow.jpg");
+  --journey-art:linear-gradient(180deg,#061633d9 0%,#09275620 41%,#0a173abd);
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog,.navigation-sheet) {
+  border:var(--journey-stroke);border-radius:var(--journey-radius);
+  background-color:var(--paper);color:var(--ink);scrollbar-width:thin;scrollbar-color:var(--line) var(--paper)
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog)>.section-title {
+  padding:9px 12px;gap:10px;border-bottom:var(--journey-stroke);
+  background:var(--journey-banner),var(--panel-land,var(--journey-scene)) center 48%/cover;
+  border-radius:var(--journey-radius) var(--journey-radius) 0 0;
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog)>.section-title h2 {
+  font:600 clamp(20px,2vw,30px)/1.25 var(--journey-face);margin:0;overflow-wrap:anywhere
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog)>.section-title .eyebrow {
+  color:var(--pine-dark);font:600 12px var(--journey-face);margin-bottom:4px
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog)>.section-title button {
+  border:var(--journey-stroke);background:var(--paper);color:var(--pine-dark);border-radius:var(--journey-radius);
+  min-height:36px;box-shadow:none;flex-shrink:0
+}
+:root[data-visual=pixel] body :is(.utility-panel,.battle-report-popup,dialog) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {
+  border-color:var(--line);color:var(--ink);background-color:var(--surface);border-radius:var(--journey-radius)
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,dialog) :is(.panel-page-tabs,#profile-nav,.pixel-bag-categories) button {
+  border-radius:var(--journey-radius);font-weight:600;min-height:40px;box-shadow:none
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,dialog) :is(.panel-page-tabs,#profile-nav,.pixel-bag-categories) button:is([aria-selected=true],[aria-pressed=true]) {
+  background:var(--pine);color:var(--on-accent);border-color:var(--pine)
+}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,dialog) :is(.panel-page-tabs,#profile-nav,.pixel-bag-categories) button[aria-pressed=true] small {color:inherit}
+:root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog) button:enabled:hover {border-color:var(--pine)}
+:root[data-visual=pixel] body :is(button,summary,input,select):focus-visible {outline:2px solid var(--pine);outline-offset:2px}
+:root[data-visual=pixel] body.in-game dialog::backdrop {background:#081b278a;backdrop-filter:blur(4px)}
+:root[data-visual=pixel] #player-details-dialog {width:min(1120px,95vw);padding:clamp(12px,2vw,26px)}
+:root[data-visual=pixel] #player-details-content {
+  & .character-card {
+    display:grid;grid-template-columns:minmax(265px,34%) minmax(0,1fr);
+    grid-template-rows:auto 1fr;gap:16px 24px;align-items:start;
+  }
+  & #profile-nav {grid-column:2;margin:0;padding-bottom:8px;position:relative}
+  & .profile-page {grid-column:2;min-width:0;overflow-wrap:anywhere}
+  & .pixel-character-summary {
+    display:flex;flex-direction:column;gap:0;align-items:stretch;min-width:0;
+    grid-column:1;grid-row:1/3;margin:0;border:var(--journey-stroke);isolation:isolate;
+    overflow:hidden;border-radius:var(--journey-radius);background:var(--tint);
+  }
+  & .character-head {padding:20px 18px 0;z-index:1;margin:0;display:block}
+  & #player-name {font:normal 36px var(--journey-script)}
+  & #player-subtitle {font-size:12px;color:var(--ink);margin:6px 0 0}
+  & .pixel-character-visual {
+    order:1;align-self:stretch;position:relative;isolation:isolate;padding:12px 0;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  & .pixel-character-visual:before {
+    content:"";position:absolute;inset:-120px 0 0;z-index:-1;
+    background:var(--journey-art),radial-gradient(circle at 52% 54%,var(--journey-sun) 17%,transparent 17.4%),var(--journey-scene) center/cover;
+  }
+  & .pixel-character-visual button {background:var(--paper);color:var(--pine);border:var(--journey-stroke);padding:7px 18px}
+  & .realm {order:2;display:block;background:var(--surface);border:0;padding:14px 18px;margin:0}
+  & .realm strong {display:inline;margin-left:10px;font:600 18px var(--journey-face);color:var(--pine)}
+  & .realm .rank-triplet {font-size:12px;line-height:1.6;margin:6px 0}
+  & .profile-vitals {background:var(--tint);border-radius:var(--journey-radius);padding:14px}
+  & .profile-page h3 {font:600 18px var(--journey-face)}
+  & .profile-page h3:before {content:"◆";font:11px var(--sans);vertical-align:middle;color:var(--pine);margin-right:8px}
+}
+@media(max-width:760px) {
+  :root[data-visual=pixel] #player-details-content {
+    & .character-card {display:flex;flex-direction:column;align-items:stretch;gap:12px}
+    & .pixel-character-summary {display:grid;grid-template-columns:minmax(0,1fr) 120px;position:relative}
+    & .character-head {padding:10px 0 0 10px;grid-column:1;grid-row:1}
+    & #player-name {font-size:24px}
+    & .pixel-character-visual {grid-column:2;grid-row:1/3;justify-content:center}
+    & .pixel-character-visual:before {inset:0}
+    & .realm {grid-column:1;grid-row:2;background:transparent;padding:10px;overflow-wrap:anywhere}
+    & .realm strong {font-size:15px}
+    & .profile-vitals {padding:9px}
+  }
+}
+
+/* Choice controls stay in document order. Art occupies the first grid column. */
+:root[data-visual=pixel] .theme-play-area>#event-card:not(.hidden) {
+  display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);
+  grid-template-rows:1fr auto auto auto auto 1fr;column-gap:clamp(16px,3vw,52px);
+  padding:0 clamp(16px,3vw,52px) 0 0;background:var(--paper);
+  border:var(--journey-stroke);border-radius:var(--journey-radius);isolation:isolate;
+  &::before {
+    content:"";grid-column:1;grid-row:1/-1;min-height:clamp(380px,63vh,720px);
+    border-radius:var(--journey-radius) 0 0 var(--journey-radius);
+    background:var(--journey-art),radial-gradient(circle at 65% 27%,var(--journey-sun) 11%,transparent 11.4%),var(--place-paint,var(--journey-scene)) center/cover;
+  }
+  & #npc-event-layout {display:contents}
+  & #npc-event-art:not([hidden]) {grid-column:1;grid-row:1/-1;align-self:center;justify-self:center;max-width:100%;padding:14px}
+  & .npc-event-person {width:100%;display:grid;justify-items:center;box-shadow:none;background:none;border:0}
+  & .npc-event-person .npc-art-figure {width:min(100%,342px);height:auto}
+  & .npc-event-person>span:last-child {background:#0b2035dd;color:white;padding:6px 14px;border-radius:4px;font-size:15px}
+  & .npc-event-participants {justify-content:center;background:var(--paper);border-radius:6px;padding:4px}
+  &>.eyebrow {grid-column:2;grid-row:2;margin:30px 0 6px;color:var(--pine)}
+  & #event-title {grid-column:2;grid-row:3;font:normal clamp(28px,3vw,50px) var(--journey-script);margin:0 0 14px}
+  & #event-body {grid-column:2;grid-row:4;font:16px/2 var(--journey-face);margin:0 0 16px}
+  & #event-choices {grid-column:2;grid-row:5;align-self:start;display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 30px}
+  & #event-choices button {border:var(--journey-stroke);padding:14px 18px;text-align:left;background:var(--surface);color:var(--ink);border-radius:var(--journey-radius);box-shadow:none}
+  & #event-choices button:enabled:is(:first-child,:hover) {border-color:var(--pine);background:var(--tint);color:var(--pine-dark)}
+}
+@media(max-width:780px),(max-height:540px) {
+  :root[data-visual=pixel] .theme-play-area>#event-card:not(.hidden) {
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:0;padding:12px;
+    &::before,& #npc-event-art:not([hidden]) {grid-row:1;grid-column:1;min-height:110px;border-radius:var(--journey-radius);padding:0}
+    & #npc-event-art:not([hidden]) {display:flex;align-items:center}
+    & .npc-event-person .npc-art-figure {width:108px}
+    & .npc-event-person>span:last-child {font-size:12px;padding:3px 9px}
+    & :is(.eyebrow,#event-title,#event-body,#event-choices) {grid-row:auto;grid-column:1;margin:8px 0}
+    & #event-body {font-size:15px;line-height:1.8}
+  }
+}
+
+/* 行囊 */
+@media(min-width:801px) {
+  :root[data-visual=pixel] #pixel-inventory {
+    grid-template-columns:minmax(0,1fr) minmax(220px,30%);
+    grid-template-rows:auto 1fr;gap:16px 22px;min-height:clamp(350px,53vh,620px)
+  }
+  #pixel-inventory .pixel-bag-categories {flex-direction:row;flex-wrap:wrap;gap:6px;border:0;padding:0}
+  #pixel-inventory .pixel-bag-categories button {font-size:14px;padding:7px 12px}
+  #pixel-inventory .pixel-bag-collection {grid-column:1}
+  #pixel-inventory .pixel-bag-detail {grid-column:2;grid-row:1/3;border:var(--journey-stroke);border-radius:var(--journey-radius);background:var(--surface);padding:16px}
+}
+:root[data-visual=pixel] .pixel-bag-grid .pixel-item-tile {
+  border:var(--journey-stroke);border-radius:var(--journey-radius);background:var(--surface);box-shadow:none
+}
+:root[data-visual=pixel] .pixel-bag-grid .pixel-item-tile:is([aria-pressed=true],[aria-selected=true],:hover) {
+  border-color:var(--pine);background:var(--tint);box-shadow:inset 0 0 0 1px var(--pine)
+}
+:root[data-visual=pixel] .pixel-bag-art {
+  background:radial-gradient(circle,var(--paper),transparent 65%),var(--tint);
+  border-radius:var(--journey-radius);border:var(--journey-stroke)
+}
+/* 斗法 */
+:root[data-visual=pixel] .in-game #battle-report-card {
+  & .battle-overview {gap:var(--journey-gap)}
+  & .battle-highlights,& #battle-animation {border:var(--journey-stroke);background:var(--surface);color:var(--ink);border-radius:var(--journey-radius)}
+  & .battle-highlights {padding:clamp(9px,1vw,20px)}
+  & .battle-highlights h3 {font:600 18px var(--journey-face);margin-bottom:8px}
+  & .combat-stance {padding:12px}
+  & .combat-stance progress {height:7px;border-radius:5px;overflow:hidden}
+  & .combat-stance progress::-webkit-progress-value {background:var(--pine)}
+  & .combat-stance [data-combat-meter=npc] progress::-webkit-progress-value {background:var(--journey-hp)}
+  & .combat-playback-controls {background:var(--tint);color:var(--ink);padding-block:6px}
+  & .combat-playback-controls button {border-radius:var(--journey-radius);box-shadow:none}
+  & .combat-playback-controls input {accent-color:var(--pine)}
+  & .battle-round-progress {background:var(--tint);color:var(--pine-dark);border-radius:4px;padding:5px 8px}
+}
+/* 探幽寻宝 */
+:root[data-visual=pixel] #dungeon-card {
+  & .dungeon-hero h2 {font:normal clamp(22px,2.2vw,34px)/1.1 var(--journey-script)}
+  & .dungeon-workspace :is(.dungeon-scene,.atlas-chart,.dungeon-floor) {border-radius:var(--journey-radius)}
+  & .dungeon-scene {background:var(--surface);border:var(--journey-stroke)}
+  & .dungeon-scene-heading h3 {font:600 18px var(--journey-face)}
+  & .dungeon-actions .dungeon-button {box-shadow:none;border-radius:var(--journey-radius)}
+  & .dungeon-actions .dungeon-button:enabled:hover {border-color:var(--dungeon-accent)}
+  & .dungeon-discovery {
+    background:var(--journey-banner),var(--journey-scene) center 65%/cover;
+    padding:20px;border:var(--journey-stroke);border-radius:var(--journey-radius);gap:10px;
+  }
+  & .dungeon-discovery h3 {font:600 22px var(--journey-face)}
+}
+:root[data-pixel-theme=dark] #dungeon-card {
+  & .atlas-chart {background:#173558;border-color:var(--line)}
+  & .atlas-chart:before {filter:grayscale(.85);mix-blend-mode:luminosity;opacity:.68}
+  & .atlas-trails path {stroke:#e1edf5}
+}
+@media(max-width:600px),(max-height:540px){
+  :root[data-visual=pixel] body.in-game :is(.utility-panel,.battle-report-popup,dialog)>.section-title {
+    padding:5px 7px;gap:6px;
+    & h2 {font-size:18px}
+  }
+  :root[data-visual=pixel] #dungeon-card .dungeon-hero h2 {font-size:17px}
+  :root[data-visual=pixel] #battle-report-card .battle-highlights {padding:8px}
+}
+
+/* Each group uses the same landscape as its section in the design review. */
+:is(#secret-art-card,#bloodline-card,#spirit-field-card,#golden-light-card,#monster-body-card,
+    #relationship-card,#npc-development-card,#family-card,#sage-card,#buddhist-card,.history-card) {--panel-land:url('/assets/dungeon/grove.jpg')}
+:is(#combat-plan-card,#transformation-card,#asura-conversion-card,#asura-body-card,#asura-veins-card,
+    #asura-route-card,#asura-powers-card,#crafting-card,#war-card) {--panel-land:url('/assets/dungeon/fire.jpg')}
+:is(#natal-artifact-card,#immortal-veins-card,#immortal-aperture-card,#immortal-artifacts-card,
+    #spirit-voisinage-card,#yaochi-card,#mailbox-card,#daomen-card,#buddhist-wish-card,#guixu-card) {--panel-land:url('/assets/dungeon/water.jpg')}
+:is(#nascent-card,#immortal-conversion-card,#immortal-body-card,#upper-voisinage-card,
+    #tianji-card,#civilizations-card) {--panel-land:url('/assets/dungeon/frost.jpg')}
+:is(#authored-card,#talisman-card,#auction-card,#trial-site-card,#extension-card) {--panel-land:url('/assets/dungeon/ruins.jpg')}
+:is(#ghost-body-card,#ghost-soul-card,#ghost-attachment-card,#asura-domain-card,#exchange-card,
+    #heavens-card,#ghost-parade-card,#ending-card) {--panel-land:url('/assets/dungeon/shadow.jpg')}
+:is(#puppet-workshop-card,#personal-economy-card,#merchant-card,#market-card,#building-affairs-card,
+    #intrigue-card,#race-card,#captive-card,#upper-institution-card,#prison-card) {--panel-land:url('/assets/dungeon/fort.jpg')}
+:root[data-visual=pixel] :is(#ending-card,#prison-card) {
+  border:var(--journey-stroke);border-radius:var(--journey-radius);
+  background:var(--journey-banner),var(--panel-land) center/cover;
+}
+:root[data-visual=pixel] .in-game .utility-panel :is(.panel-page-tabs,.pixel-bag-categories) {
+  padding-block:10px;gap:7px;border-bottom:var(--journey-stroke)
+}
+:root[data-visual=pixel] .in-game .utility-panel :is(.panel-page-tabs,.pixel-bag-categories) button:not([aria-selected=true],[aria-pressed=true]) {
+  border:var(--journey-stroke);background:var(--surface);color:var(--muted)
+}
+:root[data-visual=pixel] .in-game :is(#personal-economy-content,#settings-card) h3 {
+  border-left:3px solid var(--pine);padding:7px 10px;background:var(--tint);font:600 18px var(--journey-face)
+}
+:root[data-visual=pixel] .in-game :is(#personal-economy-content,#merchant-content,#faction-content) details {
+  border:var(--journey-stroke);background:var(--surface);padding:12px;border-radius:var(--journey-radius)
+}
+:root[data-visual=pixel] .in-game :is(#personal-economy-content,#merchant-content,#faction-content) details>summary {color:var(--pine-dark);cursor:pointer}
+@media(min-width:950px) {
+  :root[data-visual=pixel] body.in-game .utility-panel:not(#dungeon-card,#mailbox-card)>.section-title:after,
+  :root[data-visual=pixel] #player-details-content #profile-nav:after {
+    content:"";position:absolute;right:27%;bottom:4px;width:20%;height:40px;pointer-events:none;
+    mask:url('journey-cloud.svg') center/contain no-repeat;background:var(--pine);opacity:.14
+  }
+  :root[data-visual=pixel] #player-details-content #profile-nav:after {inset:auto 0 2px auto;width:10%;opacity:.3}
+}
+

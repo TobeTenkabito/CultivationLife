@@ -14,13 +14,13 @@
       "choices": [{"id": "force", "text": "强行冲开滞塞", "effects": [{"type": "damage", "value": 0.08}, {"type": "add_opportunity", "value": 3}]}, {"id": "ease", "text": "散功调息", "effects": [{"type": "restore_mp", "value": -0.04}]}]
     },
     {
-      "id": "EVT_QI_MARKET_001", "version": 1, "title": "初识坊市", "body": "练气修士聚成的小坊市鱼龙混杂。你第一次见到灵石真正流通的模样。",
+      "id": "EVT_QI_MARKET_001", "version": 1, "title": "初识坊市", "body": "几名练气修士在路旁摆开摊子，药草、符纸和旧法器都标着灵石价。",
       "tags": ["realm_exclusive", "realm:qi", "encounter"], "weight": 6, "intent_weights": {"travel": 2.3},
       "conditions": {"path": "player.realm_index", "op": "eq", "value": 1},
       "choices": [{"id": "work", "text": "替摊主搬运灵材", "effects": [{"type": "add_item", "item_id": "spirit_stone", "quantity": 2}]}, {"id": "observe", "text": "只看不买，记下行情", "effects": [{"type": "add_opportunity", "value": 2}]}]
     },
     {
-      "id": "EVT_QI_NIGHT_HUNT_001", "version": 1, "title": "练气夜猎", "body": "低阶妖兽侵扰村寨。它并不强，却足以让未经斗法的练气修士丢掉性命。",
+      "id": "EVT_QI_NIGHT_HUNT_001", "version": 1, "title": "练气夜猎", "body": "低阶妖兽侵扰村寨。练气修士若缺少斗法经验，贸然迎战也有性命之险。",
       "tags": ["realm_exclusive", "realm:qi", "combat"], "weight": 4, "intent_weights": {"travel": 2.0},
       "conditions": {"path": "player.realm_index", "op": "eq", "value": 1},
       "choices": [{"id": "hunt", "text": "布置陷阱后出手", "effects": [{"type": "damage", "value": 0.10}, {"type": "add_item", "item_id": "blood_ginseng"}]}, {"id": "warn", "text": "示警村民避让", "effects": [{"type": "add_karma", "value": -1}]}]
@@ -95,7 +95,7 @@
       "choices": [{"id": "reach", "text": "以神识摄取古物", "effects": [{"type": "restore_mp", "value": -0.20}, {"type": "add_item", "item_id": "ancient_jade"}]}, {"id": "mark", "text": "只记录空间坐标", "effects": [{"type": "add_opportunity", "value": 6}]}]
     },
     {
-      "id": "EVT_NASCENT_SPIRIT_ROAD_001", "version": 1, "title": "化神之问", "body": "元婴日益圆满，你开始感到人界法则的边缘。越过化神初期之后的道路，并不在这方天地之内。",
+      "id": "EVT_NASCENT_SPIRIT_ROAD_001", "version": 1, "title": "化神之问", "body": "元婴渐趋圆满，你已隐约触到人界的修为上限。化神初期之后，须到上界继续修行。",
       "tags": ["realm_exclusive", "realm:nascent", "milestone"], "weight": 4, "repeat": "once",
       "conditions": {"path": "player.realm_index", "op": "eq", "value": 4},
       "choices": [{"id": "prepare", "text": "记下界壁潮汐，先求化神", "effects": [{"type": "add_opportunity", "value": 12}]}, {"id": "steady", "text": "不急远行，先稳固元婴", "effects": [{"type": "restore_mp", "value": 0.18}]}]

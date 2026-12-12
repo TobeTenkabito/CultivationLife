@@ -123,6 +123,36 @@ class BodyAndBountyUpdateTests(unittest.TestCase):
         self.assertGreaterEqual(len(body_manuals), 6)
         self.assertTrue(body_manuals <= sold | event_rewards)
 
+    def test_bounty_rechecks_target_and_hunters_before_settlement(self):
+        created = self.engine.create_game("号令同族", "none", "dao", 1204, preset_id="mahayana")
+        game = self.engine.store.load(created["id"])
+        target = SectNpc("traveller", "余舟", "", 1, 1, 20, 120, world="human",
+                         race="stoneborn", treasure_item_id="soul_lamp")
+        game.notable_npcs[target.id] = target
+        order = dict(id="test", target_id=target.id, world="spirit", status="active", authority="race", attempts=0)
+        game.player_bounties.append(order)
+        self.engine._advance_player_bounties(game, ScriptedRng([]))
+        self.assertEqual(order["attempts"], 0)
+        self.assertEqual(order["status"], "active")
+        target.world = "spirit"
+        prison = game.intrigue_state.setdefault("npc_prisons", {})
+        prison[target.id] = {"id": "cell"}
+        self.engine._advance_player_bounties(game, ScriptedRng([]))
+        self.assertEqual(order["attempts"], 0)
+        del prison[target.id]
+        hunter = SectNpc("unavailable", "闭关客", "", 8, 9, 100, None, world="spirit",
+                         race="human", combat_factor=100)
+        game.notable_npcs[hunter.id] = hunter
+        prison[hunter.id] = {"id": "cell"}
+        before = sum(i.quantity for i in game.player.inventory if i.id == "soul_lamp")
+        self.engine._advance_player_bounties(game, ScriptedRng([0., 0.]))
+        self.assertEqual(order["status"], "completed")
+        self.assertNotIn(hunter.id, game.history[-1].state_diff["hunter_ids"])
+        self.assertFalse(target.alive)
+        self.assertIsNone(target.treasure_item_id)
+        self.assertTrue(target.treasure_looted)
+        self.assertEqual(sum(i.quantity for i in game.player.inventory if i.id == "soul_lamp"), before + 1)
+
     def test_player_bounty_uses_real_hunters_and_can_cost_their_lives(self):
         created = self.engine.create_game("号令同族", "none", "dao", 1204, preset_id="mahayana")
         game = self.engine.store.load(created["id"])

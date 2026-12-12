@@ -13,7 +13,7 @@ from cultivation_life.system.war import requirements
 from cultivation_life.world_state import race_pair
 
 
-def prepare(bundle):
+def prepare(bundle, *, light_guard=False):
     # A real original enemy headquarters is adjacent to the original built
     # frontier. No NPC, faction, inventory or treasury is copied.
     game,row=local(bundle)
@@ -22,7 +22,9 @@ def prepare(bundle):
     enemy.location_id=site
     for npc in enemy.npcs:
         npc.location_id='red_marrow_city';npc.realm_index=1;npc.layer=1
-    enemy.npcs[0].location_id=site
+    # The leader retains high-grade equipment even at a lower realm.
+    guard=min(enemy.npcs,key=bundle[0]._npc_power) if light_guard else enemy.npcs[0]
+    guard.location_id=site
     organizations.register(game,'sect',enemy.id,'demon')
     game.intrigue_state['factions']['sect:'+enemy.id]['resources']=100000
     bundle[0].store.save(game)
@@ -38,7 +40,7 @@ def prepare(bundle):
 
 
 def start(bundle):
-    worker,enemy,site=prepare(bundle)
+    worker,enemy,site=prepare(bundle,light_guard=True)
     act(bundle,'outpost_war_start',dict(person_id=worker,rival_id=enemy))
     return worker,enemy,site
 
@@ -54,9 +56,10 @@ def test_actual_campaign_marches_fights_and_vassalizes_without_moving_headquarte
     assert requirements.deployed_people(game,war,'attacker',arrived_only=True)==[]
     assert game.sects['tianjian'].world=='human'
     original_rng=game.rng_state
-    with pytest.raises(ValueError,match='真实胜利'):act(branch,'outpost_war_vassal')
-    game,row=tick(branch,lambda g,r: (w:=conquest.current(g,r))['status']=='peace_ready' and w['frontier']['occupation_awarded'],160)
+    with pytest.raises(ValueError,match='赢得会战'):act(branch,'outpost_war_vassal')
+    game,row=tick(branch,lambda g,r: (w:=conquest.current(g,r)) is None or w['frontier']['occupation_awarded'],160)
     war=conquest.current(game,row)
+    assert war and war['status']=='peace_ready' and war['frontier']['occupation_awarded']
     assert game.rng_state==original_rng  # The regional/individual stream is not overwritten.
     assert war['winner']=='attacker' and war['battles']>0 and war['war_score']>=55
     assert game.world_npcs[worker].location_id==site and game.player.location_id=='red_marrow_city'
@@ -158,7 +161,7 @@ def test_victory_must_be_real_and_holding_objective_is_once_only(branch):
     game,row=local(branch);assert conquest.current(game,row)['war_score']==score
     war=conquest.current(game,row);war['frontier']['victory_battles']=0
     branch[0].store.save(game)
-    with pytest.raises(ValueError,match='真实胜利'):act(branch,'outpost_war_vassal')
+    with pytest.raises(ValueError,match='赢得会战'):act(branch,'outpost_war_vassal')
 
 
 def test_active_war_blocks_base_withdraw_and_original_hq_cannot_open_another_war(branch):

@@ -55,7 +55,7 @@
       "id": "EVT_CELESTIAL_ASCENSION_003",
       "version": 1,
       "title": "渡劫飞升·一九仙雷",
-      "body": "第一重仙雷循接引仙光落下。所有雷伤减免均会对本关生效。",
+      "body": "第一重仙雷循接引仙光落下。本关可用各类雷伤减免抵御劫雷。",
       "category": "celestial_ascension",
       "tags": [
         "manual_only",
@@ -132,7 +132,7 @@
       "id": "EVT_CELESTIAL_ASCENSION_006",
       "version": 1,
       "title": "渡劫飞升·二九仙雷",
-      "body": "第二重仙雷已带有仙界法则，雷威远胜前劫。所有雷伤减免均会对本关生效。",
+      "body": "第二重仙雷已带有仙界法则，雷威远胜前劫。本关可用各类雷伤减免抵御劫雷。",
       "category": "celestial_ascension",
       "tags": [
         "manual_only",
@@ -208,7 +208,7 @@
       "id": "EVT_CELESTIAL_ASCENSION_009",
       "version": 1,
       "title": "渡劫飞升·三九仙雷",
-      "body": "最后一重仙雷贯穿灵界与仙界。渡过此雷，凡躯才会真正化作仙躯。所有雷伤减免均会对本关生效。",
+      "body": "最后一重仙雷贯穿灵界与仙界。渡过此雷，凡躯就能化作仙躯。本关可用各类雷伤减免抵御劫雷。",
       "category": "celestial_ascension",
       "tags": [
         "manual_only",

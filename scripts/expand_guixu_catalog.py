@@ -201,7 +201,7 @@ def build() -> None:
                 item_id = f"guixu_{theme['key']}_{category}_{number:02d}"
                 item = {
                     "id": item_id, "name": name,
-                    "description": f"{name}出自{theme['name']}，无法从归墟之外的途径获得。",
+                    "description": f"{name}出自{theme['name']}，只在归墟出产。",
                     "tags": ["guixu_tide", theme["key"], category, "treasure"],
                 }
                 if category == "equipment":

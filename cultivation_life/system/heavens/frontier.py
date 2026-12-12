@@ -96,7 +96,7 @@ def quote(deps, game, action, target, options):
     elif not row:
         raise ValueError('尚未登记此地边情')
     elif action == 'frontier_scout' and row['observed']:
-        raise ValueError('已保存当面查得的身份与任务，不重复发放成果')
+        raise ValueError('此人的身份与任务已记录')
     elif action in {'frontier_report', 'frontier_parley'} and not row['observed']:
         raise ValueError('须先在岚疆当面查明来者身份')
     elif action == 'frontier_report' and row['reported']:

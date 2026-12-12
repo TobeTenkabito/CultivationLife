@@ -40,7 +40,7 @@
     <header class="brand">
       <div class="seal">道</div>
       <div><p class="eyebrow">CULTIVATION LIFE</p><h1>浮生问道</h1><p>一念为因，百年成果。</p><small id="base-game-version" class="base-game-version">本体版本读取中……</small></div>
-      <button id="theme-open" type="button" class="theme-open" aria-haspopup="dialog">绘景 · 山海图志</button>
+      <button id="theme-open" type="button" class="theme-open" aria-haspopup="dialog">绘景 · 松风笺</button>
       <button id="new-game-button" class="text-button hidden">另启一世</button>
     </header>
 
@@ -54,7 +54,7 @@
         <p>独立开关 · 下次启动生效</p>
         <div id="start-extension-list"></div>
       </details>
-      <div class="start-introduction"><div class="start-theme-art" aria-hidden="true"></div><p class="theme-motto">一念为因，百年成果。</p><p class="eyebrow">命格初定</p><h2>此身从何而来</h2><p class="muted">灵根影响成长，主修决定因果如何回响。随机种子可以复现同一条时间线。</p><div class="start-guide-actions"><button type="button" data-tutorial-open class="tutorial-entry" aria-haspopup="dialog" aria-controls="tutorial-dialog"><svg class="tutorial-entry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/><path d="M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span class="tutorial-entry-copy"><strong>新手教程</strong><small class="tutorial-entry-status">跟随引导，亲手问道</small></span></button><button id="achievement-open" class="achievement-entry" type="button"><span>功业录</span><small id="achievement-entry-progress">读取成就中……</small></button></div></div>
+      <div class="start-introduction"><div class="start-theme-art" aria-hidden="true"></div><p class="theme-motto">一念为因，百年成果。</p><p class="eyebrow">命格初定</p><h2>此身从何而来</h2><p class="muted">灵根影响成长，主修决定因果如何回响。随机种子可以复现同一条时间线。</p><div class="start-guide-actions"><button type="button" data-tutorial-open class="tutorial-entry" aria-haspopup="dialog" aria-controls="tutorial-dialog"><svg class="tutorial-entry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/><path d="M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span class="tutorial-entry-copy"><strong>新手教程</strong><small class="tutorial-entry-status">查看操作引导</small></span></button><button id="achievement-open" class="achievement-entry" type="button"><span>功业录</span><small id="achievement-entry-progress">读取成就中……</small></button></div></div>
       <form id="new-game-form">
         <label>道号<input name="name" maxlength="16" placeholder="无名散修"></label>
         <label>性别<select name="gender" id="gender-select"><option value="male">男</option><option value="female">女</option></select></label>
@@ -187,7 +187,7 @@
           <details class="battle-inspect battle-round-details"><summary>逐轮演算</summary><div id="battle-round-list"></div></details>
         </article>
         <article id="action-card" class="paper action-card">
-          <button type="button" data-tutorial-open class="tutorial-entry" aria-haspopup="dialog" aria-controls="tutorial-dialog"><svg class="tutorial-entry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/><path d="M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span class="tutorial-entry-copy"><strong>新手教程</strong><small class="tutorial-entry-status">跟随引导，亲手问道</small></span></button>
+          <button type="button" data-tutorial-open class="tutorial-entry" aria-haspopup="dialog" aria-controls="tutorial-dialog"><svg class="tutorial-entry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/><path d="M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span class="tutorial-entry-copy"><strong>新手教程</strong><small class="tutorial-entry-status">查看操作引导</small></span></button>
           <p class="eyebrow">岁月流转</p><h2 id="action-heading">这一年，你将如何度过？</h2><p id="time-unit-hint" class="muted"></p>
           <div id="breakthrough-panel" class="breakthrough-panel hidden">
             <div><b id="breakthrough-title">大境界瓶颈</b><span id="breakthrough-reason"></span></div>
@@ -197,7 +197,7 @@
             <div><b id="body-breakthrough-title">冲击炼体境界</b><span id="body-breakthrough-reason"></span></div>
             <button id="body-breakthrough-action" type="button">冲击下一层</button>
           </div>
-          <div id="ghost-system-panel" class="breakthrough-panel ghost-system-panel hidden">
+          <div id="ghost-system-panel" data-dlc-scope="ghost" class="breakthrough-panel ghost-system-panel hidden">
             <div class="ghost-system-copy">
               <b id="ghost-system-title">百鬼夜行：往生轮回</b><span id="ghost-system-summary"></span>
               <details class="ghost-ledger">
@@ -515,7 +515,7 @@
           <p class="muted">阵材位置决定有向灵流。绿色为相生，红色为冲克，灰色为弱关系；阵法效果只向敌我两侧各广播一次。</p>
           <div id="formation-layout" class="formation-layout">
             <section class="formation-workbench">
-              <label class="formation-name">阵名<input id="formation-name" maxlength="20" placeholder="为亲手排出的阵命名"></label>
+              <label class="formation-name">阵名<input id="formation-name" maxlength="20" placeholder="输入阵名"></label>
               <div id="formation-grid-wrap" class="formation-grid-wrap">
                 <svg id="formation-flow-lines" class="formation-flow-lines" aria-hidden="true"></svg>
                 <div id="formation-grid" class="formation-grid" aria-label="九宫阵材位置"></div>
@@ -564,13 +564,13 @@
             <label class="settings-row"><span><b>战斗预案</b><small>自动沿用既有策略；手动在左侧显示配置入口。</small></span><select id="setting-manual-combat-plan" aria-label="战斗预案模式"><option value="auto">自动</option><option value="manual">手动</option></select></label>
             <label class="settings-row"><span><b>傀儡供能</b><small>优先消耗傀儡能源。开启后，能源不足或品阶不足时可垫付MP／元力；关闭后绝不垫付。自动战斗同样生效。</small></span><input id="setting-puppet-supply" aria-label="开启傀儡供能" type="checkbox"></label>
             <label class="settings-row"><span><b>事件静默</b><small>不触发时间推进中的随机遭遇、邀约与自动通知，不替你选择或领取事件收益。主动交互、修行必经节点、天劫与雷劫照常；当前已弹出的事件需先处理。</small></span><input id="setting-silent-events" type="checkbox"></label>
-            <label class="settings-row"><span><b>关闭战斗弹窗</b><small>战斗触发后不再自动弹出战报；仍可从左侧“斗”查看。</small></span><input id="setting-combat-popup" type="checkbox"></label>
-            <label class="settings-row"><span><b>关闭成就提示</b><small>成就仍会正常解锁并记录，只是不再弹出提示。</small></span><input id="setting-achievement-popup" type="checkbox"></label>
-            <label id="setting-guixu-popup-row" class="settings-row hidden"><span><b>关闭秘境出现提示</b><small>归墟周期与宝池仍会正常推进，但潮讯和门开不再弹出事件阻断行动。</small></span><input id="setting-guixu-popup" type="checkbox"></label>
+            <label class="settings-row"><span><b>关闭战斗弹窗</b><small>战后收起战报，可从左侧“斗”查看。</small></span><input id="setting-combat-popup" type="checkbox"></label>
+            <label class="settings-row"><span><b>关闭成就提示</b><small>静默解锁成就，记录可在功业录查看。</small></span><input id="setting-achievement-popup" type="checkbox"></label>
+            <label id="setting-guixu-popup-row" class="settings-row hidden"><span><b>关闭秘境出现提示</b><small>隐藏潮讯和开门弹窗，归墟周期与宝池照常推进。</small></span><input id="setting-guixu-popup" type="checkbox"></label>
             <label class="settings-row"><span><b>自动推进会战</b><small>每个行动单位自动推进由你主导的征伐，但不会让玩家本人出阵。</small></span><input id="setting-auto-war" type="checkbox"></label>
           </div>
           <section id="settings-heavens" class="settings-heavens" aria-label="诸天偏好"></section>
-          <section class="tutorial-handbook"><h3>新手百科与修行指南</h3><p class="muted">按本次已加载的 DLC 展示规则，支持搜索与分类查阅；操作教程可随时暂停或继续。</p><button id="setting-tutorial-open" type="button">打开教程与开关</button><div id="tutorial-handbook"></div></section>
+          <section class="tutorial-handbook"><h3>新手百科与修行指南</h3><p class="muted">按分类浏览，或搜索功法、同行、遗宝等关键词。扩展章节随已加载的 DLC 开放。</p><button id="setting-tutorial-open" type="button">打开教程与开关</button><div id="tutorial-handbook"></div></section>
         </article>
         <article id="ending-card" class="paper ending-card hidden"><p class="eyebrow">尘缘已了</p><h2>此生落幕</h2><p id="death-reason"></p><div id="post-battle-possession" class="hidden"><p class="post-battle-possession-lead">本魂尚可借俘虏肉身还魂。选择后将立即消耗一次夺舍次数，并改用该 NPC 的年龄与寿元。</p><div id="post-battle-possession-choices" class="choices"></div><p class="muted">若不夺舍，可直接再入轮回，结束此存档的人生。</p></div><button id="restart-button" class="primary">再入轮回</button></article>
         <article class="paper history-card"><div class="section-title"><div><p class="eyebrow">因果录</p><h2>生平纪事</h2></div><div class="history-tools"><span id="seed-label"></span><button id="world-news-debug" type="button">跨界 Debug：关</button></div></div><div id="history-filters" class="history-filters"><label><input type="checkbox" value="self" checked>自己</label><label><input type="checkbox" value="companion" checked>道侣</label><label><input type="checkbox" value="friend" checked>道友</label><label><input type="checkbox" value="mentor" checked>师徒</label><label><input type="checkbox" value="faction" checked>宗门</label><label><input type="checkbox" value="race" checked>种族</label><label><input type="checkbox" value="other" checked>其他</label></div><div id="history-list" class="timeline"></div></article>
@@ -605,7 +605,7 @@
         <button type="button" data-panel-target="immortal-artifacts" title="仙器培养" class="hidden"><span>器</span><small>仙器</small></button>
         <button type="button" data-panel-target="authored" data-dlc="authored" title="著经立道 · 自创功法与一代传承 · DLC" class="hidden authored-dock-button"><span>著</span><small>创法</small></button>
         <button type="button" data-panel-target="nascent" title="第二元婴" class="hidden"><span>婴</span><small>元婴</small></button>
-        <button type="button" data-panel-target="civilizations" title="万灵图志" class="hidden"><span>灵</span><small>万灵</small></button>
+        <button type="button" data-panel-target="civilizations" data-dlc="civilizations" title="万灵图志" class="hidden"><span>灵</span><small>万灵</small></button>
         <button type="button" data-panel-target="ghost-soul" data-dlc="ghost" title="三魂七魄" class="hidden ghost-dock-button"><span>魂</span><small>十魂</small></button>
         <button type="button" data-panel-target="ghost-attachment" data-dlc="ghost" title="附灵" class="hidden ghost-dock-button"><span>附</span><small>附灵</small></button>
         <button type="button" data-panel-target="puppet-workshop" title="傀儡工坊"><span>造</span><small>造傀</small></button>
@@ -678,8 +678,8 @@
     <div class="tutorial-header"><div><small id="tutorial-progress"></small><h2 id="tutorial-heading">新手教程</h2></div><button id="tutorial-close" type="button">暂时收起</button></div>
     <label class="tutorial-switch"><span>开启新手教程<small id="tutorial-toggle-description"></small></span><input id="tutorial-enabled" type="checkbox"></label>
     <p id="tutorial-status" class="tutorial-status" role="status"></p>
-    <p>第一次面对新版界面，可以先认识人物、侧栏／底栏、分类搜索、地图和存档入口；再用修行实践引导亲手体验修炼、探宝、配置功法、拜师与入门。</p>
-    <section class="tutorial-interface-entry"><h3>先认识界面</h3><p>按当前电脑或手机布局高亮真实入口，只查看，不消耗岁月。进入一段人生后即可开始，完成过修行教程也能反复重看。</p><button id="tutorial-interface-start" type="button">新版界面导览</button></section>
+    <p>界面导览介绍常用入口和存档方法。修行实践引导会带你修炼、配置功法、拜师和加入宗门。</p>
+    <section class="tutorial-interface-entry"><h3>先认识界面</h3><p>进入游戏后，按高亮提示查看电脑或手机上的各个入口。导览可重复查看，期间时间暂停。</p><button id="tutorial-interface-start" type="button">新版界面导览</button></section>
     <section class="tutorial-interface-entry"><h3>三级界面 · 上界修行</h3><p>分别了解四界的起步顺序、突破与备战。按本次已加载的道途 DLC 显示规则；可提前了解其它界面。</p><label for="tutorial-upper-world">想了解的界面</label><select id="tutorial-upper-world"><option value="celestial">仙界</option><option value="asura">修罗界</option><option value="reincarnation">轮回界</option><option value="nether">幽冥界</option></select><button id="tutorial-upper-start" type="button">开始上界修行引导</button></section>
     <div class="tutorial-footer"><button id="tutorial-handbook-open" type="button">查看修行说明</button><button id="tutorial-start" type="button">修行实践引导</button></div>
   </dialog>
@@ -697,12 +697,12 @@
   <script src="/local-economy.js?v=workbench-finish"></script>
   <script src="/map-directory.js?v=market-pages"></script>
   <script src="/upper-energy.js?v=1.55.0"></script>
-  <script src="/theme-manager.js?v=350"></script>
+  <script src="/theme-manager.js?v=journey1"></script>
   <script src="/desktop-labels.js?v=323"></script>
   <link rel="stylesheet" href="/voisinage-editor.css?v=2">
   <script src="/voisinage-appearance.js?v=1"></script>
   <script src="/voisinage-editor.js?v=fx3"></script>
-  <script src="/theme-composition.js?v=350"></script>
+  <script src="/theme-composition.js?v=journey1"></script>
   <script src="/assets/pixel/v1/catalog.js?v=3-alpha-3-static-2"></script>
   <script src="/visual-assets.js?v=monster-418"></script>
   <link rel="stylesheet" href="/divine-light-visuals.css?v=2">
@@ -712,7 +712,7 @@
   <script src="/home-map-modes.js?v=governorship-2"></script>
   <script src="/pixel-inventory.js?v=loot-1118"></script>
   <script src="/pixel-natal.js?v=3-alpha-1"></script>
-  <script src="/pixel-home.js?v=divine1"></script>
+  <script src="/pixel-home.js?v=journey1"></script>
   <script src="/organization-finance.js?v=1"></script>
   <script src="/organization-depot.js?v=290"></script>
   <link rel="stylesheet" href="/sect-tasks.css?v=320">
@@ -742,9 +742,9 @@
   <script src="/character-skins.js?v=321a"></script>
   <script src="/combat-plan-panel.js?v=1"></script>
   <script src="/tutorial-content.js?v=1"></script>
-  <script src="/handbook-content.js?v=categories-1118"></script>
+  <script src="/handbook-content.js?v=journey1"></script>
   <script src="/tutorial-steps.js?v=desktop-1"></script>
-  <script src="/tutorial-interface.js?v=351"></script>
+  <script src="/tutorial-interface.js?v=journey1"></script>
   <script src="/tutorial-upper.js?v=351"></script>
   <script src="/tutorial.js?v=ui-tour-1"></script>
   <link rel="stylesheet" href="/yaochi-westward.css?v=1">
@@ -816,7 +816,7 @@
   <script src="/shared-spells.js?v=1"></script>
   <script src="/spell-effects.js?v=christmas1"></script>
   <script src="/technique-fx.js?v=1"></script>
-  <script src="/combat-renderer.js?v=c3"></script>
+  <script src="/combat-renderer.js?v=journey1"></script>
   <script src="/actor-variants.js?v=alpha7"></script>
   <script src="/tribulation-effects.js?v=fx3"></script>
   <script src="/event-scenes.js?v=fx3"></script>
@@ -845,7 +845,9 @@
   <script src="/race-council.js"></script>
   <link rel="stylesheet" href="/person-pages.css?v=2">
   <script src="/person-pages.js?v=2"></script>
-  <script src="/npc-mentions.js?v=1"></script>
+  <script src="/npc-mentions.js?v=journey1"></script>
+  <link rel="stylesheet" href="/themes/journey.css?v=1">
+  <link rel="stylesheet" href="/themes/journey-panels.css?v=1">
   <script src="/app.js?v=race-council-1"></script>
   <script src="/save-transfer.js?v=1.45.0"></script>
 </body>

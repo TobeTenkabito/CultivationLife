@@ -82,6 +82,58 @@ def test_outside_party_enters_as_same_person_and_survives_exit(local):
     assert GameState.from_dict(saved.to_dict()).dungeon_state==saved.dungeon_state
 
 
+def test_prisoner_cannot_be_invited_or_carried_into_site(local):
+    engine, game = local
+    npc = companion(game)
+    game.intrigue_state.setdefault("npc_prisons", {})[npc.id] = "sect:taixuan"
+    engine.store.save(game)
+    shown = discover(engine, game)["dungeons"]
+    assert npc.id not in {n["id"] for n in shown["invitees"]}
+    before = engine.store._path(game.id).read_bytes()
+    with pytest.raises(ValueError):
+        act(engine, game, "invite", actor_id=npc.id)
+    assert engine.store._path(game.id).read_bytes() == before
+    act(engine, game, "enter")
+    saved, site = loaded(engine, game)
+    assert npc.id not in site["party"] and npc.id not in site["roles"]
+    assert saved.intrigue_state["npc_prisons"][npc.id] == "sect:taixuan"
+
+
+def test_dungeon_comparisons_and_logs_follow_concealment_across_reload(local):
+    from cultivation_life.cultivation_coordinates import rank_for
+    from cultivation_life.system.dungeons import runtime, ecology
+    engine, game = local
+    npc = companion(game, rank=5)
+    npc.concealed_realm_index, npc.concealed_layer = 1, 2
+    natural = rank_for(game.player.realm_index, game.player.layer)
+    game.player.divine_sense_rank = natural
+    engine.store.save(game)
+    discover(engine, game)
+    act(engine, game, "enter")
+    saved, site = loaded(engine, game)
+    role = site["roles"][npc.id]
+    actual = ecology.power(saved, role)
+    assert "化神" not in runtime.label(role)
+    for sense in (natural, 99):
+        saved.player.divine_sense_rank = sense
+        engine.store.save(saved)
+        shown = engine.get_game(game.id)
+        person = next(p for p in shown["dungeons"]["session"]["people"] if p["id"] == npc.id)
+        seen = engine._npc_cultivation_perception(saved, find_person(saved, npc.id))
+        rank = rank_for(seen["realm_index"], seen["layer"])
+        assert person["comparison"] == dict(rank=rank, power=round(seen["display_power"]))
+        assert person["bars"][0]["value"] == rank - rank_for(saved.player.realm_index, saved.player.layer)
+        assert ("化神" if sense == 99 else "练气") in person["realm"]
+        assert ecology.power(saved, role) == actual
+    saved.intrigue_state.setdefault("npc_prisons", {})[npc.id] = "sect:taixuan"
+    engine.store.save(saved)
+    people = engine.get_game(saved.id)["dungeons"]["session"]["people"]
+    unavailable = next(p for p in people if p["id"] == npc.id)
+    assert unavailable["comparison"] is None and unavailable["squad"] is None
+    assert all(b["value"] is None for b in unavailable["bars"][:2])
+    assert not any(unavailable[key] for key in ("can_slay", "can_trade", "can_pact"))
+
+
 @pytest.mark.parametrize('problem',['remote','dead','held'])
 def test_unavailable_outside_party_is_not_teleported_or_copied(local,problem):
     engine,game=local;npc=companion(game)

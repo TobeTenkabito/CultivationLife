@@ -7,6 +7,12 @@ def stable_roll(identity):
     return sum((index + 1) * ord(character) for index, character in enumerate(identity))
 
 
+def concealed_power(npc, shown, actual_power):
+    from ..rules import expected_combat_power
+    baseline = max(1., expected_combat_power(read(npc, "realm_index"), read(npc, "layer")))
+    return round(max(1., actual_power * (expected_combat_power(*shown) / baseline)), 1)
+
+
 def concealed_rank(npc, roll_for=stable_roll):
     realm = read(npc, "realm_index", 0)
     saved = read(npc, "concealed_realm_index")

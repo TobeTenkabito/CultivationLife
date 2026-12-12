@@ -1,16 +1,24 @@
 # 新手百科维护说明
 
-> 存档兼容：当前仅接受结构13，结构1–12拒绝加载或导入，不迁移、不覆盖。本文的版本编号用于标识功能来源；历史字段补全不扩大当前可读范围。
+玩家从「设置 → 新手百科与修行指南」进入百科。输入关键词可以检索标题和正文，选择分类可缩小范围。32 步修行实践教程另有进度记录。
 
-v3.16.0 在百科中加入特质传承、兼容和属性克制的说明。
+## 常用问题
 
-玩家入口：设置 → 新手百科与修行指南。百科是查阅资料，32 步操作教程仍单独运行。旧版十课数据保留，保证旧教学概念与阅读进度不被误当成新增百科的章节序号。
+| 玩家想查什么 | 检索词 | 规则来源 |
+| --- | --- | --- |
+| 同一招能否打出各属性的最高伤害 | 每百点伤害 | [属性计算](../cultivation_life/combat_attributes.py) |
+| 洗去特质后怎样重新获得 | 功法特质、法宝器纹 | [参悟与重炼](../cultivation_life/system/trait_study.py) |
+| 为什么同伴的战力估计变了 | 识破修为 | [修为显示](../cultivation_life/system/npc_concealment.py)、[同行名册](../cultivation_life/engine/presentation/character.py) |
+| 族人收到遗宝后战力为何没变 | 遗宝的共鸣 | [共鸣规则](../cultivation_life/rules.py)、[赠装结算](../cultivation_life/system/npc_development/service.py) |
+| 如何选择专修和准备材料 | 瑶池西望、五光坛备料 | [瑶池专修](../cultivation_life/system/yaochi_westward.py) |
 
-v3.3.2增补十五章，将诸天同层开拓、地方经营与军令归附、身魂与第二元婴、夺舍转道、著经立道、故人承诺、宗门差事、地区岁月及新版操作逐项写成可执行说明；详见[历史：本轮发行](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-332.md)。每章先给原导航入口，再说明资格、准备、实际操作、费用和失败／暂停边界，不把历史策划或开发实现名词写成玩法。身魂依据`soul-lifecycle.md`，诸天依据`heavens-outposts.md`，创法依据`authored-techniques.md`，承诺依据`npc-promises.md`；有疑义时继续核对原结算源代码。
+## 添加条目
 
-`tests/browser_handbook_revision.py`在文字、新版浅暗及754×365短横屏真实检索十四个本体新章，核对著经立道加载门槛与阅读只读；同一旧书名夹具还经真实升级按钮消费原玉简。最终EXE与签名Android复用此夹具，不读取玩家存档。
+[章节内容](../web/handbook-content.js)按章节编号、分类、标题、导语和小节组织。[教程界面](../web/tutorial.js)负责检索、分类、表格和展开状态。保留已有章节编号和入门十课的顺序。新增专题使用独立编号。
 
-`web/handbook-content.js` 从入门说明组装完整百科，`web/tutorial.js` 负责检索、分类、表格和章节展开。`/api/config` 的 `extensions[].status === loaded` 是启用依据，不能改用安装目录是否存在、`enabled` 或 `next_enabled`。后两者不能代表本次实际运行的玩法。配置、待重启提示与当前角色的解锁资格共同决定章节。修罗专属说明须满足魔修、修罗界及修罗境门槛；切换角色时重新核验，不能仅凭 DLC 已加载显示高阶攻略。百科不进入年度结算。
+先写玩家能找到的入口，再说明资格、所需资源、耗时和后果。用界面上的名称。遇到限制时，说明当前缺什么、去哪里补齐。涉及消耗、覆盖或死亡风险时，直接写清结果。
+
+扩展章节按 `/api/config` 中 `extensions[].status === 'loaded'` 判断本次加载状态。设置中的待重启选项在重启后生效。切换角色后，按道途、境界、所在界面和人物资格重新筛选。修罗专题依赖修罗玩法的开放状态。瑶池西望的专修细节只向身处仙界的真仙及以上道修展示。
 
 ## 核对代码来源
 
@@ -31,14 +39,15 @@ v3.3.2增补十五章，将诸天同层开拓、地方经营与军令归附、�
 | 修士需求、延寿与产业经营 | `system/economy/basket_consumption.py`、`system/economy/organization_consumption.py`、`system/economy/enterprise_operations.py`、`system/economy/estate_management.py` |
 | 战争参与范围与军需替代 | `system/economy/war_assets.py`、`system/economy/war_finance.py`，以及 [军需规则](war-logistics.md) |
 
-表中的 Python 路径相对 `cultivation_life/`。更新规则后也应核对百科，不能仅按历史 README 或策划案继续写旧版本规则。
+表中 Python 路径相对 `cultivation_life/`。更新规则时，核对结算代码、按钮名称和页面提示。
 
-特别容易写错：妖界为二级；没有血脉 DLC 时不能宣称已有替代的幽冥祖路；人界到魔界是同级平移；轮回界上行属于本体，主动轮回则是鬼修 DLC；佛修分流比较四气经验而非等级；涅槃只升一层，且不适用于仙境。
+妖界与幻冥界同为二级。人界到魔界属于同级平移。妖修从大乘经祖路飞升幽冥界需要血脉扩展。轮回界上行属于本体，主动轮回需要鬼修扩展。佛修分流比较四气经验，涅槃只提升本境界内的一层，最高适用到大乘。
 
 ## 验收
 
-`scripts/verify_handbook_ui.py` 按十一个包动态覆盖2048种官方 DLC 组合、加载错误、待重启状态，并在四主题、桌面和手机横竖屏检查搜索、分类、经济表格排版和只读性。`scripts/verify_tutorial_ui.py` 重新走完整 32 步控件引导，防止百科筛选或控件变化挡住教学。后端兼容测试为 `tests/test_tutorial.py` 和 `tests/test_tutorial_walkthrough.py`。
+- `python tests/browser_handbook_revision.py` 在两套配色、桌面和手机布局下检索 18 个本体章节，检查著经立道的加载条件和阅读前后的存档内容。
+- `python scripts/verify_handbook_ui.py` 比对官方扩展清单，遍历十二个 DLC 的 4,096 种组合，检查加载失败、待重启、角色条件、分类搜索、经济表格及横竖屏布局。
+- `python scripts/verify_tutorial_ui.py` 点击完整 32 步操作，核对拜师与谢绝两条路径、暂停续接、读档和耗时。
+- 后端测试见 [教程](../tests/test_tutorial.py) 与 [实践引导](../tests/test_tutorial_walkthrough.py)。
 
-经济百科属于本体，采用原料、成品、修行资粮、驻地掌柜和军需等玩家用语。说明可观察的供给与消耗、品阶范围、产权限制和费用，不向玩家介绍聚合分桶、缓存、代表商品轮换、采购采样或后台年度循环。元婴／化神的延寿需求须与炼虚起寿元无上限的规则一致；所有界面的最长行动单位均为一百年。
-
-验收脚本是独立浏览器检查，不由 pytest 自动执行；验证方法与开发边界见 [项目诊断](project-diagnosis.md)。
+经济条目用原料、成品、资粮、掌柜和军需等名称，列明供需、品阶、产权与费用。元婴与化神修士仍有延寿需求，炼虚起寿元无上限。各界最长行动单位均为一百年。

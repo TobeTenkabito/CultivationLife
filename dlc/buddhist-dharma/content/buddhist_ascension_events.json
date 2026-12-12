@@ -59,7 +59,7 @@
       "id": "EVT_BUDDHIST_REINCARNATION_003",
       "version": 1,
       "title": "渡劫飞升·一九轮回劫雷",
-      "body": "第一重轮回劫雷循轮回法光落下。所有雷伤减免均会对本关生效。",
+      "body": "第一重轮回劫雷循轮回法光落下。本关可用各类雷伤减免抵御劫雷。",
       "category": "buddhist_ascension",
       "tags": [
         "manual_only",
@@ -142,7 +142,7 @@
       "id": "EVT_BUDDHIST_REINCARNATION_006",
       "version": 1,
       "title": "渡劫飞升·二九轮回劫雷",
-      "body": "第二重轮回劫雷已带有轮回界法则，雷威远胜前劫。所有雷伤减免均会对本关生效。",
+      "body": "第二重轮回劫雷已带有轮回界法则，雷威远胜前劫。本关可用各类雷伤减免抵御劫雷。",
       "category": "buddhist_ascension",
       "tags": [
         "manual_only",
@@ -224,7 +224,7 @@
       "id": "EVT_BUDDHIST_REINCARNATION_009",
       "version": 1,
       "title": "渡劫飞升·三九轮回劫雷",
-      "body": "最后一重轮回劫雷贯穿灵界与轮回界。渡过此雷，凡躯才会真正化作法身。所有雷伤减免均会对本关生效。",
+      "body": "最后一重轮回劫雷贯穿灵界与轮回界。渡过此雷，凡躯就能化作法身。本关可用各类雷伤减免抵御劫雷。",
       "category": "buddhist_ascension",
       "tags": [
         "manual_only",

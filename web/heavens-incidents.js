@@ -34,7 +34,7 @@ window.HeavensIncidents = (() => {
         if(row.finding)body.append(node('p',row.finding));
         if(row.stage==='closed'&&!['mana','aid'].includes(row.effect)){
           const balance=node('div',null,'heavens-incident-balance');balance.append(node('strong',`${row.remaining}`),node('span','年 · 可用当地余量'));body.append(balance);
-          body.append(node('p','修行余量仅作用于当地普通修炼，累计额外所得不超过结案时境界基准的 2%；调息余量每年恢复 2% 气血。气血调理分支结案时恢复两成气血一次，满血不补发奖励。'));
+          body.append(node('p','修行余量仅作用于当地普通修炼，累计额外所得不超过结案时境界基准的 2%；调息余量每年恢复 2% 气血。选择调理气血，结案时恢复两成气血。'));
         }else if(row.stage!=='closed')body.append(node('p',`完成现场处理后，亲自回到${row.location_name}复核。已耗年数和投入保留，处理不会自动传送人物。`));
         renderActions(body,row.actions.filter(a=>a.action==='incident_review'));
       }

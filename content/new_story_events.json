@@ -19,7 +19,7 @@
       "choices":[
         {"id":"ice","text":"运功护住金丹，穿过玄冰门","effects":[{"type":"restore_mp","value":-0.12},{"type":"set_flag","flag":"xutian_ice_path"},{"type":"queue_event","event_id":"EVT_XUTIAN_003"}]},
         {"id":"fire","text":"借熔岩火煞淬炼护体灵光","effects":[{"type":"damage","value":0.18,"reason":"葬身熔岩火煞"},{"type":"queue_event","event_id":"EVT_XUTIAN_003","if_result":["injured"]}]},
-        {"id":"jade","text":"推开白玉门，追寻求救声","effects":[{"type":"damage","value":1.5,"reason":"白玉门后并无道路，你坠入宫底空间裂缝"}]}
+        {"id":"jade","text":"推开白玉门，追寻求救声","effects":[{"type":"damage","value":1.5,"reason":"白玉门后是断崖，你一脚踏空，坠入宫底的空间裂缝"}]}
       ]
     },
     {

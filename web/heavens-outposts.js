@@ -6,11 +6,11 @@
     const {node,title,tile,back,subview,renderActions,empty,go}=api;
     const selected=projects.find(row=>row.id===ui.target);
     if(!selected){
-      back(host,'返回诸界','worlds');title(host,'跨界开拓','保留原总部，以原门人、原钱货经营异界分驻地。');
+      back(host,'返回诸界','worlds');title(host,'跨界开拓','总部留在本界。派门人带上钱粮和建材，在异界建立驻地。');
       const directory=node('div',null,'heavens-directory');
       for(const row of projects)tile(directory,{name:row.name,description:`${row.source_name} · ${row.gateway} → ${row.destination_name} · ${row.location_name}`,status:status[row.status],glyph:'驻',onClick:()=>go('worlds',row.id)});
       host.append(directory);
-      if(!projects.length)empty(host,'尚无可开拓的势力','支持普通三层界面的同层双界开拓。取得原宗门或家族实际控制权后，在原总部为指定目的界批准开拓。');
+      if(!projects.length)empty(host,'尚无可开拓的势力','普通三层界面之间可同层开拓。掌管宗门或家族后，回总部选定目的地，签发开拓许可。');
       return;
     }
     const returnLink=node('button','‹ 返回开拓目录','heavens-back');returnLink.type='button';returnLink.onclick=()=>go('worlds','outpost_network');host.append(returnLink);
@@ -20,11 +20,11 @@
     subview(host,[['permit','授权与往返'],['staff','派驻与补给'],['local','驻地与仓储'],['development','地方经营'],['conquest','征战与归附'],['records','开拓纪要']],'permit',(body,section)=>{
       let actions=[];
       if(section==='permit'){
-        body.append(node('p',`在原总部批准前往${selected.destination_name}的开拓，到${selected.gateway}申请个人通行。去返程各8年，各${fare.toLocaleString()}灵石；首次启程同时预留返程款。`),node('p','每组双界独立使用一条单人通道。民用许可用于派驻、施工和补给；当地征战须另行取得军令。'));
+        body.append(node('p',`在总部签发前往${selected.destination_name}的开拓许可，再到${selected.gateway}申请个人通行。单程需8年，花费${fare.toLocaleString()}灵石。首次启程时还需预留返程路费。`),node('p','每组双界独立使用一条单人通道。民用许可用于派驻、施工和补给；当地征战须另行取得军令。'));
         if(selected.visit_status)body.append(node('p',`个人行程：${({preparing:'启程中',visiting:'异界停留',returned:'已经返乡',cancelled:'启程已取消',failed:'行程结束'})[selected.visit_status]} · 保留返程款 ${selected.return_fare} 灵石`));
         actions=selected.actions.filter(r=>['outpost_authorize','outpost_depart','outpost_return','outpost_wait'].includes(r.action));
       }else if(section==='staff'){
-        body.append(node('p',`原门人沿道路集结，再跨界8年。施工另需当地10年、劳务${terms.build_cost.toLocaleString()}灵石；每处最多3人在途或驻守。`),node('p',`派驻携带原府库${terms.grade}阶构材6、导灵矿2、储能矿2；往返每行旅年${annual.toLocaleString()}灵石，补给使者实付送款${terms.working_cash.toLocaleString()}灵石。`));
+        body.append(node('p',`门人集结后，跨界需8年。抵达后施工需10年，劳务费为${terms.build_cost.toLocaleString()}灵石。每处驻地最多派3人，途中和留守的门人都算在内。`),node('p',`派驻时从府库带上${terms.grade}阶构材6份、导灵矿和储能矿各2份。途中每年花费${annual.toLocaleString()}灵石。补给使者每次送去${terms.working_cash.toLocaleString()}灵石。`));
         for(const unit of selected.units)body.append(node('p',`${unit.name}${unit.courier?' · 补给使者':''}：${phase[unit.phase]}${unit.duration?` · ${unit.progress}/${unit.duration}年`:''}${unit.notice?' · '+unit.notice:''}`));
         actions=selected.actions.filter(r=>['outpost_dispatch','outpost_supply','outpost_recall'].includes(r.action));
       }else if(section==='local'){
@@ -61,10 +61,10 @@
         };selector.onchange=show;body.append(selector,details);show();return;
       }else if(section==='conquest'){
         const data=selected.conquest||{actions:[],rivals:[]};
-        body.append(node('p',data.authorized?'原总部已签发本目的界当地征战军令。':'须先由本人返回原总部，为本目的界单独批准当地征战。'),node('p',`先在目标或相邻地区经营出影响50的驻点，再派原门人循路出征。负责人留守，军费实付${terms.war_budget.toLocaleString()}灵石及往返路费；民用通道不额外输送军队。`));
+        body.append(node('p',data.authorized?'总部已批准在此界出征。':'请先亲自返回总部，签发在此界出征的军令。'),node('p',`先将目标地区或邻近地区的驻点影响力提升到50。负责人留守，派其他驻地门人出征。当地需备军费${terms.war_budget.toLocaleString()}灵石，另备往返路费和养护费。`));
         const war=data.war;
         if(war){
-          body.append(node('p',`${war.enemy_name} · ${war.location_name} · ${({marching:'循路开拔',engaged:'交战与控制总部',returning:'循路撤军',home:'已归返结清'})[war.phase]} · 会战 ${war.battles} 场 · 战争分数 ${war.score}`),node('p',`实际控制总部 ${war.occupation}/5 年；部众每十年会战一次。本人亲征须沿地图到战场，每十年一次。真实胜利且分数达标后，回主驻地签订原依附和约。`));
+          body.append(node('p',`${war.enemy_name} · ${war.location_name} · ${({marching:'循路开拔',engaged:'交战与控制总部',returning:'循路撤军',home:'已归返结清'})[war.phase]} · 会战 ${war.battles} 场 · 战争分数 ${war.score}`),node('p',`已控制对方总部 ${war.occupation}/5 年。部众每十年会战一次。亲征需先抵达战场，每十年可参战一次。赢得会战且战争分数达标后，回主驻地签订依附和约。`));
           for(const troop of war.troops)body.append(node('p',`${troop.name} · ${({outbound:'赴战途中',stationed:'已抵战场',returning:'返回主驻地',home:'已归返',lost:'已陨落'})[troop.phase]}${troop.duration?' '+troop.progress+'/'+troop.duration+'年':''}`));
           for(const log of war.logs)body.append(node('p',`${log.age}岁 · ${log.title} · ${log.text}`));
         }

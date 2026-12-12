@@ -8,6 +8,8 @@ from scripts.browser_navigation import navigation_locator, click_control, reveal
 from fixtures.technique_names_release import BOOK, inspect_technique_names
 
 TERMS = (
+    ('每百点伤害','reading-combat'), ('功法特质、法宝器纹','trait-sources'),
+    ('识破修为','companion-intel'), ('遗宝的共鸣','relic-resonance'),
     ('界面导览','interface-guide'), ('通用功法','common-techniques'),
     ('肉身、神魂','body-soul'), ('第二元婴：','second-nascent'),
     ('夺舍与转道','possession-path'), ('诸天见闻','heavens-intelligence'),

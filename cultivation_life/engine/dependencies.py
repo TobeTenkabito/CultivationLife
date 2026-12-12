@@ -84,7 +84,7 @@ class EventDependencies:
 @dataclass(frozen=True, slots=True)
 class CombatDependencies:
     _npc_power: Callable[..., float]
-    _apply_cultivator_kill: Callable[..., None]
+    _apply_cultivator_kill: Callable[..., list[str]]
     _apply_support_damage: Callable[..., None]
     _capture_cultivator: Callable[..., tuple[str, str]]
     _capture_defeated_ghost: Callable[..., bool]
@@ -115,7 +115,7 @@ class CombatDependencies:
     _player_combat_units: Callable[..., list[BattleUnit]]
     _post_battle_possession_candidates: Callable[..., list[dict[str, Any]]]
     _prepare_post_battle_possession: Callable[..., bool]
-    _public_party: Callable[..., list[dict[str, Any]]]
+    _combat_party: Callable[..., list[dict[str, Any]]]
     _race_alliance: Callable[..., dict[str, Any] | None]
     _record_player_combat: Callable[..., None]
     _sage_scaled_gain: Callable[..., float]
@@ -613,6 +613,7 @@ class TrialDependencies:
 
 @dataclass(frozen=True, slots=True)
 class EncounterDependencies:
+    _relationship_combat_power: Callable[..., float]
     _add_enemy_party: Callable[..., dict[str, Any]]
     _condition: Callable[..., bool]
     _encounter_person_name: Callable[..., str]

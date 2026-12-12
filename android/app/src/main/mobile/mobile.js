@@ -2,6 +2,27 @@
 (() => {
   const root = document.documentElement;
   root.dataset.platform = 'android';
+  // The APK's compiled journey styles use these markers on WebView 91.
+  const home = document.querySelector('.journey-home');
+  if (home) {
+    const actions = home.querySelector('#action-card');
+    const extras = actions.querySelector('.special-actions');
+    const journal = home.querySelector('.journal-area');
+    const history = journal.querySelector('.history-card');
+    const syncHome = () => {
+      home.classList.toggle('journey-paused', actions.classList.contains('hidden'));
+      journal.classList.toggle('journey-reading', history.matches('.history-expanded,.filters-open'));
+      extras.classList.toggle('journey-empty', !extras.querySelector('button:not(.hidden,[hidden])'));
+    };
+    const observer = new MutationObserver(syncHome);
+    for (const element of [actions, history, ...extras.querySelectorAll('button')]) {
+      observer.observe(element, {attributes:true, attributeFilter:['class','hidden']});
+    }
+    new ResizeObserver(([entry]) => {
+      actions.classList.toggle('journey-narrow', entry.contentRect.width <= 640);
+    }).observe(actions);
+    syncHome();
+  }
   const syncTheme = () => window.AndroidGame?.setTheme(root.dataset.theme || 'a');
   new MutationObserver(syncTheme).observe(root, {attributes:true, attributeFilter:['data-theme']});
   syncTheme();

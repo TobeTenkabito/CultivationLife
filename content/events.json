@@ -365,7 +365,7 @@
       "id": "EVT_COMBAT_WEAK_PREY_001",
       "version": 1,
       "title": "携宝散修",
-      "body": "你发现一名携带异宝的散修。你判断其修为为{target_realm}，战斗力约为 {target_power}，似乎并未察觉你的窥视。",
+      "body": "你发现一名携带异宝的散修。此人显露的修为是{target_realm}，战力约 {target_power}。他正低头赶路，似乎还没发现你。",
       "category": "combat",
       "tags": [
         "combat",
@@ -669,7 +669,7 @@
       "id": "EVT_MARKET_STONE_001",
       "version": 1,
       "title": "坊市杂役",
-      "body": "坊市正缺搬运货箱的人手。活计不难，只是颇为耗时。",
+      "body": "坊市缺人搬运货箱，干完这趟活要花些时日。",
       "category": "routine",
       "tags": [
         "market"
@@ -979,7 +979,7 @@
       "id": "EVT_MORTAL_ROOT_COMPLETE_001",
       "version": 1,
       "title": "补全灵根",
-      "body": "金阙残书在月色下浮出完整法门。凡人一生只有这一次逆天改命的窗口，你可以按手中残书补成对应灵根。",
+      "body": "金阙残书在月色下浮出完整法门。你可照着手中的残书补全对应灵根。凡人一生只有一次改命机会。",
       "category": "mortal_story",
       "tags": [
         "mortal",
@@ -1257,7 +1257,7 @@
       "id": "EVT_MORTAL_BASIC_MANUAL_001",
       "version": 1,
       "title": "无名吐纳诀",
-      "body": "旧书摊底压着一册无人问津的吐纳法。它粗浅，却是你真正踏入修行所缺的第一把钥匙。",
+      "body": "旧书摊底压着一册无人问津的吐纳法。开篇写着引气入体的法门，正适合初学。",
       "category": "mortal_story",
       "tags": [
         "mortal",
@@ -1882,7 +1882,7 @@
       "id": "EVT_MUTATED_TECHNIQUE_001",
       "version": 1,
       "title": "异相传承",
-      "body": "四道传承虚影分别化作风痕、雷纹、阴月与阳轮。只有真正具有对应变异灵根者才能承载其一。",
+      "body": "四道传承虚影分别化作风痕、雷纹、阴月与阳轮。你须具备相应的变异灵根，方可承受其中一道传承。",
       "category": "rare",
       "tags": [
         "technique",

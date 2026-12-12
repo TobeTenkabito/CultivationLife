@@ -1,7 +1,8 @@
 """An on-demand directory command adapter; existing relationship services own outcomes."""
 from ..content_registry import WORLD_SYSTEMS
 from .npc_contact_dependencies import NpcContactDependencies
-from ..models import HistoryRecord, SectNpc
+from ..models import HistoryRecord
+from .npc_whereabouts import cached_contact
 from ..runtime import decode_rng, encode_rng, now_iso
 from ..rules import has_living_master
 from ..spatial_people import contact_blocked
@@ -74,8 +75,7 @@ def act(deps: NpcContactDependencies, game_id, npc_id, action, target_id='', exp
     else:
         npc = deps._find_npc(game, npc_id)
     if not npc:
-        raw = next((r.get('npc') for r in game.encounter_npc_cache if (r.get('npc') or {}).get('id') == npc_id), None)
-        npc = SectNpc.from_dict(raw) if raw else None
+        npc = cached_contact(game, npc_id)
     if not npc:
         raise ValueError('此人已不在已知人物名册中')
     options = availability(game, npc)
@@ -126,9 +126,7 @@ def promise(deps, game, actor, target_id, expected_unit):
         raise ValueError('请选择要交战的指定人物')
     target = find_person(game, target_id, include_inactive=True)
     if not target:
-        raw = next((r.get('npc') for r in game.encounter_npc_cache
-                    if (r.get('npc') or {}).get('id') == target_id), None)
-        target = SectNpc.from_dict(raw) if raw else None
+        target = cached_contact(game, target_id)
     if not target:
         raise ValueError('交战目标已不在已知人物名册中')
     validate(game, actor, target, expected_unit)

@@ -1418,7 +1418,7 @@ class PlayerCombatSystem:
                     player_hp = max(0.12, player_hp)
                     revival_name = transformation_trait_name("prevent_defeat_once")
                     key_events.append(
-                        f"敌方封死全部退路后，{revival_name}替你承受了必死一击；这不是逃脱成功。"
+                        f"你突围失败，{revival_name}替你挡下了致命一击。"
                     )
                 else:
                     player_hp = 0.0

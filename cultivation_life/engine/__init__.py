@@ -849,7 +849,7 @@ class GameEngine:
         'Resolve player-involved combat through the detailed automatic system.\n\n        NPC-only field battles deliberately remain in ``WarSystemMixin`` and use\n        their legacy aggregate-power logic.\n        '
         return combat_runtime._combat(self._dependencies.combat_runtime, game, target, lethal, rng)
 
-    def _apply_cultivator_kill(self, game: GameState, victim: dict[str, Any], rng: random.Random) -> None:
+    def _apply_cultivator_kill(self, game: GameState, victim: dict[str, Any], rng: random.Random) -> list[str]:
         return combat_runtime._apply_cultivator_kill(self._dependencies.combat_runtime, game, victim, rng)
 
     def _kill_generates_hostility(self, game: GameState, kind: str, target_id: str, victim_realm: int) -> bool:
@@ -1843,6 +1843,9 @@ class GameEngine:
 
     def _public_party(self, game: GameState) -> list[dict[str, Any]]:
         return character_view._public_party(self._dependencies.character_view, game)
+
+    def _combat_party(self, game: GameState) -> list[dict[str, Any]]:
+        return character_view._combat_party(self._dependencies.character_view, game)
 
     def _public_wanted(self, game: GameState) -> list[dict[str, Any]]:
         return character_view._public_wanted(self._dependencies.character_view, game)
@@ -3802,8 +3805,9 @@ class GameEngine:
     def _player_intrinsic_combat_power(self, player: Player) -> float:
         return character_demonic._player_intrinsic_combat_power(self._dependencies.character.demonic_combat, player)
 
-    def _player_battle_power(self, game: GameState) -> float:
-        return character_demonic._player_battle_power(self._dependencies.character.demonic_combat, game)
+    def _player_battle_power(self, game: GameState, *, displayed=False) -> float:
+        party = self._public_party(game) if displayed else self._combat_party(game)
+        return character_demonic._player_battle_power(self._dependencies.character.demonic_combat, game, party=party)
 
     def _grant_demonic_kill_opportunity(self, player: Player, victim_realm_index: int) -> float:
         return character_demonic._grant_demonic_kill_opportunity(self._dependencies.character.demonic_growth, player, victim_realm_index)

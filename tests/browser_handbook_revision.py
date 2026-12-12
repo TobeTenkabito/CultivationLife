@@ -48,7 +48,7 @@ def main():
                         verify_revision(page,engine,identity,output,f'{theme}-{width}',extra_names=(longest.name,))
                         assert not errors,errors
                         page.close()
-                        print(f'{theme} {width}x{height}: old display reload, actual upgrade and fourteen handbook chapters passed',flush=True)
+                        print(f'{theme} {width}x{height}: old display reload, actual upgrade and eighteen handbook chapters passed',flush=True)
                     browser.close()
             finally:http.shutdown();http.server_close()
     (output/'report.json').write_text(json.dumps(dict(status='passed',inputs_sha256=inputs_digest(ROOT),scenarios=4),indent=2),encoding='utf-8')

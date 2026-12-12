@@ -16,7 +16,7 @@
     },
     {
       "id":"EVT_NAMELESS_CITY_002","version":1,"title":"八脉祖壁",
-      "body":"山腹立着八面祖壁，每一面都记载着一个本源族群如何从蛮荒中开智。奇怪的是，八幅壁画都把自己画成万妖始祖，其余七族只是后来分出的旁支。壁画末端又都缺少同一块石片，显然有人故意抹去了祖山真正的来历。",
+      "body":"山腹立着八面祖壁，每一面都记载着一个本源族群如何从蛮荒中开智。奇怪的是，八幅壁画都把自己画成万妖始祖，其余七族只是后来分出的旁支。八幅壁画的末端各缺了一块石片，凿痕一般齐整。",
       "tags":["realm:integration","monster","story_chain","nameless_city","manual_only"],"weight":0,
       "choices":[
         {"id":"preserve","text":"拓下八面祖壁，暂不替任何一族定祖","effects":[{"type":"set_flag","flag":"nameless_preserve_truth"},{"type":"add_opportunity","value":18},{"type":"queue_event","event_id":"EVT_NAMELESS_CITY_003"}]},

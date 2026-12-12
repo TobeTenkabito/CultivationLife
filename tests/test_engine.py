@@ -280,7 +280,7 @@ class EngineTests(unittest.TestCase):
         game = self.engine.store.load(created["id"])
         add_item(game.player, "jinque_wood")
         self.engine.store.save(game)
-        with self.assertRaisesRegex(ValueError, "上面记载的法门或者材料不是你现阶段能集齐的"):
+        with self.assertRaisesRegex(ValueError, "参悟此书需要达到元婴期"):
             self.engine.use_item(created["id"], "jinque_wood")
         game = self.engine.store.load(created["id"])
         game.player.realm_index = 4
@@ -817,7 +817,9 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(game.player.dao_companion["world"], "spirit")
 
     def test_personal_hunt_and_slay_support_overwhelming_weaker_targets(self):
-        class FavorableRng:
+        from random import Random
+
+        class FavorableRng(Random):
             random_calls = 0
             def choice(self, values): return values[0]
             def choices(self, values, weights=None, k=1): return [values[0]]
@@ -836,11 +838,11 @@ class EngineTests(unittest.TestCase):
         game.player.hp = max_hp(game.player)
         game.player.mp = max_mp(game.player)
         initial_karma = game.player.karma
-        hunt_summary = self.engine._personal_combat_step(game, "hunt_beast", FavorableRng())
+        hunt_summary = self.engine._personal_combat_step(game, "hunt_beast", FavorableRng(226))
         self.assertIn("击杀", hunt_summary)
         self.assertEqual(game.player.karma, initial_karma)
         self.assertEqual(game.player.sha_qi, 2)
-        slay_summary = self.engine._personal_combat_step(game, "slay", FavorableRng())
+        slay_summary = self.engine._personal_combat_step(game, "slay", FavorableRng(226))
         self.assertIn("击杀", slay_summary)
         self.assertGreater(game.player.karma, initial_karma)
 

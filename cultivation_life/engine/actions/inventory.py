@@ -239,7 +239,7 @@ def use_item(deps: InventoryDependencies, game_id: str, item_id: str) -> dict[st
         if is_mingque and (game.player.world != "hell" or game.player.realm_index < 5):
             raise ValueError("冥阙魂书须在地狱界达到化神期后方能参悟")
         if not any((is_zique, is_moque, is_yaoque, is_mingque)) and game.player.realm_index < 4:
-            raise ValueError("上面记载的法门或者材料不是你现阶段能集齐的")
+            raise ValueError("参悟此书需要达到元婴期")
         affinity = item.root_grant
         if affinity in game.player.additional_roots or affinity in deps._base_affinities(game.player):
             raise ValueError("你已经拥有对应灵根")
@@ -405,7 +405,7 @@ def configure_trait(deps: InventoryDependencies, game_id, action, key):
     p = game.player
     if game.pending_event or game.active_trial or not p.alive or p.imprisonment or p.ghost_captor:
         raise ValueError("当前状态无法调整特质")
-    from ...traits import SPECIAL_EFFECTS, active, wash, mastery
+    from ...traits import SPECIAL_EFFECTS, active, wash
     from ...combat_attributes import FIVE
     from ...system.combat_loadout import player_attributes
     if action == "wash":
@@ -414,9 +414,8 @@ def configure_trait(deps: InventoryDependencies, game_id, action, key):
         from ...system.trait_study import study
         study(game, p, key)
     elif action == "refine":
-        trait = p.trait_state.get("mastery", {}).get(key)
-        if not trait or key in active(p).get(trait, ()) or not mastery(p, key):
-            raise ValueError("该来源未大成、已经凝成或与当前特质冲突")
+        from ...system.trait_study import refine
+        refine(p, key)
     elif action == "ward" and key in player_attributes(game)["wards"]:
         p.trait_state["ward"] = key
     elif action == "flame" and key in FIVE and SPECIAL_EFFECTS["selectable_flame"] in active(p):

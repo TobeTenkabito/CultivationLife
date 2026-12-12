@@ -65,20 +65,20 @@ def command(deps,game,action,target,amount):
         if farm.get('job'):farm['job']['finish']+=10
         farm['revision']+=1;log(farm,game.player.age,'紫宸异象：导流十年，暂停新投产，在制延期十年，原养护照常')
         start_work(game,'survey',5)
-        summary='紫气现世：原聚落发展事务受扰至二十年后，原药田导流十年。先实际勘察五年，同一案卷向三途开放。'
+        summary='紫气现世，聚落发展将受影响二十年，药田需导流十年。请先用五年勘察现场。'
     elif not s:raise ValueError('请先登记唯一异象案卷')
     elif action=='purple_work':
         begin(game);return deps.advance(game.id,'purple_work',1)
     elif action=='purple_pause':
         if not work(game):raise ValueError('当前没有本人主线工时')
-        s['paused_work']=s.pop('work');summary='暂停本人主线工时，保留已付工料与实际进度；异象期限照常，协作者解除临时占用。'
+        s['paused_work']=s.pop('work');summary='主线已暂停，工料和进度已保留。异象期限照常计算，协作者可以离开。'
     elif action=='purple_resume':
         saved=s.get('paused_work')
         if not saved:raise ValueError('没有暂停的主线工序')
         if saved.get('companion'):
             if blocked:=companion_reason(game,find_person(game,saved['companion'])):raise ValueError(blocked)
         start_work(game,saved['kind'],saved['years'],saved.get('companion'));s['work']['progress']=saved['progress'];s.pop('paused_work')
-        summary='从原进度继续，已耗年份与工料不重付。'
+        summary='已复工，先前投入的工时和材料仍然有效。'
     elif action=='purple_replan':
         if s['phase'] not in {'hearing','implementation'} or not s.get('plan') or work(game):raise ValueError('须先暂停已定议工序，再申请重新定议')
         row=original(game)
@@ -91,21 +91,21 @@ def command(deps,game,action,target,amount):
         if value not in {'canal','wait'}:raise ValueError('请选择实付疏导或轮值安置')
         start_work(game,value,5 if value=='canal' else 15)
         if value=='canal':buildings.pay(game,bill(game,'canal'),'紫气异象原址导流')
-        summary='已接受五年实付疏导。' if value=='canal' else '已接受十五年原址轮值安置；不另征用原药田或生成安置奖励。'
+        summary='已拨款疏导水流，工期五年。' if value=='canal' else '已安排就地轮值安置，为期十五年。药田维持原有用途。'
     elif action=='purple_civic':
         if s['phase']!='hearing' or s.get('civic_done') or s.get('paused_work'):raise ValueError('当前不能重复接受护持')
-        start_work(game,'civic',10);summary='公开参与地方护持，实际十年，不要求地仙身份，不叠发香火或公务报酬。'
+        start_work(game,'civic',10);summary='地方护持为期十年，各身份均可参加。这项差事没有额外的香火或俸禄。'
     elif action=='purple_plan':
         if s['phase']!='hearing' or s.get('paused_work'):raise ValueError('须完成前两章并结清暂停工序')
         key,_,companion=value.partition('~')
         if key not in PLANS:raise ValueError('未知资源使用方案')
         if blocked:=plan_reason(game,key):raise ValueError(blocked)
         evidence=proofs(game)
-        if not any(evidence[k] for k in ('fair','council','garden','civic')):raise ValueError('须先提交本案护持、仙会获奖、原仙圃供货或公共修持的真实成果')
+        if not any(evidence[k] for k in ('fair','council','garden','civic')):raise ValueError('请先提交一项凭据，可用护持记录、仙会获奖记录、仙圃供货凭据或公共修持记录')
         if key=='shared':
             if blocked:=companion_reason(game,find_person(game,companion)):raise ValueError(blocked)
         start_work(game,'hearing',5);s.update(plan=key,companion=companion if key=='shared' else None,evidence=evidence)
-        summary='瑶池定议：按真实成果登记'+PLANS[key]['name']+'，五年公开质询，不支付虚构好感奖励。'
+        summary='瑶池已登记方案「'+PLANS[key]['name']+'」，接下来五年将公开接受质询。'
     elif action=='purple_build':
         if s['phase']!='implementation' or s.get('paused_work'):raise ValueError('尚未取得定议方案，或仍有暂停工序')
         row=original(game)
@@ -114,7 +114,7 @@ def command(deps,game,action,target,amount):
             if blocked:=companion_reason(game,find_person(game,s['companion'])):raise ValueError(blocked)
         start_work(game,'build',PLANS[s['plan']]['years'],s.get('companion'))
         buildings.pay(game,bill(game,'build'),'紫宸原址整理实付工料')
-        summary='实付整理工料并开工；建筑本体须在完工时沿原营造价格重建，不能预支免费仙府。'
+        summary='已支付场地整理的工料费。完工后，重建仙府还需按营造价格另付费用。'
     elif action=='purple_submit':
         if blocked:=work_reason(game):raise ValueError(blocked)
         w=work(game)
@@ -125,8 +125,8 @@ def command(deps,game,action,target,amount):
             row=game.building_state['records'].get(s['city'])
             if not row:raise ValueError('原聚落记录失效，不能覆盖另一座城市')
             if row.get('civic_disruption_until')==s['disruption_until']:row['civic_disruption_until']=min(game.player.age,s['disruption_until'])
-            s.update(phase='hearing',mitigation=kind);summary='地方影响已处理。可用公开护持或既有玩法的真实成果参与瑶池定议。'
-        elif kind=='civic':s['civic_done']=True;summary='十年地方护持已完成，可作为本案定议依据，不兑换第二份香火或报酬。'
+            s.update(phase='hearing',mitigation=kind);summary='地方事务已安顿。可参加十年护持，或凭仙会获奖、仙圃供货、公共修持记录参与瑶池定议。'
+        elif kind=='civic':s['civic_done']=True;summary='十年护持期满，履历已记入案卷，可据此参加瑶池定议。'
         elif kind=='hearing':s['phase']='implementation';summary='议案已通过，可按约定动工。先前七曜议定的公共修持仍然有效。'
         elif kind=='build':
             q=repair_quote(game)
@@ -139,7 +139,7 @@ def command(deps,game,action,target,amount):
             elif plan=='yaochi':row.update(owner=dict(kind='background',id=YAOCHI),users=[dict(kind='player',id=game.id)])
             else:row['users']=[dict(kind='npc',id=s['companion'])]
             s.update(phase='complete',completed=game.player.age,receipt=dict(building_id=BUILDING,plan=plan,coins=q['coins'],users=copy.deepcopy(row['users']),owner=copy.deepcopy(row['owner'])))
-            summary='紫气东来：'+PLANS[plan]['name']+'已落实到原仙府权属与使用权。原药田照常生产，已得个人成长保留；不能换身份重领奖或重建另一份仙府。'
+            summary='紫气东来 · '+PLANS[plan]['name']+'方案已生效，仙府归属与使用权已登记。药田照常生产。'
         else:raise ValueError('未知主线工序')
         s.pop('work')
     else:raise ValueError('未知紫气主线操作')

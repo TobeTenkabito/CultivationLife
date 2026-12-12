@@ -44,7 +44,38 @@ def mixed(match):
     return (*rgb, f'calc{alpha}')
 
 
+# The journey sheets use a single parent selector and explicit & children.
+# Flatten only that subset, keeping declarations before the children in place.
+NESTED = re.compile(r'([^{}]+)\{([^{}]*?)((?:\s*&[^{}]+\{[^{}]*\}\s*)+)\}')
+CHILD = re.compile(r'(&[^{}]+)\{([^{}]*)\}')
+
+
+def journey_css(css):
+    def flatten(match):
+        parent, declarations, children = (part.strip() for part in match.groups())
+        rules = [parent + ' {' + declarations + '}'] if declarations else []
+        for selector, body in CHILD.findall(children):
+            rules.append(selector.replace('&', parent) + '{' + body + '}')
+        return '\n' + '\n'.join(rules)
+
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    # Gate every child in the action card's sole container block.
+    css = re.sub(r'@container\s*\(max-width:640px\)\s*\{\s*([^{}]*#action-card)\s*\{',
+                 r'@media all {\n\1.journey-narrow {', css)
+    css = NESTED.sub(flatten, css)
+    # Android's presentation adapter mirrors these exact states with classes.
+    css = css.replace(':has(#action-card.hidden)', '.journey-paused.journey-home')
+    css = css.replace(':has(.history-expanded,.filters-open)', '.journey-reading')
+    css = css.replace(':not(:has(button:not(.hidden,[hidden])))', '.journey-empty')
+    css = re.sub(r'(?<=[{;])(\s*)mask(-image)?:', r'\1-webkit-mask\2:', css)
+    if re.search(r'&|@container|:has\(', css):
+        raise ValueError('Unsupported journey layout rule for Android WebView')
+    return css
+
+
 def compile_css(css):
+    if '.journey-home' in css or '--journey-scene:' in css:
+        css = journey_css(css.replace('\r\n', '\n'))
     def declaration(match):
         key, value = match.groups()
         if MIX.fullmatch(value): values = mixed(MIX.fullmatch(value))

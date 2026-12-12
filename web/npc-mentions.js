@@ -1,7 +1,7 @@
 /* Names in prose resolve only against the current game's presented people. */
 window.NpcMentions = (() => {
   const names = new Map(), byId = new Map();
-  let scopes = new WeakMap(), pattern, anchor, timer, touchMark, pinned = false;
+  let scopes = new WeakMap(), pattern, anchor, timer, touchMark, pressedControl, pinned = false;
   const card = document.createElement('aside');
   card.id = 'npc-name-card'; card.setAttribute('popover','manual');
   card.setAttribute('role','dialog'); card.setAttribute('aria-labelledby','npc-name-title');
@@ -131,9 +131,11 @@ window.NpcMentions = (() => {
   const mention = node => node?.closest?.('.npc-mention');
   const later = () => {clearTimeout(timer); if(!pinned) timer=setTimeout(close,180);};
   document.addEventListener('pointerdown',e=>{
+    pressedControl=e.target.closest('button,summary');
     touchMark=e.pointerType==='touch'?mention(e.target):null;
   },true);
-  document.addEventListener('pointercancel',()=>{touchMark=null;},true);
+  document.addEventListener('pointerup',()=>{pressedControl=null;},true);
+  document.addEventListener('pointercancel',()=>{pressedControl=touchMark=null;},true);
   document.addEventListener('pointerover',e=>{
     if(e.pointerType==='touch') return;
     const mark=mention(e.target);
@@ -146,8 +148,8 @@ window.NpcMentions = (() => {
   });
   document.addEventListener('focusin',e=>{
     const mark=mention(e.target) || (e.target.matches('button,summary') && e.target.querySelector('.npc-mention'));
-    // Touch focus arrives before the click. A popover opened here can cover its tap target.
-    if(mark && mark===touchMark)return;
+    // Opening a nested name card on pointer focus can intercept the release.
+    if(mark && (mark===touchMark || e.target===pressedControl))return;
     if(mark) show(mark); else if(!card.contains(e.target)) close();
   });
   document.addEventListener('click',e=>{

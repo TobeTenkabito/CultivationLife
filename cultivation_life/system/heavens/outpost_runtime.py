@@ -82,7 +82,7 @@ def deliver_local(game, row, unit):
         if row['governor_id'] is None and not unit['courier']:
             row['governor_id'] = unit['person_id']
     unit['delivered'] = True
-    note(game, row, '当地已实际接收原门人携带的钱货，不能用于此前未获补给的历史年份。')
+    note(game, row, '驻地已收到门人送来的钱货。')
     if unit['courier']:
         if row['status'] == 'withdrawing':
             collect_local(game, row, unit)
@@ -110,7 +110,7 @@ def deliver_home(deps, game, row, unit):
         # recipient. Preserve it in the original expedition escrow.
         return False
     phase(unit, 'home')
-    note(game, row, '原门人和在途物资已实际返抵出发仓库，未耗经费仅结清一次。')
+    note(game, row, '门人已带回物资，余款已入库。')
     return True
 
 
@@ -133,7 +133,7 @@ def advance_unit(deps, game, row, unit, year, lane_holder):
             transfer_value(game, unit['wallet'], f'background:{owning_world}', balance(game, unit['wallet']), '开拓途中陨落，原随身款遗失')
         unit['stock'] = {}
         phase(unit, 'lost')
-        note(game, row, '一位原派驻门人陨落，行程终止；未交货物与随身款遗失，不补生替身。')
+        note(game, row, '一名派驻门人途中陨落，随身钱货遗失。')
         return
     if not free(game, npc) or npc.faction_id != row['owner_id']:
         return
@@ -171,7 +171,7 @@ def advance_unit(deps, game, row, unit, year, lane_holder):
     elif name == 'outbound':
         deps.outpost_move_npc(game, unit['person_id'], row['destination'], ENDPOINTS[row['destination']])
         phase(unit, 'stationed')
-        note(game, row, '原门人已实际抵达异界落点；原钱货仍随身，待当地实际年度接收后才可使用。')
+        note(game, row, '门人已抵达异界。随身钱货待驻地接收后即可使用。')
     elif name == 'returning':
         deps.outpost_move_npc(game, unit['person_id'], row['source'], ENDPOINTS[row['source']])
         phase(unit, 'homeward', unit['road_years'])
@@ -247,13 +247,13 @@ def year_step(deps, game):
             row['progress'] += 1
             if row['progress'] == BUILD_YEARS:
                 row['status'] = 'active'
-                note(game, row, '异界分驻地施工完成；原总部、人员身份和组织府库保持原归属。')
+                note(game, row, '异界分驻地施工完成。')
         elif row['status'] == 'active':
             if row['governor_id'] not in {u['person_id'] for u in residents}:
                 row['status'] = 'suspended'
-                note(game, row, '原负责人已不能在场履职，驻地暂停；可任命原在场门人接任。')
+                note(game, row, '负责人无法履职，驻地暂停经营。可从驻地门人中另选一人接任。')
             elif balance(game, wallet(row)) < annual:
                 row['status'] = 'suspended'
-                note(game, row, '当地维护经费不足，驻地暂停经营；库存和人员保留。')
+                note(game, row, '养护费不足，驻地暂停经营。')
             else:
                 transfer_value(game, wallet(row), f'background:{row["destination"]}', annual, '异界分驻地年度养护')

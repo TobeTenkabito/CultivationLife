@@ -71,8 +71,8 @@ def log(site, text, kind='实证', actors=(), source='亲眼所见'):
 
 
 def label(role):
-    names=('凡人','练气','筑基','结丹','元婴','化神','炼虚','合体','大乘','真仙','金仙','太乙','大罗')
-    return f"{role['sect_name']}的{names[role['realm']]}修士{role['name']}"
+    # Rumours can be logged before first contact, when the rank is still private.
+    return f"{role['sect_name']}{role['name']}"
 
 
 def discover(game, maps):
@@ -447,8 +447,14 @@ def command(deps,game_id,action,payload):
     allowed={'action','dungeon_id','revision','choice','actor_id','mail_id','manual_id','world','location_id','slot'}
     if action=='ward':allowed.add('loadout_id')
     if action=='ask_location':allowed={'action','actor_id','world','expected_age'}
-    if not isinstance(payload,dict) or set(payload)-allowed or payload.get('action',action)!=action:
+    if (not isinstance(action, str) or not isinstance(payload, dict) or set(payload) - allowed
+            or payload.get('action', action) != action):
         raise ValueError('副本仅接受玩家操作，不接受覆盖隐藏参数')
+    for field, value in payload.items():
+        if field == 'slot' and type(value) is not int:
+            raise ValueError('地图或探寻次数已变化，请刷新后操作')
+        if field not in {'revision', 'slot', 'expected_age'} and not isinstance(value, str):
+            raise ValueError('副本操作无效，请刷新后重试')
     game=copy.deepcopy(deps.load(game_id));state=game.dungeon_state
     if action=='ask_location':
         from ..npc_whereabouts import send_reply

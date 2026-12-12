@@ -223,7 +223,7 @@ def main():
         require(report['status']=='passed' and report['inputs_sha256']==scoped['inputs_sha256'] and len(report['scenarios'])==14,'Final-source interface browser report required')
         require(all(c.get('tutorial_verified') for c in evidence['cases']),'Compiled tutorial acceptance required with and without DLC')
         if scoped.get('profile')=='handbook':
-            require('handbook-matrix' in {r['name'] for r in scoped['runs']},'2048 DLC handbook matrix required')
+            require('handbook-matrix' in {r['name'] for r in scoped['runs']},'All official DLC handbook combinations required')
             require(all(c.get('handbook_verified') for c in evidence['cases']),'Compiled current names and handbook required')
             revision=json.loads((ROOT/'build/handbook-revision/report.json').read_text(encoding='utf-8'))
             require(revision.get('status')=='passed' and revision.get('inputs_sha256')==scoped['inputs_sha256'] and revision.get('scenarios')==4,'Final-source names/handbook browser report required')
@@ -452,6 +452,7 @@ def main():
                 from scripts.verify_scoped_release import TRAIT_TESTS as selected_tests, TRAIT_BROWSERS as selected_browsers
                 require(all(c.get('trait_verified') for c in evidence['cases']), 'Missing compiled trait checks')
                 require(all('trait_scope' in (ROOT/n).read_text(encoding='utf-8-sig') for n in native['logs']), 'Missing native trait checks')
+                require(all('journey_scope' in (ROOT/n).read_text(encoding='utf-8-sig') for n in native['logs']), 'Missing native journey checks')
             require(all(c.get('society_verified') for c in evidence['cases']), 'Missing compiled society checks')
             require(all('society_mail_scope' in (ROOT/n).read_text(encoding='utf-8-sig') for n in native['logs']), 'Missing native correspondence checks')
         else:

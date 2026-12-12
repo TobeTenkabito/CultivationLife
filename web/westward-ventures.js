@@ -40,7 +40,7 @@
     const grid=e('div',null,'gather-grid');s.append(grid);
     d.sites.forEach((r,i)=>{const c=card(grid,`${['壹','贰','叁'][i]} · ${r.name}`);c.append(e('p',r.text),e('small',`${r.place} · ${['真仙','金仙','太乙','大罗'][r.realm-9]}起`),e('p',`取藏：${r.reward} ×4，或保全原址洞府。`));
       const why=d.reason||(d.active?'请先完成当前行程':r.record?'此府已有一次性记录':!r.local?'须亲临原址':game.player.realm_index<r.realm?'境界不足':i&&!d.sites[i-1].record?.returned?'须先完成前府归档':'');
-      c.append(r.record?e('p',r.record.returned?'已归档 · 所得不重复发放':r.record.result||'调查记录保留','muted'):b('在原址登记调查','start',r.id,why));if(why&&!r.record)c.append(e('small',why,'muted'));
+      c.append(r.record?e('p',r.record.returned?'已归档':r.record.result||'调查记录保留','muted'):b('在原址登记调查','start',r.id,why));if(why&&!r.record)c.append(e('small',why,'muted'));
     });return s;
   }
   function council(root,d,dispatch){

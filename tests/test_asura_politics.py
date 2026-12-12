@@ -60,15 +60,30 @@ def test_remittance_is_original_money_and_broken_pledge_persists(setup):
 
 
 def test_staff_dispute_uses_original_person_and_rechecks_departure(setup):
-    e,g=setup;g,row,people=prepare(e,g);g=act(e,g,row,'observe');case=current(g,'personnel')
-    candidate=next(n for n in people if n.id==case['evidence']['candidate'])
-    saved=e.store.load(g.id);next(n for n in saved.sects[rules.COURT].npcs if n.id==candidate.id).location_id='ten_thousand_battle_city';e.store.save(saved)
+    from cultivation_life.relationship_records import find_person
+
+    e,g=setup;g,row,_=prepare(e,g);g=act(e,g,row,'observe');case=current(g,'personnel')
+    # Any eligible resident can precede the three visitors in the petition.
+    saved=e.store.load(g.id)
+    candidate=find_person(saved,case['evidence']['candidate'])
+    alternative=find_person(saved,case['evidence']['alternative'])
+    assert candidate and alternative and candidate.id!=alternative.id
+    assert candidate.location_id==alternative.location_id==row['location']
+    candidate.location_id='ten_thousand_battle_city'
+    assert candidate.location_id!=row['location']
+    e.store.save(saved)
     before=e.store._path(g.id).read_bytes()
     with pytest.raises(ValueError,match='离场'):act(e,g,row,'resolve','personnel','appoint')
     assert e.store._path(g.id).read_bytes()==before
     g=act(e,g,row,'resolve','personnel','alternative');row=rules.offices(g)[0]
     assert row['people']==[case['evidence']['alternative']]
-    assert sum(n.id==row['people'][0] for n in g.sects[rules.COURT].npcs)==1
+    assert find_person(g,candidate.id).location_id=='ten_thousand_battle_city'
+    assert find_person(g,alternative.id).name==alternative.name
+    residents=[n for sect in g.sects.values() for n in sect.npcs]
+    residents.extend(g.world_npcs.values())
+    residents.extend(g.notable_npcs.values())
+    if g.family:residents.extend(g.family.npcs)
+    assert sum(n.id==alternative.id for n in residents)==1
 
 
 def test_project_dispute_cancels_original_escrow_without_resetting_work(setup):
@@ -187,11 +202,18 @@ def test_role_switching_cannot_farm_patronage_and_renewal_uses_this_term(setup):
 
 def test_disabled_expiry_keeps_original_pledge_consequences(setup,monkeypatch):
     e,g=setup;g,row,people=prepare(e,g);g=act(e,g,row,'observe');g=act(e,g,row,'endorse','remittance','pay')
-    row=rules.offices(g)[0];deadline=current(g,'remittance')['deadline'];money=balance(g,row['wallet'])
+    row=rules.offices(g)[0];claim=current(g,'remittance');deadline=claim['deadline'];money=balance(g,row['wallet'])
+    # A resident can sign before one of the three visiting courtiers.
+    witnesses={w['id'] for w in claim['witnesses']}
+    assert len(witnesses)==3
+    others={n.id for n in people}-witnesses
+    before=copy.deepcopy(politics.state(g).get('people',{}))
     monkeypatch.setattr(politics,'enabled',lambda:False)
     g.player.age=deadline;management.advance(g,e.maps)
     assert balance(g,row['wallet'])==money and not petitions.book(row)['active']
-    assert all(politics.state(g)['people'][n.id]['bonds']['player']==-6 for n in people)
+    records=politics.state(g)['people']
+    assert all(records[identity]['bonds']['player']==-6 for identity in witnesses)
+    assert all(records.get(identity)==before.get(identity) for identity in others)
 
 
 def test_future_case_is_not_resolved_during_historical_catchup(setup):

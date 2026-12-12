@@ -22,7 +22,7 @@
   scenery.insertAdjacentHTML('afterbegin',art);
   $('.start-theme-art').innerHTML = art;
   const hud = document.createElement('section'); hud.id='player-hud'; hud.setAttribute('aria-label','人物与当前资源');
-  hud.innerHTML = '<button class="hud-identity" type="button" aria-haspopup="dialog"><span class="hud-avatar" aria-hidden="true">修</span><span class="hud-identity-copy"><span><strong id="hud-name"></strong><b id="hud-realm"></b></span><small id="hud-age"></small><small id="hud-power"></small></span><span class="hud-details-label">人物详情 ›</span></button><div class="hud-resources"></div><p id="hud-notice" class="hidden"></p>';
+  hud.innerHTML = '<button class="hud-identity" type="button" aria-haspopup="dialog"><span class="hud-avatar" aria-hidden="true">修</span><span class="hud-identity-copy"><span><strong id="hud-name"></strong><b id="hud-realm"></b></span><small id="hud-age"></small><small id="hud-power"></small><span class="hud-details-label">人物详情 ›</span></span></button><div class="hud-resources"></div><p id="hud-notice" class="hidden"></p>';
   const resources = hud.querySelector('.hud-resources');
   for (const [key,label] of [['opportunity','机缘'],['hp','气血 HP'],['mp','法力 MP']]) {
     const b=document.createElement('button');b.type='button';b.id=`hud-${key}`;b.className=`hud-resource hud-${key}`;b.setAttribute('aria-haspopup','dialog');
@@ -60,7 +60,7 @@
     root.dataset.compactDocks=String(preferences.compact_docks);
     root.dataset.motion=preferences.reduced_motion?'reduced':'full';
     root.dataset.visual='pixel';
-    $('#theme-open').textContent=`绘景 · ${preferences.pixel_theme==='dark'?'沧海夜色':'山海图志'}`;
+    $('#theme-open').textContent=`绘景 · ${preferences.pixel_theme==='dark'?'月下青岚':'松风笺'}`;
     document.querySelectorAll('[data-pixel-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pixelThemeChoice===preferences.pixel_theme)));
     document.querySelectorAll('[data-dock-label-setting]').forEach(i=>i.checked=preferences.compact_docks);
     document.querySelectorAll('[data-motion-setting]').forEach(i=>i.checked=preferences.reduced_motion);
@@ -82,7 +82,7 @@
     return saveQueue;
   }
   document.querySelectorAll('[data-theme-picker]').forEach(container=>{
-    for(const [id,name,caption,bg,ink,symbol]of [['light','山海图志','浅色 · 松绿温纸','#f6f8ef','#237c76','山'],['dark','沧海夜色','暗色 · 深海月青','#17282d','#7dd9ce','月']]){
+    for(const [id,name,caption,bg,ink,symbol]of [['light','松风笺','浅色 · 松绿宣纸','#fcfcf5','#1b6a5e','山'],['dark','月下青岚','暗色 · 靛蓝月白','#13233d','#99dfec','月']]){
       const b=document.createElement('button');b.type='button';b.dataset.pixelThemeChoice=id;b.className='theme-choice';b.style.setProperty('--choice-bg',bg);b.style.setProperty('--choice-ink',ink);
       b.innerHTML=`<span class="theme-choice-art" aria-hidden="true"><i>${symbol}</i></span><span><b>${name}</b><small>${caption}</small></span><span class="theme-chosen" aria-hidden="true">✓</span>`;
       b.onclick=()=>save({pixel_theme:id});container.append(b);

@@ -19,6 +19,9 @@ def _fixed_template(identity):
 
 
 def _local_book(game, identity):
+    manual = getattr(game, "dungeon_state", {}).get("manuals", {}).get(identity)
+    if manual:
+        return Technique(**copy.deepcopy(manual["book"]))
     library=getattr(game,'authored_techniques',{})
     row=library.get('own',{}).get(identity) or library.get('inherited',{}).get(identity)
     if row:
@@ -40,14 +43,11 @@ def learn(npc, book, level=1, slot=None):
                              or not can_practice_technique(npc, book)):
         raise ValueError('人物境界、灵根或功法类别不满足斗法配置')
     facts=levels(npc)
-    if book.id.startswith("NPC1T_") and level > facts.get(book.id, 0):
+    if level > facts.get(book.id, 0) and (level == 9 or book.id not in TECHNIQUE_CATALOG):
         from ..rules import settle_technique_trait
         learned = copy.copy(book)
         learned.level = level
         settle_technique_trait(npc, learned)
-    elif level == 9 and facts.get(book.id, 0) < 9:
-        from ..traits import mastery
-        mastery(npc, book.id)
     facts[book.id]=max(facts.get(book.id,1),level)
     def write(key,value):
         if isinstance(npc,dict):npc[key]=value

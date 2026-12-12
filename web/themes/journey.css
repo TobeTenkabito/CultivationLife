@@ -1,0 +1,383 @@
+/* 松风笺 & 月下青岚. Layout switches use the existing pixel preferences. */
+:root[data-visual=pixel] {
+  --background:#e8ede6; --surface:#f8faf3; --paper:#fcfcf5; --ink:#1c3936;
+  --muted:#536a64; --line:#c6d3c7; --pine:#1b6a5e; --pine-dark:#13554d;
+  --cinnabar:#ae4435; --gold:#90602f; --tint:#e3eee6; --track:#dbe7df;
+  --on-accent:white; --info:#327898;
+  --journey-face:"Noto Serif SC","Songti SC","STSong",SimSun,serif;
+  --journey-script:STXingkai,STKaiti,KaiTi,var(--journey-face);
+  --journey-radius:6px; --journey-hp:#c35b4e; --journey-mp:#458ab4;
+  --journey-stroke:1px solid var(--line);
+  --journey-gap:clamp(12px,1.15vw,20px);
+  --journey-shadow:0 5px 20px #142e3009;
+  --journey-land:linear-gradient(105deg,#fbfff4bb,transparent 65%),linear-gradient(0deg,#073e4866,transparent 35%);
+  --journey-sun:#d15b42;
+}
+:root[data-visual=pixel][data-pixel-theme=dark] {
+  --background:#091428; --surface:#101e34; --paper:#13233d; --ink:#e1f2ff;
+  --muted:#adc2db; --line:#39516d; --pine:#99dfec; --pine-dark:#b7f3f5;
+  --cinnabar:#fa9b89; --gold:#e8ca88; --tint:#213958; --track:#2b4261;
+  --on-accent:#0a2233; --info:#90c7ff; --violet:#cfbcff; --rose:#ffb4cb;
+  --journey-radius:11px; --journey-hp:#f38787; --journey-mp:#6aaff9;
+  --journey-shadow:0 8px 28px #0002;
+  --journey-land:linear-gradient(0deg,#08162fe6,#11295a22 70%,#06163199),linear-gradient(90deg,#0e1c36 0%,#26438a33 52%,#09172dd9);
+  --journey-sun:#e5f7fc;
+}
+:root[data-visual=pixel][data-pixel-theme] body {
+  color:var(--ink);background-color:var(--background);
+  background-image:radial-gradient(ellipse at 50% 20%,var(--tint),transparent 72%);
+}
+:root[data-visual=pixel] body.in-game .brand {
+  background:var(--paper); border:var(--journey-stroke); border-radius:var(--journey-radius);
+  box-shadow:var(--journey-shadow);padding:10px 18px; margin:0 0 var(--journey-gap);
+}
+:root[data-visual=pixel] .in-game .brand h1 {font:normal 32px/1.15 var(--journey-script);letter-spacing:.06em}
+:root[data-visual=pixel] .in-game .brand .seal {
+  background:#b54434;color:#fff6db;border-radius:5px;
+  box-shadow:inset 0 0 0 2px #ab392d,inset 0 0 0 3px #f6e9cf;
+}
+:root[data-visual=pixel] .in-game .brand p {display:none}
+:root[data-visual=pixel] .in-game .theme-play-area {gap:var(--journey-gap)}
+:root[data-visual=pixel] .in-game .theme-signature {display:none}
+:root[data-visual=pixel] body.in-game .journey-home {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,23vw,390px);
+  grid-template-areas:"vista hud" "actions journal";gap:var(--journey-gap);
+  min-width:0;isolation:isolate;position:relative;scroll-margin-top:18px
+}
+:root[data-visual=pixel] .journey-home:has(#action-card.hidden) {
+  grid-template-areas:"hud journal";grid-template-columns:1fr 1fr;
+}
+.journey-home:has(#action-card.hidden) .journey-vista {display:none}
+:root[data-visual=pixel] .in-game .journey-home :is(.journey-vista,#player-hud,#action-card,.journal-area),
+:root[data-visual=pixel][data-pixel-drawer=false] #pixel-home {
+  border:var(--journey-stroke);border-radius:var(--journey-radius);
+  box-shadow:var(--journey-shadow);background:var(--paper);min-width:0;margin:0;
+}
+.journey-vista {grid-area:vista;position:relative;isolation:isolate;overflow:hidden;min-height:clamp(350px,49vh,590px)}
+.journey-sky,.journey-sky:before,.journey-sky:after {position:absolute;inset:0;pointer-events:none}
+.journey-sky {z-index:-1;overflow:hidden;border-radius:inherit}
+.journey-sky:before {
+  content:"";background:var(--journey-land),var(--place-paint,url('/assets/dungeon/mountain.jpg')) center/cover;
+}
+.journey-sky:after {content:"";inset:9px;border:1px solid #fffb}
+.journey-sky i {
+  position:absolute;top:12%;left:57%;width:14%;aspect-ratio:1;
+  border-radius:50%;background:var(--journey-sun);opacity:.85;
+}
+.journey-sky svg {position:absolute;width:17%;left:41%;top:19%;fill:none;stroke:#203a38;stroke-width:2}
+.journey-title {position:absolute;top:15%;left:8%;max-width:50%}
+.journey-title small {font:14px var(--sans);letter-spacing:.14em}
+:root[data-visual=pixel] .journey-title h2 {
+  margin:.22em 0 0;letter-spacing:.04em;line-height:1.15;color:var(--ink);
+  font-family:var(--journey-script);font-weight:normal;font-size:clamp(42px,5.4vw,100px);overflow-wrap:anywhere
+}
+:root[data-visual=pixel] .journey-title h2.long-place {font-size:clamp(27px,3.25vw,55px)}
+.journey-title h2:after {
+  content:"此地";display:inline-block;writing-mode:vertical-rl;vertical-align:middle;
+  background:#ae3f30;color:#fff6db;box-shadow:inset 0 0 0 2px #ae3f30,inset 0 0 0 3px #fff6db;
+  font:15px/24px KaiTi,serif;letter-spacing:.12em;transform:rotate(6deg);padding:6px 0;border-radius:4px
+}
+.journey-figure {position:absolute;left:70%;bottom:3%;height:89%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(2px 8px 10px #17263836)}
+.journey-links {position:absolute;bottom:12%;left:8%;display:flex;gap:9px}
+:root[data-visual=pixel] .journey-links button,:root[data-visual=pixel] .journey-back {
+  padding:8px 16px;border:1px solid color-mix(in srgb,var(--pine) 42%,var(--paper));
+  background:color-mix(in srgb,var(--paper) 91%,transparent);color:var(--ink);
+  font:600 14px var(--journey-face);border-radius:var(--journey-radius);box-shadow:none;
+}
+:root[data-visual=pixel] .journey-links button:hover,:root[data-visual=pixel] .journey-back:hover {background:var(--pine);color:var(--on-accent)}
+#pixel-home,.home-map-modes button,#pixel-buildings {scroll-margin-top:18px}
+#pixel-home .pixel-scene {overflow:hidden;border-radius:inherit}
+#pixel-home figcaption {gap:10px;flex-wrap:wrap}
+#pixel-scenery-drawer .journey-back {display:none}
+#pixel-home .pixel-workbench {border-radius:inherit}
+:root[data-visual=pixel] .in-game .journey-home #player-hud {
+  grid-area:hud;display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;
+  padding:clamp(14px,1.45vw,26px);gap:15px;
+}
+:root[data-visual=pixel] .in-game #player-hud .hud-identity {
+  border-bottom:var(--journey-stroke);padding:0 0 16px;width:100%;text-align:left;
+}
+:root[data-visual=pixel] .in-game #player-hud .hud-identity:hover {background-color:var(--tint)}
+:root[data-visual=pixel] .in-game #player-hud .pixel-portrait {
+  width:64px;height:64px;border-radius:50%;border:var(--journey-stroke);background:var(--tint);image-rendering:auto
+}
+:root[data-visual=pixel] .in-game #hud-name {font:700 23px var(--journey-face)}
+:root[data-visual=pixel] .in-game #hud-realm {font:600 15px var(--journey-face)}
+:root[data-visual=pixel] .in-game #player-hud :is(#hud-age,#hud-power) {font-size:12px;line-height:1.6}
+:root[data-visual=pixel] .in-game #player-hud .hud-resources {display:grid;grid-template-columns:1fr;gap:16px}
+:root[data-visual=pixel] .in-game #player-hud :is(.hud-resource,#hud-opportunity) {
+  grid-template-columns:auto 1fr;align-items:center;min-width:0;gap:5px 10px;
+}
+:root[data-visual=pixel] .in-game #player-hud .hud-resource .hud-meter-heading {gap:7px;font-size:13px;color:var(--ink)}
+:root[data-visual=pixel] .in-game #player-hud .hud-percent {color:var(--muted);font-size:11px}
+:root[data-visual=pixel] .in-game #player-hud .hud-resource .hud-values {justify-content:flex-end;gap:4px}
+:root[data-visual=pixel] .in-game #player-hud .hud-resource .hud-values :is(small,strong) {font-size:14px;font-variant-numeric:tabular-nums}
+:root[data-visual=pixel] .in-game #player-hud .hud-track {grid-column:1/-1;height:7px;border-radius:4px;overflow:hidden;background:var(--track)}
+:root[data-visual=pixel] .in-game #player-hud .hud-track i {border-radius:inherit}
+#player-hud .hud-resource-warning:empty {display:none}
+#player-hud .hud-resource-warning,#player-hud #hud-notice {grid-column:1/-1}
+:root[data-visual=pixel] .in-game #player-hud #hud-hp {--meter-color:var(--journey-hp)}
+:root[data-visual=pixel] .in-game #player-hud #hud-mp:not(.immortal-resource) {--meter-color:var(--journey-mp)}
+:root[data-visual=pixel] .in-game #player-hud #hud-opportunity {order:-1;--meter-color:var(--pine)}
+/* The original navigation, confirmations and time controls stay inside the action card. */
+:root[data-visual=pixel] .in-game .journey-home #action-card:not(.hidden) {
+  grid-area:actions;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;
+  padding:clamp(12px,1.3vw,24px);gap:12px;container-type:inline-size;
+}
+.journey-home #action-card>* {grid-column:1/-1;min-width:0}
+:root[data-visual=pixel] .in-game .journey-home #action-card>.tutorial-entry {grid-column:1;grid-row:1;margin:0;min-height:36px}
+:root[data-visual=pixel] .in-game .journey-home #action-card .tutorial-entry-status {display:none}
+:root[data-visual=pixel] .in-game .journey-home #action-card .action-navigation {
+  grid-column:2;grid-row:1;border:0;gap:8px;margin:0;flex-wrap:wrap;
+}
+:root[data-visual=pixel] .in-game .journey-home .action-tabs {gap:4px;flex-wrap:wrap}
+:root[data-visual=pixel] .in-game .journey-home .action-tabs button {font-size:14px;padding:6px 10px;border-radius:var(--journey-radius)}
+:root[data-visual=pixel] .in-game .journey-home .action-tabs button[aria-selected=true] {background:var(--tint);color:var(--pine)}
+:root[data-visual=pixel] .in-game .journey-home #action-card :is(.primary-actions,.fold-actions):not([hidden]) {
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;
+}
+:root[data-visual=pixel] .in-game .journey-home #action-card #combat-actions .fold-actions {grid-template-columns:repeat(4,minmax(0,1fr))}
+:root[data-visual=pixel] .in-game .journey-home #action-card :is(.primary-actions,.fold-actions) button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px 6px;gap:6px;min-height:108px;min-width:0;border:var(--journey-stroke);
+  text-align:center;box-shadow:none;background:var(--paper);color:var(--ink);border-radius:var(--journey-radius)
+}
+:root[data-visual=pixel] .in-game .journey-home #action-card :is(.primary-actions,.fold-actions) button:not(:disabled):hover {background:var(--tint);border-color:var(--pine)}
+:root[data-visual=pixel] .in-game .journey-home #action-card #daily-actions #cultivate-action {background:var(--pine);color:var(--on-accent);border-color:var(--pine)}
+:root[data-visual=pixel] .in-game .journey-home #action-card #daily-actions #cultivate-action:hover {filter:brightness(1.1)}
+:root[data-visual=pixel] .in-game .journey-home #action-card .primary-actions button b {font:600 16px var(--journey-face)}
+:root[data-visual=pixel] .in-game .journey-home #action-card .primary-actions .action-cta {display:none}
+:root[data-visual=pixel] .in-game .journey-home #action-card .action-emblem {position:static;background:none;color:inherit;outline:0;border:0;clip-path:none;padding:0;margin:0;width:26px;height:26px;flex:none}
+.action-emblem svg {display:block;width:100%;height:100%;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.5}
+#action-card .special-actions:not(:has(button:not(.hidden,[hidden]))) {display:none}
+.journey-home #action-card .breakthrough-panel {grid-column:1/-1;flex-wrap:wrap}
+.journey-home #action-card .breakthrough-panel>* {max-width:100%;min-width:0;overflow-wrap:anywhere}
+:root[data-visual=pixel] .in-game .journey-home .journal-area {
+  grid-area:journal;display:block;min-width:0;padding:16px;overflow:auto;
+  max-height:clamp(213px,26vh,300px);scrollbar-width:thin;
+}
+:root[data-visual=pixel] .in-game .journey-home .journal-area:has(.history-expanded,.filters-open) {max-height:none;grid-column:1/-1;grid-row:auto}
+:root[data-visual=pixel] .in-game .journey-home .history-card {padding:0}
+:root[data-visual=pixel] .in-game .journey-home .history-card .section-title {display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}
+:root[data-visual=pixel] .in-game .journey-home .history-card h2 {font:700 18px var(--journey-face)}
+.journey-home .history-card .eyebrow {display:none}
+.journey-home .journal-controls {flex-wrap:wrap;gap:4px}
+.journey-home .journal-controls button {font-size:12px;min-height:30px;padding:4px 7px}
+:root[data-visual=pixel] .in-game .journey-home .journal-letter {margin:14px 0 0;padding:12px 0;border:0;border-top:var(--journey-stroke)}
+:root[data-visual=pixel] .in-game .journey-home .journal-letter .letter-seal {display:none}
+:root[data-visual=pixel] .in-game .journey-home .history-list {max-height:none}
+
+
+/* Keep both desktop rails clear of the reading area. */
+:root[data-visual=pixel][data-compact-docks=true] .navigation-desktop.in-game .shell {width:min(1560px,calc(100% - 204px))}
+:root[data-visual=pixel] .in-game.navigation-compact .shell {width:calc(100% - 24px)}
+:root[data-visual=pixel] .in-game .brand {
+  display:flex;align-items:center;gap:14px;min-height:66px;height:auto
+}
+:root[data-visual=pixel] .in-game .brand .brand-world {
+  position:static;display:flex;align-items:center;gap:12px;order:1;margin-right:auto;
+  max-width:40%;text-align:left;padding:0 16px;border-left:var(--journey-stroke)
+}
+:root[data-visual=pixel] .in-game .brand .brand-world :is(small,b) {margin:0;font-size:14px}
+:root[data-visual=pixel] .in-game .brand :is(#theme-open,#new-game-button,#pixel-scenery-toggle) {
+  position:static;order:2;padding:8px 12px;min-height:38px;margin:0;
+  background:var(--tint);color:var(--pine-dark);border-radius:var(--journey-radius);
+  border:var(--journey-stroke);font:600 13px var(--sans)
+}
+:root[data-visual=pixel] .in-game .brand #new-game-button {background:none;color:var(--muted)}
+:root[data-visual=pixel] .in-game .brand button:hover {filter:brightness(.92)}
+:root[data-visual=pixel] .in-game .brand #base-game-version {display:block;position:static;margin:2px 0 0;font-size:10px}
+:root[data-visual=pixel] .in-game .journey-home #action-card #cultivate-action>* {margin:0;padding:0;align-self:center;text-align:center}
+:root[data-visual=pixel] .in-game .journey-home #player-hud .hud-identity {background:transparent}
+:root[data-visual=pixel][data-pixel-theme] .in-game.navigation-desktop .strategy-dock[data-desktop-dock] {
+  border-radius:var(--journey-radius);border:var(--journey-stroke);box-shadow:var(--journey-shadow);
+  background:var(--paper);scrollbar-width:thin;scrollbar-color:var(--line) transparent
+}
+:root[data-visual=pixel][data-pixel-theme] .in-game.navigation-desktop .strategy-dock[data-desktop-dock] button {
+  border-radius:var(--journey-radius);position:relative
+}
+:root[data-visual=pixel][data-pixel-theme] .in-game.navigation-desktop .strategy-dock[data-desktop-dock] button span {font:600 19px/1.1 var(--journey-face)}
+:root[data-visual=pixel] .navigation-desktop.in-game .strategy-dock[data-desktop-dock] button[data-dlc] {
+  --dlc-wash:color-mix(in srgb,var(--dlc-ink) 16%,var(--paper));height:48px;min-height:48px;
+  padding:14px 3px 2px;gap:3px;border-inline-start-width:4px!important;
+}
+:root[data-visual=pixel] body :is(.strategy-dock,.navigation-shortcuts) button[data-dlc]::after {
+  inset:2px 2px auto auto;background:var(--dlc-ink);color:var(--paper);border:0;
+  font:800 9px/12px system-ui,sans-serif;padding:0 4px;opacity:1;border-radius:3px
+}
+:root[data-visual=pixel] body :is(.strategy-dock,.navigation-shortcuts) button[data-dlc]:is(:hover,.active):after {background:var(--paper);color:var(--dlc-ink)}
+:root[data-visual=pixel] .navigation-desktop [data-desktop-dock] button[data-dlc].navigation-activity:before {
+  content:"";position:absolute;inset:4px auto auto 4px;width:7px;height:7px;background:var(--cinnabar);border-radius:50%
+}
+
+/* 月下青岚 */
+:root[data-pixel-theme=dark] .theme-play-area[data-realm-art=mountain] {--place-paint:url("/assets/dungeon/shadow.jpg")!important}
+:root[data-pixel-theme=dark] .journey-sky svg {stroke:#bdddfa}
+:root[data-pixel-theme=dark] .journey-sky i {box-shadow:0 0 40px #b4e7ffb3,inset -12px -8px 18px #9eb9d6}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home:not(:has(#action-card.hidden)) {
+  grid-template-areas:"hud vista journal" "actions actions actions";
+  grid-template-columns:minmax(225px,23%) minmax(0,1fr) minmax(225px,24%);
+  padding:var(--journey-gap);align-items:center;gap:12px;
+  border:var(--journey-stroke);border-radius:var(--journey-radius);overflow:hidden;
+  background:var(--journey-land),var(--place-paint) center/cover #1a3866;
+  background-blend-mode:normal,normal,luminosity;
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home:not(:has(#action-card.hidden)):before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 30% 16%,#d2f5ff 1px,transparent 1.4px) 0 0/151px 169px,
+    radial-gradient(circle at 72% 12%,#cde4ffa8 .7px,transparent 1.3px) 0 0/89px 119px;
+  mask-image:linear-gradient(black,transparent 69%);
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home:not(:has(#action-card.hidden)) .journey-vista {
+  background:none;border:none;box-shadow:none;align-self:stretch;min-height:clamp(380px,53vh,632px);
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .journey-vista {
+  & .journey-sky:before,& .journey-sky:after {content:none}
+  & .journey-sky i {width:36%;left:47%;top:13%}
+  & .journey-sky svg {left:30%;width:23%;top:20%}
+  & .journey-title {left:9%;top:10%;max-width:40%;text-shadow:1px 3px 7px #000a}
+  & .journey-title h2 {writing-mode:vertical-rl;font-size:clamp(32px,min(4.5vw,6.8vh),88px);max-height:5.1em}
+  & .journey-title h2.long-place {font-size:clamp(21px,2.3vw,32px);max-height:7em}
+  & .journey-title h2:after {display:none}
+  & .journey-figure {height:93%;left:65%;bottom:1%}
+  & .journey-links {bottom:6%;left:7%}
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home:not(:has(#action-card.hidden)) :is(#player-hud,.journal-area,#action-card) {
+  background:#091930e0;box-shadow:0 6px 26px #04102b38;border-color:#a0d5ff40;
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home .journal-area:not(:has(.history-expanded,.filters-open)) {max-height:clamp(350px,45vh,545px)}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home #player-hud #hud-opportunity {
+  position:relative;display:grid;grid-template-columns:1fr;place-items:center;height:98px;align-content:center;gap:3px;
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] #hud-opportunity:before {
+  content:"";position:absolute;inset:0;margin:auto;width:98px;height:98px;border-radius:50%;
+  background:conic-gradient(var(--pine) var(--progress),var(--track) 0);
+  mask-image:radial-gradient(transparent 61%,black 63%);
+}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home #player-hud #hud-opportunity .hud-track {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home #player-hud #hud-opportunity .hud-meter-heading {display:grid;text-align:center;gap:0}
+:root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home #player-hud #hud-opportunity .hud-percent {color:var(--pine);font-size:21px}
+
+
+.journey-home .journal-letter[hidden] {display:none!important}
+:root[data-visual=pixel] .in-game .brand>div:nth-child(2) {flex:0 0 auto;width:auto;min-width:0;padding:0;align-items:baseline;gap:10px}
+:root[data-visual=pixel] .in-game .journey-home #action-card :is(.primary-actions,.fold-actions) button:disabled {
+  opacity:1;background:var(--surface);color:var(--muted);border-style:dashed;
+}
+:root[data-visual=pixel] .in-game .journey-home #action-card :is(.primary-actions,.fold-actions) button:disabled span {opacity:1}
+:root[data-pixel-drawer=true][data-visual=pixel] body.in-game {
+  & .journey-home {display:flex;flex-direction:column;align-items:stretch}
+  & .journey-vista {min-height:clamp(186px,26vh,285px)}
+  & .journey-figure {left:73%;height:90%}
+  & .journey-title small {font-size:12px}
+  & .journey-title h2 {font-size:clamp(30px,9vw,48px)}
+  & .journey-title h2.long-place {font-size:clamp(20px,5vw,32px)}
+  & .journey-title h2:after {font:12px/19px KaiTi,serif;padding:4px 0}
+  & .journey-links button {padding:7px 12px}
+  & .journey-sky svg {top:8%;left:45%}
+  & .journey-home #player-hud {padding:12px;gap:9px}
+  & #player-hud .hud-identity {gap:10px;padding-bottom:8px}
+  & #player-hud .pixel-portrait {width:48px;height:48px}
+  & #player-hud .hud-resources {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  & #player-hud :is(.hud-resource,#hud-opportunity) {grid-template-columns:1fr;gap:3px}
+  & #player-hud .hud-resource .hud-values {justify-content:start;flex-wrap:wrap;gap:2px}
+  & #player-hud .hud-resource .hud-values :is(small,strong) {font-size:12px;overflow-wrap:anywhere}
+  & #player-hud .hud-resource .hud-meter-heading {font-size:12px;gap:4px;flex-wrap:wrap}
+  & #player-hud .hud-track {height:5px}
+  & #hud-name {font-size:19px}
+  & .journey-home #action-card:not(.hidden) {padding:10px;gap:8px}
+}
+@media(max-width:760px){
+  :root[data-visual=pixel] body.in-game .brand {
+    display:flex;flex-wrap:wrap;gap:6px;min-height:50px;height:auto;padding:8px;
+    &>div:nth-child(2) {display:block;flex:1;min-width:auto}
+    & h1 {font-size:22px;white-space:nowrap}
+    & .brand-world,& .seal {display:none}
+    & :is(#theme-open,#new-game-button,#pixel-scenery-toggle) {
+      flex:none;width:auto;height:36px;min-height:36px;white-space:nowrap;padding:4px 7px;font-size:12px
+    }
+    & #pixel-scenery-toggle {width:36px;place-items:center}
+    & #pixel-scenery-toggle svg {width:19px;height:19px}
+  }
+}
+@container (max-width:640px) {
+  :root[data-visual=pixel] .in-game .journey-home #action-card {
+    &>.tutorial-entry {padding:5px 9px;align-self:start}
+    & .action-navigation {display:contents}
+    & .action-units {grid-column:2;grid-row:1;justify-self:end}
+    & .action-tabs {grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0}
+    & .action-tabs button {font-size:13px;padding:5px}
+    & .primary-actions:not([hidden]) {grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+    & .primary-actions>:is(div,button) {grid-column:span 2}
+    & .primary-actions>:nth-last-child(-n+2) {grid-column:span 3}
+    & :is(#combat-actions,#living-actions) .fold-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    & :is(.primary-actions,.fold-actions) button {min-height:80px;padding:7px 4px;gap:3px}
+    & :is(.primary-actions,.fold-actions) button b {font-size:14px}
+    & #living-actions .fold-actions button:last-child {grid-column:1/-1}
+    & .action-emblem {height:20px;width:20px}
+  }
+}
+@media(min-width:901px) and (max-width:1150px){
+  :root[data-pixel-theme=dark][data-pixel-drawer=false] .in-game .journey-home:not(:has(#action-card.hidden)) {
+    grid-template-columns: minmax(189px,26%) minmax(0,1fr) minmax(184px,26%);
+    & .journey-title {left:1%}
+    & .journey-title h2 {font-size:32px}
+    & .journey-links {left:1%}
+    & .journey-figure {height:80%;left:66%}
+    & .hud-identity {flex-wrap:wrap}
+  }
+}
+
+
+:root[data-visual=pixel] .journey-home #action-card .breakthrough-panel {
+  gap:12px;padding:12px;
+  & .ghost-system-copy {flex:1 1 240px;overflow-wrap:anywhere}
+  & .ghost-system-actions {display:flex;flex-wrap:wrap;flex:1 1 215px;padding:8px;gap:6px;margin:0}
+  & button {white-space:normal;max-width:100%;min-width:0;overflow-wrap:anywhere}
+}
+:root[data-visual=pixel] .journey-home #action-card .special-actions button {min-width:0;flex:1 1 135px}
+@media(min-width:761px) {
+  :root[data-visual=pixel] .in-game .brand>* {flex-shrink:0}
+  :root[data-visual=pixel] .in-game .brand .brand-world {min-width:0;flex:1 1 auto;flex-wrap:wrap;gap:6px 12px;max-width:none}
+  :root[data-visual=pixel] .in-game .brand .brand-world b {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+
+:root[data-visual=pixel] .in-game .brand .journey-balance {font:600 14px var(--journey-face);color:var(--gold);overflow-wrap:anywhere}
+.journey-balance:before {content:"◆";margin-right:6px}
+:root[data-visual=pixel] .in-game #player-hud .hud-details-label {
+  display:block;position:static;font:600 12px var(--sans);color:var(--pine)
+}
+@media(max-width:1100px) {
+  :root[data-visual=pixel] .in-game .brand {gap:8px;padding:8px 10px}
+  :root[data-visual=pixel] .in-game .brand .brand-world {padding:0 8px}
+  :root[data-visual=pixel] .in-game .brand :is(.brand-world small,.brand-world b,.journey-balance) {font-size:12px}
+  :root[data-visual=pixel] .in-game .brand h1 {font-size:24px}
+  :root[data-visual=pixel] .in-game .brand>div:nth-child(2) {display:block}
+  :root[data-visual=pixel] .in-game #player-hud .pixel-portrait {width:44px;height:44px}
+  :root[data-visual=pixel] .in-game #player-hud :is(.hud-meter-heading,.hud-values) {flex-wrap:wrap}
+  :root[data-visual=pixel] .in-game #player-hud .hud-resource .hud-values :is(small,strong) {font-size:12px}
+  :root[data-visual=pixel] .in-game #hud-name {font-size:18px}
+  :root[data-visual=pixel] .in-game #player-hud .hud-details-label {display:none}
+}
+@media(max-width:365px) {
+  :root[data-visual=pixel] body.in-game .brand {gap:4px;padding:6px}
+  :root[data-visual=pixel] body.in-game .brand h1 {font-size:18px}
+  :root[data-visual=pixel] body.in-game .brand :is(#theme-open,#new-game-button) {padding:4px;font-size:11px}
+}
+@media(min-width:901px) and (max-width:1000px) {
+  :root[data-visual=pixel][data-compact-docks=false] .in-game .brand .brand-world b {display:none}
+  :root[data-visual=pixel][data-compact-docks=false] .in-game .journey-home .journey-links button {padding:7px}
+  :root[data-visual=pixel][data-compact-docks=false] .in-game .journey-home .journey-title small {letter-spacing:0;font-size:11px}
+  :root[data-pixel-theme=dark][data-compact-docks=false] .in-game .journey-figure {height:67%;bottom:17%}
+}
+:root[data-visual=pixel] .in-game #player-hud .hud-identity {cursor:pointer}
+:root[data-visual=pixel] .theme-choice .theme-choice-art {
+  background:linear-gradient(90deg,var(--choice-bg),transparent 80%),url('/assets/dungeon/mountain.jpg') center 60%/cover;
+  justify-items:start;padding-left:14px
+}
+:root[data-visual=pixel] .theme-choice[data-pixel-theme-choice=dark] .theme-choice-art {
+  background:linear-gradient(90deg,#13233d,transparent),url('/assets/dungeon/shadow.jpg') center 43%/cover
+}
+:root[data-visual=pixel] .theme-choice .theme-choice-art:before,:root[data-visual=pixel] .theme-choice .theme-choice-art:after {content:none}
+

@@ -97,7 +97,7 @@ def manage_faction_relationship(deps: RelationshipActionDependencies, game_id: s
     if role not in {"master", "disciple"}:
         raise ValueError("未知师徒关系类型")
     if any(str(entry.get("id")) == npc_id for entry in player.concubines):
-        raise ValueError("侍妾不是道侣或师徒，必须先解除侍妾名分")
+        raise ValueError("结为道侣或师徒前，须先解除侍妾名分")
     sect = game.sects.get(player.faction_id)
     npc = next(
         (entry for entry in deps._sect_members(game, sect) if entry.id == npc_id and entry.alive),
@@ -284,7 +284,7 @@ def manage_dao_companion(
         if not npc or not npc.alive or npc.world != player.world:
             raise ValueError("此人当前无法回应结侣请求")
         if any(str(entry.get("id")) == npc.id for entry in player.concubines):
-            raise ValueError("侍妾不是道侣，必须先解除侍妾名分")
+            raise ValueError("结为道侣前，须先解除侍妾名分")
         if player.master and player.master.get("id") == npc.id or any(entry.get("id") == npc.id for entry in player.disciples):
             raise ValueError("已有师徒名分，不能再结为道侣")
         realm_gap = abs(npc.realm_index - player.realm_index)

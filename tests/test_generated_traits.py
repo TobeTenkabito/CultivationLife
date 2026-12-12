@@ -68,6 +68,31 @@ def test_dungeon_manual_study_threshold_wash_and_save():
         traits.validate({"owned": {recipe.key: ["先天"]}})
 
 
+def test_transmitted_dungeon_manual_uses_the_students_own_level_and_mastery():
+    from cultivation_life.models import SectNpc
+    from cultivation_life.system import npc_techniques
+    g = game()
+    book = Technique(id="dungeon:test:1", name="渡江步谱")
+    g.dungeon_state["manuals"] = {}
+    rewards.grant(g, dict(kind="technique", book=asdict(book), fused=False, name=book.name))
+    rewards.learn(g, book.id)
+    student = SectNpc("student", "方青", "", 2, 1, 30, 180, trait_state={})
+    recipe = source_trait("technique", book.id)
+    npc_techniques.learn(student, book, recipe.threshold - 1, "main")
+    assert npc_techniques.public(g, student)[0]["name"] == book.name
+    assert not traits.active(student) and not trait_study.available_sources(g, student)
+    npc_techniques.learn(student, book, recipe.threshold, "main")
+    student = SectNpc.from_dict(student.to_dict())
+    assert traits.active(student) == {recipe.key: [book.id]}
+    assert not traits.active(g.player)
+    traits.wash(student, recipe.key)
+    npc_techniques.learn(student, book, 9, "main")
+    assert not traits.active(student)
+    student.trait_state = {}
+    trait_study.study(g, student, book.id)
+    assert traits.active(student) == {recipe.key: [book.id]}
+
+
 def test_legacy_qualified_book_and_non_catalog_dlc_use_same_source():
     g = game()
     key = next(f"RELIC_{i}" for i in range(100) if source_trait("technique", f"RELIC_{i}"))

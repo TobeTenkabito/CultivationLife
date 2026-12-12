@@ -57,6 +57,24 @@ def test_soft_votes_rejection_counteroffer_appeal_and_expiry(setup):
     assert GameState.from_dict(game.to_dict()).strategic_war_state == game.strategic_war_state
 
 
+def test_departing_sponsor_cannot_revive_an_old_amendment_after_return(setup):
+    _, original = setup
+    game = copy.deepcopy(original)
+    guest = next(r for r in local_sects(game, 'spirit').values()
+                 if r.get('home_race') == 'woodborn' and r['origin'] == 'seeded')
+    meeting(game, 'woodborn', 'sponsor', guest['id'], roll=.999)
+    book = council.minutes(game, 'spirit', 'woodborn')
+    assert book['counter'] == guest['id']
+    meeting(game, 'human', 'invite', guest['id'])
+    assert not council.ready(book, 'amend', game.player.age)
+    game = GameState.from_dict(game.to_dict())
+    meeting(game, 'woodborn', 'invite', guest['id'])
+    before = copy.deepcopy(game.strategic_war_state)
+    with pytest.raises(ValueError):
+        meeting(game, 'woodborn', 'amend', guest['id'])
+    assert game.strategic_war_state == before
+
+
 def test_pledge_preserves_identity_at_founding_and_war_mobilization(setup):
     engine, original = setup
     game = copy.deepcopy(original)

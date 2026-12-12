@@ -20,11 +20,11 @@
       ]
     },
     {
-      "id":"EVT_WIND_WINGS_003","version":1,"title":"九霄试翼","body":"惊霄羽刚刚认主，雷泽中的劫云便尽数追来。若让雷劫落在山中，方圆百里仍难逃一劫；唯有借新炼遁宝直上云海，将最后的雷火引到九天之外，才算真正了结青翎妖王的因果。",
+      "id":"EVT_WIND_WINGS_003","version":1,"title":"九霄试翼","body":"惊霄羽刚刚认主，雷泽中的劫云便尽数追来。若让雷劫落在山中，方圆百里仍难逃一劫；唯有借新炼遁宝直上云海，将最后的雷火引到九天之外，了结你与青翎妖王的因果。",
       "tags":["realm:core","story_chain","wind_wings","manual_only"],"weight":0,
       "conditions":{"all":[{"path":"player.realm_index","op":"eq","value":3},{"has_flag":"wind_wings_refined"}]},
       "choices":[
-        {"id":"escape","text":"催动惊霄羽直上九天，引走雷劫（MP 判定）","effects":[{"type":"attribute_check","checks":[{"stat":"mp_ratio","op":"gte","value":0.60}],"failure_reason":"法力在雷云中耗尽，你被青紫劫火打得神形俱灭","success_text":"你驾驭九道羽光穿透劫云，最后一道雷火在天外散尽。"},{"type":"restore_mp","value":-0.55,"if_result":["check_success"]},{"type":"add_item","item_id":"wind_thunder_wings","if_result":["check_success"]},{"type":"set_flag","flag":"wind_wings_completed","if_result":["check_success"],"text":"青翎妖王残念消散，惊霄羽自此真正认你为主。"}]}
+        {"id":"escape","text":"催动惊霄羽直上九天，引走雷劫（MP 判定）","effects":[{"type":"attribute_check","checks":[{"stat":"mp_ratio","op":"gte","value":0.60}],"failure_reason":"法力在雷云中耗尽，你被青紫劫火打得神形俱灭","success_text":"你驾驭九道羽光穿透劫云，最后一道雷火在天外散尽。"},{"type":"restore_mp","value":-0.55,"if_result":["check_success"]},{"type":"add_item","item_id":"wind_thunder_wings","if_result":["check_success"]},{"type":"set_flag","flag":"wind_wings_completed","if_result":["check_success"],"text":"青翎妖王残念消散，惊霄羽认你为主。"}]}
       ]
     },
 

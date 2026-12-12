@@ -36,6 +36,27 @@ def act(engine,game,action,**extra):
     return engine.dungeon_action(game.id,action,dict(dungeon_id=site['id'],revision=site['revision'],**extra))
 
 
+def test_invalid_action_tokens_cannot_consume_a_discovery_or_change_a_session(local):
+    engine, game = local
+    before = engine.store.load(game.id).to_dict()
+    for slot in (False, 0.0, "0"):
+        with pytest.raises(ValueError):
+            engine.dungeon_action(game.id, "discover", dict(
+                world=game.player.world, location_id=game.player.location_id, slot=slot))
+        assert engine.store.load(game.id).to_dict() == before
+    discover(engine, game)
+    before = engine.store.load(game.id).to_dict()
+    with pytest.raises(ValueError):
+        engine.dungeon_action(game.id, "enter", dict(dungeon_id=[], revision=0))
+    assert engine.store.load(game.id).to_dict() == before
+    act(engine, game, "enter")
+    before = engine.store.load(game.id).to_dict()
+    for action, payload in (("move", {"choice": {}}), ("bargain", {"actor_id": []})):
+        with pytest.raises(ValueError):
+            act(engine, game, action, **payload)
+        assert engine.store.load(game.id).to_dict() == before
+
+
 def test_replacement_seed_freeze_zero_time_and_cooldown(local):
     engine,game=local
     assert 'treasure' not in ACTIONS

@@ -217,7 +217,7 @@ def open_chamber(game, chamber):
         game.player.formation_materials.append(copy.deepcopy(row['reward']))
     else:
         mirror['record_acquired'] = True
-    record(game, f'镜律第 {chamber+1} 处机关已解开：' + (f'取得{row["reward"]["name"]}，本份实体归你持有。' if row['reward'] else '取得镜律规律记录，不重复发放机缘。'))
+    record(game, f'镜律第 {chamber+1} 处机关已解开：' + (f'取得{row["reward"]["name"]}。' if row['reward'] else '已记下镜律的变化。'))
 
 
 def end_repair(game, status):

@@ -69,7 +69,7 @@ def job_plan(deps, game, row, action, options):
     if location not in row['development']['claims'] and len(row['development']['claims']) >= MAX_CLAIMS:
         raise ValueError('首期经营最多八处实际地区')
     if any(u.get('local_job', {}).get('status') == 'active' and u['local_job']['location_id'] == location for u in row['units']):
-        raise ValueError('当地已有原门人处理事务，请待其结束')
+        raise ValueError('已有门人在当地办事，请等他回来')
     identity = options['person_id']
     if identity not in {w['id'] for w in workers(deps, game, row)}:
         raise ValueError('须另有已到场的空闲驻守门人；负责人留守原驻地')
@@ -118,16 +118,16 @@ def quote(deps, game, row, action, options):
         visible = territory.snapshot(game, maps, row['destination'])
         if len(visible.get(ENDPOINTS[row['destination']], {})) >= 3:
             raise ValueError('驻地当地经营席位已满，不能额外挤入第四方影响力')
-        message = '登记实际驻地50点影响力。旧手续费不补领，原总部及既有势力归属不变。'
+        message = '在驻地建立50点影响力。'
     else:
         if not row.get('development'):
             raise ValueError('请先在已建成驻地开办地方经营')
-        message = '钱货留在当地，所有费用与收益使用真实原账目。'
+        message = '收支记入驻地账目。'
         if action in JOBS:
             plan = job_plan(deps, game, row, action, options)
             return dict(years=0, costs={'organization_stones': plan['cost']}, refundable={},
-                message=f'原门人去程{plan["outward"]["years"]}年、办事{JOBS[action][1]}年、返程{plan["homeward"]["years"]}年，原款及所需材料随身托管；负责人留守。',
-                warning='途中受控、离位、失路或原驻地停办会暂停；死亡损失原随身钱货。')
+                message=f'门人去程{plan["outward"]["years"]}年、办事{JOBS[action][1]}年、返程{plan["homeward"]["years"]}年。门人带上经费和材料，负责人留守。',
+                warning='门人受制、离岗、道路中断或驻地停办时，任务暂停。门人若陨落，随身钱货将遗失。')
         if action == 'outpost_buy_materials':
             market, required, bills, total, fingerprint = local_quote(deps, game, row)
             if options['quote_id'] != fingerprint:
@@ -136,7 +136,7 @@ def quote(deps, game, row, action, options):
             if len(bills) != len(required) or used + 10 > 10000:
                 raise ValueError('当地市场资材不足或驻地仓库容量不足')
             if balance(game, base.wallet(row)) < total:
-                raise ValueError('当地经费不足以采购整份真实资材')
+                raise ValueError('驻地经费不足，买不齐所需资材')
             costs = {'organization_stones': total}
             message = f'从当地实际市场采购构材6、导灵矿2、储能矿2，共{total}灵石。'
         if action in {'outpost_policy', 'outpost_retract'}:
@@ -155,8 +155,8 @@ def quote(deps, game, row, action, options):
                 raise ValueError('没有可结束的原地方行程')
         if action == 'outpost_export':
             if options['person_id'] not in {w['id'] for w in workers(deps, game, row)} or balance(game, base.wallet(row)) < terms['transfer'] + 3*annual:
-                raise ValueError(f'须有空闲原门人，并留下三年养护后实有{terms["transfer"]}灵石可运回')
-            message = f'原门人携当地{terms["transfer"]}灵石循原跨界路线返乡；抵达原仓库后才结入原势力府库，不直接加到玩家行囊。'
+                raise ValueError(f'请选派一名空闲门人，并在预留三年养护费后备足{terms["transfer"]}灵石')
+            message = f'门人携{terms["transfer"]}灵石返乡，到达仓库后存入势力府库。'
     return dict(years=0, costs=costs, refundable={}, message=message)
 
 
@@ -177,7 +177,7 @@ def execute(deps, game, row, action, options):
         for key, quantity in required.items():
             amount, paid = purchase(game, market, base.wallet(row), key.removeprefix('item:'), quantity, bills[key]['total'], '驻地采购原当地普通资材')
             if amount != quantity:
-                raise ValueError('当地真实库存或现款已变化')
+                raise ValueError('驻地库存或现款已变动')
             row['stock'][key] = row['stock'].get(key, 0) + amount
             row['development']['expense'] += paid
     elif action in JOBS:
@@ -208,9 +208,9 @@ def execute(deps, game, row, action, options):
         next(u for u in row['units'] if u['person_id'] == options['person_id'])['local_job']['cancel_requested'] = True
     elif action == 'outpost_export':
         unit = next(u for u in row['units'] if u['person_id'] == options['person_id'])
-        transfer_value(game, base.wallet(row), unit['wallet'], terms['transfer'], '原门人装运当地原款返乡')
+        transfer_value(game, base.wallet(row), unit['wallet'], terms['transfer'], '门人运款返乡')
         base.recall(row, unit)
-    base.note(game, row, LABELS[action] + '：沿原人、原款与原地理记录办理。')
+    base.note(game, row, LABELS[action] + '。')
     return {'message': LABELS[action] + '已登记'}
 
 
@@ -238,7 +238,7 @@ def settle_claims(deps, game, row):
         due = 0 if main else math.ceil(10*terms['scale'] * (owned['value'] / 100 + (.3 if owned['outpost'] else 0)) * (policy['upkeep'] if policy else 1) * years)
         available = max(0, balance(game, base.wallet(row)) - 3*annual) if anchors.operational(game, row) else 0
         paid = min(due, available)
-        transfer_value(game, base.wallet(row), f'background:{row["destination"]}', paid, '异界外围地方真实巡守与养护')
+        transfer_value(game, base.wallet(row), f'background:{row["destination"]}', paid, '异界驻点巡守与养护')
         dev['expense'] += paid
         coverage = paid / max(1, due) if due else float(anchors.operational(game, row))
         if not main and coverage < .5:
@@ -303,14 +303,14 @@ def end_job(deps, game, row, unit, *, lost=False):
     if not job or job['status'] != 'active':
         return
     if lost:
-        transfer_value(game, job['wallet'], f'background:{row["destination"]}', balance(game, job['wallet']), '地方行程人物陨落，随身原款遗失')
+        transfer_value(game, job['wallet'], f'background:{row["destination"]}', balance(game, job['wallet']), '门人途中陨落，随身钱款遗失')
         job['stock'] = {}
         job.update(status='lost', result='lost')
         return
     for key, quantity in job['stock'].items():
         row['stock'][key] = row['stock'].get(key, 0) + quantity
     job['stock'] = {}
-    transfer_value(game, job['wallet'], base.wallet(row), balance(game, job['wallet']), '地方原门人返抵驻地，未耗原款归还')
+    transfer_value(game, job['wallet'], base.wallet(row), balance(game, job['wallet']), '门人返回驻地，余款入账')
     job['status'] = 'cancelled' if job['cancel_requested'] else 'done'
     base.phase(unit, 'stationed')
     base.note(game, row, '原地方办事门人已实际返回驻地，未耗钱货结清一次。')
@@ -352,7 +352,7 @@ def advance_job(deps, game, row, unit):
         amount = spent - job['fee_spent']
         if balance(game, job['wallet']) < amount:
             return
-        transfer_value(game, job['wallet'], f'background:{row["destination"]}', amount, '地方事务按实际工时支出原款')
+        transfer_value(game, job['wallet'], f'background:{row["destination"]}', amount, '地方事务按工时结算')
         row['development']['expense'] += amount
         job['fee_spent'] = spent
     elif unit['progress'] < unit['duration']:

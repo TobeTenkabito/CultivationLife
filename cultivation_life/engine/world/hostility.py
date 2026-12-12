@@ -8,7 +8,6 @@ from typing import Any
 from ...content_registry import (
     ACTIONS,
     FACTION_DEFINITIONS,
-    ITEM_CATALOG,
     PATH_NAMES,
     REALMS,
     RACE_DEFINITIONS,
@@ -16,7 +15,9 @@ from ...content_registry import (
 )
 from ...models import GameState, HistoryRecord, Player, SectNpc
 from ...system.npc_system import npc_team_combat_power
-from ...rules import add_item
+from ...npc_custody import kill_person
+from ...system.npc_gear import transfer_treasure
+from ...system.npc_whereabouts import bounty_eligible
 from ...world_state import race_pair
 from ..dependencies import HostilityDependencies
 
@@ -426,12 +427,18 @@ def _advance_player_bounties(deps: HostilityDependencies, game: GameState, rng: 
     active = [row for row in game.player_bounties if row.get("status") == "active" and row.get("world") == game.player.world]
     if not active:
         return
-    bounty = active[0]
-    bounty["attempts"] = int(bounty.get("attempts", 0)) + 1
-    npc = deps._find_npc(game, str(bounty.get("target_id", "")))
-    if not npc or not npc.alive:
-        bounty["status"] = "closed"
+    from ...person_assignments import assignment_index
+    from ...relationship_records import find_person
+    assigned = assignment_index(game)
+    for bounty in active:
+        npc = find_person(game, str(bounty.get("target_id", "")), include_inactive=True)
+        if not npc or not npc.alive or npc.roster_state == "retired":
+            bounty["status"] = "closed"
+        elif bounty_eligible(game, npc, assignments=assigned):
+            break
+    else:
         return
+    bounty["attempts"] = int(bounty.get("attempts", 0)) + 1
     authority = str(bounty.get("authority", ""))
     available = {row["id"]:row for row in deps._available_bounty_authorities(game)}
     if authority not in available:
@@ -452,7 +459,7 @@ def _advance_player_bounties(deps: HostilityDependencies, game: GameState, rng: 
     # 发布者本人不自动参战，通缉令依靠玩家实际掌握的同僚执行。
     unique_members = {
         member.id: member for member in members
-        if member.id != npc.id and member.alive and member.world == game.player.world
+        if member.id != npc.id and bounty_eligible(game, member, assignments=assigned)
     }
     candidates = sorted(unique_members.values(), key=deps._npc_power, reverse=True)
     if not candidates:
@@ -480,15 +487,13 @@ def _advance_player_bounties(deps: HostilityDependencies, game: GameState, rng: 
         can_kill = ratio >= target_threshold
         killed = can_kill and rng.random() < min(0.92, 0.55 + (ratio - target_threshold) * 0.12)
         if killed:
-            npc.alive = False
-            npc.death_reason = f"被{bounty.get('issuer_name','麾下势力')}通缉后伏诛"
+            treasure = transfer_treasure(game.player, npc)
+            kill_person(game, npc.id, f"被{bounty.get('issuer_name','麾下势力')}通缉后伏诛")
             bounty["status"] = "completed"
             bounty["completed_age"] = game.player.age
             reward_text = "其身上并无可入眼的重宝"
-            if npc.treasure_item_id and not npc.treasure_looted:
-                add_item(game.player, npc.treasure_item_id)
-                npc.treasure_looted = True
-                reward_text = f"其重宝《{ITEM_CATALOG[npc.treasure_item_id].name}》已交由你接收"
+            if treasure:
+                reward_text = f"其重宝《{treasure.name}》已交由你接收"
             for candidate_sect in game.sects.values():
                 if any(member.id == npc.id for member in candidate_sect.npcs):
                     deps._check_sect_extinction(game, candidate_sect)
@@ -517,8 +522,7 @@ def _advance_player_bounties(deps: HostilityDependencies, game: GameState, rng: 
         counter_ratio = target_power / hunter_power
         kill_threshold = float(REALMS[hunter.realm_index].kill_threshold)
         if counter_ratio >= kill_threshold and rng.random() < 0.55:
-            hunter.alive = False
-            hunter.death_reason = f"执行对{npc.name}的通缉令时反遭灭杀"
+            kill_person(game, hunter.id, f"执行对{npc.name}的通缉令时反遭灭杀")
             outcomes.append(f"{hunter.name}阵亡")
             for candidate_sect in game.sects.values():
                 if any(member.id == hunter.id for member in candidate_sect.npcs):

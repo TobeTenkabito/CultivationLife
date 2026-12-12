@@ -29,7 +29,7 @@ def bind_view_preparation(engine: GameEngine) -> ViewPreparationDependencies:
         _intrigue_can_invite_guest=lambda game, npc_id: engine._intrigue_can_invite_guest(game, npc_id),
         _natal_artifact_inventory_item=lambda game: engine._natal_artifact_inventory_item(game),
         _npc_realm_name=lambda npc: engine._npc_realm_name(npc),
-        _player_battle_power=lambda game: engine._player_battle_power(game),
+        _player_battle_power=lambda game: engine._player_battle_power(game, displayed=True),
         _player_intrinsic_combat_power=lambda player: engine._player_intrinsic_combat_power(player),
         _public_art_skills=lambda player: engine._public_art_skills(player),
         _public_auction=lambda game: engine._public_auction(game),

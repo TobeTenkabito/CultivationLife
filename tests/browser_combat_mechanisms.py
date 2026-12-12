@@ -149,7 +149,7 @@ def main():
                     # No-animation and historical reports still use the independent area.
                     page.evaluate('async id=>loadGame(id)', ordinary)
                     navigation_locator(page, '#battle-report-open').click()
-                    page.wait_for_function('CombatReplay.diagnostics().active')
+                    page.wait_for_function('CombatReplay.diagnostics().active&&!document.querySelector("[data-combat-replay]").disabled')
                     # Re-rendering the same game/report must not leave all progress
                     # nodes marked complete while the first round is playing.
                     page.evaluate('''()=>{const f=CombatReplay.diagnostics().mechanismFrames[0];

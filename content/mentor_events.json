@@ -54,7 +54,7 @@
       "id": "EVT_DISCIPLE_ENCOUNTER_001",
       "version": 3,
       "title": "后辈求道",
-      "body": "一名修为低于你的年轻修士追随数日，终于鼓起勇气，请求递上拜师帖。真正是否收入门下，仍由你亲自决断。",
+      "body": "一名修为比你低的年轻修士跟了你几天。今日你在路边歇脚，他上前行了一礼，双手递上拜师帖。",
       "category": "relationship",
       "tags": [
         "cultivator",

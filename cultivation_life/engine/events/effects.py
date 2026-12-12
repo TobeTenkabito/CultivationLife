@@ -492,7 +492,7 @@ def _effect(deps: EffectDependencies, effect: dict[str, Any], game: GameState, p
         # Keep the legacy result tag because story chains use it to gate
         # later rewards; only the duplicate's storage semantics changed.
         return ("technique_learned" if learned else "already_known"), (
-            f"你悟得《{template.name}》，功法已收入已悟列表，并未改变当前配置。"
+            f"你悟得《{template.name}》。可在“已悟功法”中查看和配置，当前配置照旧。"
             if learned else f"你已经掌握《{template.name}》，同源传承玉简已收入包裹，可用于升级。"
         )
     if kind == "gain_generated_master":
@@ -520,7 +520,7 @@ def _effect(deps: EffectDependencies, effect: dict[str, Any], game: GameState, p
         return "disciple_requested", f"{relation['name']}呈上拜师帖；是否收入门下，仍须由你亲自决定。"
     if kind == "body_training":
         if player.body_technique is None:
-            return "no_body_technique", "你没有可用的炼体功法，无法真正踏入炼体之门。"
+            return "no_body_technique", "请先准备一部可用的炼体功法。"
         player.body_training = min(
             int(WORLD_SYSTEMS["body_cultivation"]["max_layer"]),
             max(0, player.body_training + int(value)),
@@ -584,7 +584,7 @@ def _effect(deps: EffectDependencies, effect: dict[str, Any], game: GameState, p
         if player.faction_id:
             return None, f"你已是{FACTION_DEFINITIONS[player.faction_id]['name']}门人。"
         if FACTION_DEFINITIONS[faction_id].get("world", "human") != player.world:
-            return "wrong_world", "这座宗门并不位于你当前所在的界面。"
+            return "wrong_world", "请先前往该宗门所在的界面。"
         player.faction_id = faction_id
         sect = game.sects.get(faction_id)
         player.allegiance_race = sect.allegiance_race if sect else FACTION_DEFINITIONS[faction_id].get("allegiance_race")

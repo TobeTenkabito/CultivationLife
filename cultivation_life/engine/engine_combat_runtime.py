@@ -14,11 +14,10 @@ from ..system.path_modifiers import modifier
 import copy
 import random
 from typing import Any
-from ..content_registry import ITEM_CATALOG, REALMS, RACE_DEFINITIONS, RACE_SYSTEMS, WORLD_SYSTEMS, limited_trade_item
+from ..content_registry import REALMS, RACE_DEFINITIONS, RACE_SYSTEMS, WORLD_SYSTEMS
 from ..system.combat_system import BattleUnit, PlayerCombatSystem, stat_comparison
 from ..models import GameState, HistoryRecord, Player
 from ..rules import (
-    add_item,
     can_player_practice_technique,
     combat_root_mana_cost_multiplier,
     combat_power,
@@ -75,18 +74,11 @@ def _player_combat_units(deps: CombatDependencies, game: GameState, target: dict
             "ghost" if kind == "corpse" else "dao", integrity, field,
         ))
 
-    for relation in deps._public_party(game):
-        if (target or {}).get('local_dungeon'):
-            continue
+    for relation in (() if (target or {}).get('local_dungeon') else deps._combat_party(game)):
         if str(relation.get("id")) in (target or {}).get("exclude_allied_ids", []) or str(relation.get('id')) in {u.id for u in units}:
             continue
-        person = find_person(game, relation["id"])
-        if person and person.loadout_version:
-            units.append(BattleUnit(person.id, person.name, "companion", deps._npc_power(person), person.realm_index, person.path))
-        else:
-            units.append(BattleUnit(str(relation["id"]), str(relation.get("name", "同行者")), "companion",
-                                   max(0.0, float(relation.get("combat_power", 0))),
-                                   int(relation.get("realm_index", player.realm_index)), str(relation.get("path", "dao"))))
+        units.append(BattleUnit(str(relation["id"]), relation["name"], "companion",
+                               max(0.0, float(relation["combat_power"])), int(relation["realm_index"]), relation["path"]))
     for puppet in player.puppets:
         if not usable_puppet(puppet, game) or not puppet_can_deploy(player,puppet) or puppet.get("type") != "living":
             continue
@@ -429,7 +421,7 @@ def _combat(deps: CombatDependencies, game: GameState, target: dict[str, Any], l
         return result, lead + ('肉身崩毁，存活结算后进入神游。' if player.alive else '肉身崩毁，未能存续，此生结束。')
     if resolution.outcome == "stalemate":
         deps._record_player_combat(game, target, resolution, "stalemate")
-        return "stalemate", lead + "交锋尚未分出全局胜负；已记录各单位后果，不额外判定击杀、擒获或撤离成功。"
+        return "stalemate", lead + "此战暂未分出胜负。各方伤亡以战报为准。"
     if resolution.voisinage_controlled:
         deps._record_player_combat(game, target, resolution, "controlled")
         return "controlled", lead + "你的仙域庇护失守，被对方仙域镇压，本次战斗目标失败。"
@@ -573,7 +565,6 @@ def _settle_combat_kill(deps: CombatDependencies, game: GameState, target: dict[
     player = game.player
     target["killed_member"] = victim
     infamy_before = player.infamy
-    treasure_id = victim.get("treasure_item_id")
     material_source = dict(victim)
     source_person = find_person(game, str(victim.get('npc_id') or ''), include_inactive=True)
     if source_person:
@@ -585,12 +576,9 @@ def _settle_combat_kill(deps: CombatDependencies, game: GameState, target: dict[
     tianji_spoils = deps._tianji_handle_npc_kill(game, str(victim.get("npc_id", "")))
     victim.update(in_combat=True, defending=bool(target.get("player_defending")),
                   execution=bool(target.get("execution")), penalty_handled=bool(target.get("penalty_handled")))
-    deps._apply_cultivator_kill(game, victim, rng)
+    loot = deps._apply_cultivator_kill(game, victim, rng)
     demonic_gain = deps._grant_demonic_kill_opportunity(player, int(victim["realm_index"]))
-    spoils = (
-        f" 你夺得{ITEM_CATALOG[treasure_id].name}。"
-        if treasure_id in ITEM_CATALOG and not limited_trade_item(treasure_id) and victim.get("npc_id") else ""
-    )
+    spoils = f" 你夺得{'、'.join(loot)}。" if loot else ""
     spoils += tianji_spoils
     if target.get('non_story_combat') and not target.get('player_defending'):
         from ..system.secret_art_loot import grant as grant_secret_material
@@ -637,7 +625,9 @@ def _settle_combat_kill(deps: CombatDependencies, game: GameState, target: dict[
     return result, lead + f"你在追击阶段击杀了{victim['name']}。{infamy_text}{spoils}" + (f" 杀戮炼化机缘 +{demonic_gain:.0f}。" if demonic_gain else "")
 
 
-def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: dict[str, Any], rng: random.Random) -> None:
+def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: dict[str, Any], rng: random.Random) -> list[str]:
+    from ..system.npc_gear import collect_spoils
+    loot = []
     player = game.player
     emit(game, "cultivator.killed", **victim)
     from ..achievement_kills import record as record_ghost_kill
@@ -674,23 +664,13 @@ def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: di
         if player.dao_companion and player.dao_companion.get("id") == npc.id:
             player.dao_companion["alive"] = False
             player.dao_companion["death_reason"] = npc.death_reason
-        treasure_id = npc.treasure_item_id
-        from ..system.npc_gear import transfer_artifact
-        transfer_artifact(player, npc)
-        if treasure_id in ITEM_CATALOG and not limited_trade_item(treasure_id):
-            add_item(player, treasure_id)
-            npc.treasure_item_id = None
-            npc.treasure_looted = True
+        loot = collect_spoils(player, npc)
         from ..npc_custody import sync_offspring
         sync_offspring(game, npc)
     elif npc_id:
         cached = next((row for row in game.encounter_npc_cache if row.get("id") == npc_id), None)
         if cached:
-            from ..system.npc_gear import transfer_artifact
-            transfer_artifact(player, cached['npc'])
-            treasure_id = cached.get("npc", {}).get("treasure_item_id")
-            if treasure_id in ITEM_CATALOG and not limited_trade_item(treasure_id):
-                add_item(player, str(treasure_id))
+            loot = collect_spoils(player, cached["npc"])
             game.encounter_npc_cache = [row for row in game.encounter_npc_cache if row.get("id") != npc_id]
     faction_id = victim.get("faction_id")
     race = str(victim.get("race", "human"))
@@ -711,6 +691,7 @@ def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: di
     ):
         key = deps._hostility_key("race", race)
         player.hostility[key] = player.hostility.get(key, 0) + float(config["kill_hostility_gain"])
+    return loot
 
 
 def _kill_generates_hostility(deps: CombatDependencies, game: GameState, kind: str, target_id: str, victim_realm: int) -> bool:

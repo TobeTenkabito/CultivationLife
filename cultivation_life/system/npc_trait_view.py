@@ -1,12 +1,12 @@
 """Read-only, perception-limited personal information for public NPC views."""
-from ..combat_attributes import read
+from ..combat_attributes import engraving_origin, read
 from ..content_registry import ITEM_CATALOG
 from ..cultivation_coordinates import rank_for
 from ..reputation import npc_reputation
 from ..spatial_people import accessible
 from ..traits import public as personal_traits
 from .trait_study import source_name
-from .npc_gear import equipped_artifact
+from .npc_gear import combat_artifacts
 from .npc_concealment import concealed_rank
 
 
@@ -50,8 +50,8 @@ def known_profile(game, owner):
     tier = _disclosure(game, owner)
     result = dict(artifacts=None, techniques=None, valuables=None, traits=None)
     if tier >= 1:
-        item = equipped_artifact(owner)
-        result["artifacts"] = [item.name] if item else []
+        equipment = combat_artifacts(owner, include_inactive=True)
+        result["artifacts"] = [read(item, "name") for item in equipment]
         state = game.tianji_state
         identified = {key: holder for key, holder in state.get("holders", {}).items()
                       if holder.get("npc_id") == read(owner, "id") and state.get("knowledge", {}).get(key, 0) >= 5}
@@ -73,11 +73,16 @@ def known_profile(game, owner):
     if tier >= 4:
         result["traits"] = _traits(game, owner)
         from ..trait_repertoires import engraving_description
-        artifact_id = read(owner, "combat_artifact_id")
         from ..content_registry import source_trait
-        recipe = source_trait("artifact", artifact_id) if artifact_id and artifact_id.startswith("NPC1A_") else None
-        if marking := (f"「{recipe.name}」{recipe.description}" if recipe else engraving_description(artifact_id)):
-            result["engraving"] = marking
+        markings = []
+        for item in combat_artifacts(owner):
+            origin = engraving_origin(item)
+            recipe = source_trait("artifact", origin)
+            marking = f"「{recipe.name}」{recipe.description}" if recipe else engraving_description(origin)
+            if marking:
+                markings.append(f"{read(item, 'name')} · {marking}" if len(equipment) > 1 else marking)
+        if markings:
+            result["engraving"] = " ".join(markings)
     return result
 
 

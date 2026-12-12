@@ -1,8 +1,10 @@
 # 双像素主题维护
 
-当前仅支持「山海图志」浅色与「沧海夜色」暗色，共用像素布局。内部布局标识固定为 `theme=a`、`pixel_art=true`，只允许通过 `pixel_theme` 选择浅暗配色；旧文字主题及关闭像素界面的请求继续拒绝，旧偏好不能恢复退役布局。存档结构与发行规则见[项目入口](../../README.md)。
+桌面端的「松风笺」浅色主题将主景和人物状态并排展示，「月下青岚」暗色主题将状态与纪事置于全景两侧。两个主题均保留左右功能栏，手机端使用底部分类导航。内部布局标识固定为 `theme=a`、`pixel_art=true`，只允许通过 `pixel_theme` 选择浅暗配色；旧文字主题及关闭像素界面的请求继续拒绝，旧偏好不能恢复退役布局。存档结构与发行规则见[项目入口](../../README.md)。
 
 `common.css`、`composition.css` 和 `pixel-base.css` 维护共用控件及布局；`theme-manager.js` 与 `theme-composition.js` 呈现玩家数据、排列原有节点；`pixel-home.js`、`pixel-home.css` 与 `pixel-dark.css` 维护像素绘景及浅暗配色。素材来源与限制见[像素素材与主界面](../../docs/visual-assets.md)。
+
+主景和侧栏样式见 `journey.css`，人物详情、事件、斗法、副本、行囊和共用窗口见 `journey-panels.css`。主景的「舆图」「建筑」按钮打开原有地图的山河和营造视图，人物立绘与当前衣橱一致。
 
 新增功能窗口使用 `--surface`、`--ink`、`--muted`、`--line`、`--pine`、`--on-accent` 等语义颜色；风险使用 `--cinnabar`，法力使用 `--info`。DLC 侧栏使用 `data-dlc` 对应色相并保留标识。验证两套配色及桌面、手机横竖屏，不再添加旧主题 b–f 的选择器。
 

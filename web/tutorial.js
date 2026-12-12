@@ -24,7 +24,7 @@
       row.element.open=words.length? !row.element.hidden:row.expanded;
     }
     for(const b of categories.children)b.setAttribute('aria-pressed',String(b.textContent===handbookCategory));
-    matches.textContent=count?`找到 ${count} / ${handbookRows.length} 章 · 点击标题展开`:'没有匹配章节。可换个关键词或切回“全部”；未加载 DLC 的专属章节不会显示。';
+    matches.textContent=count?`找到 ${count} / ${handbookRows.length} 章 · 点击标题展开`:'没有匹配章节。试试其他关键词，或切回“全部”分类。扩展玩法请先确认对应 DLC 已加载。';
   }
   function resetHandbookFilter(){search.value='';handbookCategory='全部';filterHandbook();}
   function renderHandbook(config){
@@ -37,7 +37,7 @@
     const hasMods=(config.extensions||[]).some(e=>e.status==='loaded'&&e.kind==='mod');
     edition.textContent=`本体 v${config.base_game?.version||'—'} · ${loaded.length?`已加载 ${loaded.length} 个 DLC`:hasMods?'未加载 DLC，另有 MOD':'纯本体规则'}。`+
       (loaded.length?`当前：${loaded.map(e=>e.name).join('、')}。`:'')+
-      ((config.extensions||[]).some(e=>e.next_enabled!=null)?' 开关有待重启改动，本百科仍按当前已加载内容显示。':'')+
+      ((config.extensions||[]).some(e=>e.next_enabled!=null)?' 部分设置待重启后生效，百科按当前加载内容显示。':'')+
       ' 可按分类或关键词检索；高阶修行章节随当前角色进境开放。';
     for(const category of ['全部',...new Set(chapters.map(c=>c.category))]){
       const b=node('button',category);b.type='button';b.onclick=()=>{handbookCategory=category;filterHandbook();};categories.append(b);
@@ -170,17 +170,17 @@
     const enabled=data?!!data.tutorial.enabled:startEnabled;
     if(!working)$('#tutorial-enabled').checked=enabled;$('#tutorial-enabled').disabled=working||!!data?.tutorial.guide.completed;
     $('#tutorial-toggle-description').textContent=data?'暂停会保留操作进度、师承和宗门。':'开启后，下一个新角色将开始界面操作引导。';
-    $('#tutorial-progress').textContent=data?`操作引导 · ${data.tutorial.guide.index+1}/${data.tutorial.guide.total}`:'跟着箭头，亲手问道';
+    $('#tutorial-progress').textContent=data?`操作引导 · ${data.tutorial.guide.index+1}/${data.tutorial.guide.total}`:'新手操作引导';
     $('#tutorial-heading').textContent='新手操作教程';
     $('#tutorial-interface-start').disabled=!data||working;
     $('#tutorial-upper-start').disabled=!data||working;
     $('#tutorial-upper-start').textContent=interfaceGuide?.kind==='upper'?'继续上界修行引导':'开始上界修行引导';
     $('#tutorial-interface-start').textContent=interfaceGuide?'继续新版界面导览':'新版界面导览';
     $('#tutorial-start').textContent=data?.tutorial.guide.completed?'修行实践已完成':'开始／继续修行实践';
-    $('#tutorial-status').textContent=!data?'进入一段人生后，即可开启新版界面导览。':interfaceGuide&&!interfaceGuide.active?'界面导览已暂停，点击上方入口可续接；刷新页面后可从头重看。':'';
+    $('#tutorial-status').textContent=!data?'进入游戏后即可查看界面导览。':interfaceGuide&&!interfaceGuide.active?'界面导览已暂停，点击上方入口可续接；刷新页面后可从头重看。':'';
     $('#tutorial-start').disabled=working||!!data?.tutorial.guide.completed;$('#tutorial-handbook-open').disabled=!data;
     document.querySelectorAll('[data-tutorial-open]').forEach(b=>{
-      const status=data?(data.tutorial.guide.completed?'已完成':enabled?'引导中':'已暂停'):'跟随引导，亲手问道';
+      const status=data?(data.tutorial.guide.completed?'已完成':enabled?'引导中':'已暂停'):'查看操作引导';
       b.querySelector('.tutorial-entry-status').textContent=status;
       b.setAttribute('aria-label',`新手教程：${status}`);
     });
@@ -203,7 +203,7 @@
     $('#guide-copy').textContent=g.blocked||(typeof step.text==='function'?step.text(g,data):step.text);
     const canNext=step.read||skippable(g);$('#guide-next').hidden=!canNext||!!g.blocked;$('#guide-next').disabled=working;
     $('#guide-next').textContent=g.step==='ui_finish'?'完成界面导览':g.step==='finish'?'完成引导，开始问道':'明白了，继续';$('#guide-pause').disabled=working;
-    $('#guide-hint').textContent=working?'正在保存这一步…':g.blocked?'暂停后可处理眼前的事情。':!focus&&!canNext?'当前控件暂不可用，可暂停后处理当前状态，再续接引导。':canNext?'看清高亮的位置后，点继续。':'请亲自点击箭头指向的控件。';
+    $('#guide-hint').textContent=working?'正在保存这一步…':g.blocked?'暂停后可处理眼前的事情。':!focus&&!canNext?'当前按钮暂时无法使用。请先暂停引导，处理待办事项。':canNext?'点“继续”进入下一步。':'请亲自点击箭头指向的控件。';
     observer.disconnect();if(focus)observer.observe(focus);
     if(g.step==='practice'&&focus?.querySelector('.action-duration')){const label=focus.querySelector('.action-duration');duration=[label,label.textContent];label.textContent='教学演练 · 不耗岁月';}
     if(changed)coach.scrollTop=0;

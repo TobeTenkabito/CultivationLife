@@ -31,12 +31,12 @@ def unit_for(row, identity):
 def plan(deps, game, row, options):
     development.ready(deps, game, row)
     if not row.get('development') or not row.get('military'):
-        raise ValueError('须先开办地方经营，并由原总部另行批准当地征战军令')
+        raise ValueError('请先开办地方经营，再由总部另行批准当地出征')
     if current(game, row):
-        raise ValueError('原驻地战役仍在行军、交战或撤回')
+        raise ValueError('上次出征尚未结束，请等部众返回驻地')
     own, enemy = deps.outpost_owner(game, row['owner_id']), deps.outpost_owner(game, options['rival_id'])
     if not enemy or enemy.extinct or enemy.kind not in {'sect', 'family'} or enemy.world != row['destination'] or enemy.id == own.id:
-        raise ValueError('须选择目的界面真实存在的其他宗门或家族')
+        raise ValueError('请在此界另选一家宗门或家族')
     if enemy.id == game.player.faction_id or enemy is game.family:
         raise ValueError('不能使用开拓军令进攻本人所属的宗门或家族')
     if busy(game, own) or busy(game, enemy):
@@ -80,13 +80,13 @@ def quote(deps, game, row, action, options):
     if action == 'outpost_military_authorize':
         entity = deps.outpost_owner(game, row['owner_id'])
         if not deps.outpost_control(game, entity, row) or (game.player.world, game.player.location_id) != (row['source'], row['home']) or faction_site(entity, persist=False)['id'] != row['home']:
-            raise ValueError('须原实际控制者亲自在未迁址的原总部签发军令')
+            raise ValueError('签发军令须由掌权人亲赴原总部，且总部仍在原址')
         if row.get('military') or row['status'] in {'closed', 'withdrawing'}:
-            raise ValueError('已有原军令，或驻地已撤回')
-        message = '单独批准已到场门人的当地征战；民用跨界通道仍只运送民用派驻者，不另授军队跨界输送权。'
+            raise ValueError('请检查军令是否已签发、驻地是否已开始撤回')
+        message = '军令只适用于已经抵达驻地的门人。跨界通道仍限民用。'
     elif action == 'outpost_war_start':
         p = plan(deps, game, row, options)
-        return dict(years=0, costs={'organization_stones': profile(row['source'])['war_budget']+p['travel']}, refundable={}, message=f'原门人循路赴{p["enemy"].name}驻地；去程{p["outward"]["years"]}年，返程{p["homeward"]["years"]}年。军费从当地实付，原总部不出虚兵。')
+        return dict(years=0, costs={'organization_stones': profile(row['source'])['war_budget']+p['travel']}, refundable={}, message=f'派门人前往{p["enemy"].name}驻地。去程{p["outward"]["years"]}年，返程{p["homeward"]["years"]}年。军费和路费由当地驻地承担。')
     else:
         war = current(game, row) or next(iter(reversed(wars(game, row))), None)
         if not war:
@@ -95,18 +95,18 @@ def quote(deps, game, row, action, options):
             raise ValueError('原组织控制权已经失效')
         if action == 'outpost_war_fight':
             if war['status'] != 'active' or war['campaign_phase'] != 'engaged' or (game.player.world, game.player.location_id) != (war['world'], war['location_id']):
-                raise ValueError('须本人循地图道路抵达仍在交战的实际战场')
+                raise ValueError('请在交战期间亲自前往战场')
             if game.player.age < war['frontier']['player_last_year'] + BATTLE_INTERVAL:
-                raise ValueError('本人参战每十个实际年一次，不能连续刷新会战')
+                raise ValueError('亲征每十年可参战一次')
             if not requirements.deployed_people(game, war, 'attacker', arrived_only=True) or not requirements.deployed_people(game, war, 'defender', arrived_only=True):
-                raise ValueError('须有双方实际在场的原参战者')
-            message = '使用原会战与本人战斗结算，消耗原军需并承担真实伤亡。'
+                raise ValueError('双方都要有参战者抵达战场')
+            message = '你将亲自参战。会战会消耗军需，双方都可能出现伤亡。'
         else:
             if (game.player.world, game.player.location_id) != (row['destination'], ENDPOINTS[row['destination']]):
                 raise ValueError('须亲自在异界主驻地处理军令及和约')
             if action == 'outpost_war_vassal':
                 if war['status'] != 'peace_ready' or war.get('winner') != 'attacker' or not war['frontier']['victory_battles'] or war['war_score'] < deps.outpost_vassal_cost():
-                    raise ValueError('须有原战役真实胜利且战争分数达到原依附条款要求')
+                    raise ValueError('请先赢得会战，取得签订依附和约所需的战争分数')
                 enemy = deps.outpost_owner(game, war['defender_id'])
                 if not enemy or enemy.extinct or enemy.world != war['world'] or faction_site(enemy, persist=False)['id'] != war['location_id']:
                     raise ValueError('战败组织或原目标驻地已变化，不能套用旧战果')
@@ -116,11 +116,11 @@ def quote(deps, game, row, action, options):
             elif action == 'outpost_war_stop':
                 if war['campaign_phase'] in {'returning', 'home'}:
                     raise ValueError('原军队已经在撤回或结清')
-                message = '沿原白和收束，原部众实际循路返驻地后才退剩余原款与实物。'
+                message = '双方议和，各自撤军。部众返回驻地后，退回剩余军费和物资。'
             elif action == 'outpost_war_settle':
                 if war['campaign_phase'] != 'home' or not stores.pending(war):
                     raise ValueError('没有已实际归返且待交割的原军需')
-                message = '仅向实际当地市场出售已归返的原军需，买方不足款则保留剩余实物。'
+                message = '将运回的军需卖到当地市场。买方资金有限，余货会留在驻地。'
     return dict(years=0, costs={}, refundable={}, message=message)
 
 
@@ -261,7 +261,7 @@ def advance(deps, game, row):
             if war['frontier']['occupation'] == 5:
                 war['frontier']['occupation_awarded'] = True
                 war['war_score'] = min(100., war['war_score']+35)
-                base.note(game, row, '原部众实际控制战败总部五年，取得一次35分总部目标战果。')
+                base.note(game, row, '部众已控制对方总部五年，战争分数增加35点。')
 
 
 def project(deps, game, row, target, blocked=None):

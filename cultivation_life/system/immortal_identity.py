@@ -31,7 +31,7 @@ def command(deps,game,action,target,amount):
         if not main or main['owner']!=dict(kind='player',id=game.id):raise ValueError('须已有本人原主庙')
         if earth.get('registration'):raise ValueError('原神位已经登记，不重复登记或刷新香火')
         earth['registration']=dict(temple_id=main['id'],age=game.player.age)
-        summary='原主庙神位已登记；不入编、不收香火税、不刷新额度或期限。'
+        summary='主庙神位已登记。身份、香火额度和期限照旧。'
     elif action=='identity_retire':
         if blocked:=handover_reason(game):raise ValueError(blocked)
         mode=primary(game)

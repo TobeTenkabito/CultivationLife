@@ -282,10 +282,24 @@ def equip(game,identity,item_id,equipment_quote):
         remove_crafted_artifact(p,artifact)
     else:remove_item(p,item_id)
     traits=read(owner,'family_traits',{})
-    traits.setdefault('equipment',[]).append(dict(id=item.id,name=item.name,power=bonus,artifact=copy.deepcopy(artifact)))
+    gift = dict(id=item.id, name=item.name, power=bonus, artifact=copy.deepcopy(artifact))
+    if item.artifact_origin_id:
+        gift["artifact_origin_id"] = item.artifact_origin_id
+    if not artifact and item.id not in ITEM_CATALOG:
+        from ..item_qualification import force_tier
+        gift.update(force_tier=force_tier(item), damage_profile=copy.deepcopy(item.damage_profile))
+    equipment = traits.setdefault('equipment', [])
+    if 'dungeon_relic' in item.tags:
+        from ...rules import resonant_relic
+        previous = resonant_relic(equipment)
+        gift.update(tags=['dungeon_relic'], hp_bonus=item.hp_bonus, mp_bonus=item.mp_bonus)
+        bonus = max(0, bonus - (previous['power'] if previous else 0))
+    equipment.append(gift)
     _write(owner,'family_traits',traits)
     _write(owner,'family_combat_bonus',read(owner,'family_combat_bonus',0)+bonus)
     if target.person:sync_offspring(game,target.person)
+    if not bonus:
+        return f"{read(owner,'name')}收下了{item.name}。同类遗宝只能有一件共鸣，战力未变。"
     return f"你赠予{read(owner,'name')}{item.name}，其战力增加{bonus:,.0f}。"
 
 
@@ -302,7 +316,7 @@ def feed_pill(game,identity,item_id):
 
 
 def configure_trait(game, kind, identity, action, key):
-    from ...traits import active, wash, mastery
+    from ...traits import wash
     target = resolve(game, kind, identity)
     require(game, target)
     if kind == "puppet":
@@ -317,9 +331,8 @@ def configure_trait(game, kind, identity, action, key):
         from ..trait_study import study
         study(game, facts, key)
     elif action == "refine":
-        trait = facts.get("trait_state", {}).get("mastery", {}).get(key)
-        if not trait or key in active(facts).get(trait, ()) or not mastery(facts, key):
-            raise ValueError("当前无法重炼该来源")
+        from ..trait_study import refine
+        refine(facts, key)
     else:
         raise ValueError("未知特质操作")
     write(target, facts)

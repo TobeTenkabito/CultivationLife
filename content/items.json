@@ -5123,7 +5123,7 @@
       "id": "guixu_bloodriver_equipment_01",
       "damage_profile": {"water": 1.0},
       "name": "血河魔珠",
-      "description": "血河魔珠出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "血河魔珠出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5138,7 +5138,7 @@
       "id": "guixu_bloodriver_equipment_02",
       "damage_profile": {"physical": 1.0},
       "name": "沉骨战旗",
-      "description": "沉骨战旗出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "沉骨战旗出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5153,7 +5153,7 @@
       "id": "guixu_bloodriver_equipment_03",
       "damage_profile": {"metal": 0.7, "yin": 0.3},
       "name": "九阴噬魂剑",
-      "description": "九阴噬魂剑出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "九阴噬魂剑出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5168,7 +5168,7 @@
       "id": "guixu_bloodriver_equipment_04",
       "damage_profile": {"physical": 1.0},
       "name": "万骸魔甲",
-      "description": "万骸魔甲出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "万骸魔甲出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5183,7 +5183,7 @@
       "id": "guixu_bloodriver_equipment_05",
       "damage_profile": {"water": 0.7, "yin": 0.3},
       "name": "赤潮炼魂鼎",
-      "description": "赤潮炼魂鼎出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "赤潮炼魂鼎出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5198,7 +5198,7 @@
       "id": "guixu_bloodriver_equipment_06",
       "damage_profile": {"physical": 1.0},
       "name": "无间血轮",
-      "description": "无间血轮出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "无间血轮出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5213,7 +5213,7 @@
       "id": "guixu_bloodriver_equipment_07",
       "damage_profile": {"yin": 1.0},
       "name": "葬魂幡",
-      "description": "葬魂幡出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "葬魂幡出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5228,7 +5228,7 @@
       "id": "guixu_bloodriver_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "魔胎心镜",
-      "description": "魔胎心镜出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "魔胎心镜出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5243,7 +5243,7 @@
       "id": "guixu_bloodriver_equipment_09",
       "damage_profile": {"physical": 1.0},
       "name": "逆流骨舟",
-      "description": "逆流骨舟出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "逆流骨舟出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5258,7 +5258,7 @@
       "id": "guixu_bloodriver_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "黑莲界尺",
-      "description": "黑莲界尺出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "黑莲界尺出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5273,7 +5273,7 @@
       "id": "guixu_bloodriver_equipment_11",
       "damage_profile": {"water": 1.0},
       "name": "血狱镇河碑",
-      "description": "血狱镇河碑出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "血狱镇河碑出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5288,7 +5288,7 @@
       "id": "guixu_bloodriver_equipment_12",
       "damage_profile": {"water": 1.0},
       "name": "沉渊万煞钟",
-      "description": "沉渊万煞钟出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "沉渊万煞钟出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5302,7 +5302,7 @@
     {
       "id": "guixu_bloodriver_consumable_01",
       "name": "血髓还元丹",
-      "description": "血髓还元丹出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "血髓还元丹出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5314,7 +5314,7 @@
     {
       "id": "guixu_bloodriver_consumable_02",
       "name": "九阴定魂露",
-      "description": "九阴定魂露出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "九阴定魂露出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5326,7 +5326,7 @@
     {
       "id": "guixu_bloodriver_consumable_03",
       "name": "魔胎续命丸",
-      "description": "魔胎续命丸出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "魔胎续命丸出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5338,7 +5338,7 @@
     {
       "id": "guixu_bloodriver_consumable_04",
       "name": "万煞洗脉丹",
-      "description": "万煞洗脉丹出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "万煞洗脉丹出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5350,7 +5350,7 @@
     {
       "id": "guixu_bloodriver_consumable_05",
       "name": "逆血回天散",
-      "description": "逆血回天散出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "逆血回天散出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5362,7 +5362,7 @@
     {
       "id": "guixu_bloodriver_consumable_06",
       "name": "沉河养神液",
-      "description": "沉河养神液出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "沉河养神液出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5374,7 +5374,7 @@
     {
       "id": "guixu_bloodriver_consumable_07",
       "name": "白骨生肌膏",
-      "description": "白骨生肌膏出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "白骨生肌膏出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5386,7 +5386,7 @@
     {
       "id": "guixu_bloodriver_consumable_08",
       "name": "黑莲渡厄丹",
-      "description": "黑莲渡厄丹出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "黑莲渡厄丹出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5398,7 +5398,7 @@
     {
       "id": "guixu_bloodriver_plant_01",
       "name": "血潮莲",
-      "description": "血潮莲出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "血潮莲出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5416,7 +5416,7 @@
     {
       "id": "guixu_bloodriver_plant_02",
       "name": "九阴骨芝",
-      "description": "九阴骨芝出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "九阴骨芝出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5434,7 +5434,7 @@
     {
       "id": "guixu_bloodriver_plant_03",
       "name": "魔胎参",
-      "description": "魔胎参出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "魔胎参出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5452,7 +5452,7 @@
     {
       "id": "guixu_bloodriver_plant_04",
       "name": "噬魂藤",
-      "description": "噬魂藤出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "噬魂藤出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5470,7 +5470,7 @@
     {
       "id": "guixu_bloodriver_plant_05",
       "name": "黑莲魔藕",
-      "description": "黑莲魔藕出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "黑莲魔藕出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5488,7 +5488,7 @@
     {
       "id": "guixu_bloodriver_plant_06",
       "name": "万煞苔",
-      "description": "万煞苔出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "万煞苔出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5506,7 +5506,7 @@
     {
       "id": "guixu_bloodriver_plant_07",
       "name": "沉河鬼兰",
-      "description": "沉河鬼兰出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "沉河鬼兰出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5524,7 +5524,7 @@
     {
       "id": "guixu_bloodriver_plant_08",
       "name": "赤髓果",
-      "description": "赤髓果出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "赤髓果出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5542,7 +5542,7 @@
     {
       "id": "guixu_bloodriver_plant_09",
       "name": "逆脉草",
-      "description": "逆脉草出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "逆脉草出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5560,7 +5560,7 @@
     {
       "id": "guixu_bloodriver_plant_10",
       "name": "无间血桑",
-      "description": "无间血桑出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "无间血桑出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5578,7 +5578,7 @@
     {
       "id": "guixu_bloodriver_material_01",
       "name": "血河玄铁",
-      "description": "血河玄铁出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "血河玄铁出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5590,7 +5590,7 @@
     {
       "id": "guixu_bloodriver_material_02",
       "name": "九阴潮晶",
-      "description": "九阴潮晶出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "九阴潮晶出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5602,7 +5602,7 @@
     {
       "id": "guixu_bloodriver_material_03",
       "name": "万魂砂",
-      "description": "万魂砂出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "万魂砂出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5614,7 +5614,7 @@
     {
       "id": "guixu_bloodriver_material_04",
       "name": "沉骨魔钢",
-      "description": "沉骨魔钢出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "沉骨魔钢出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5626,7 +5626,7 @@
     {
       "id": "guixu_bloodriver_material_05",
       "name": "魔胎石",
-      "description": "魔胎石出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "魔胎石出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5638,7 +5638,7 @@
     {
       "id": "guixu_bloodriver_material_06",
       "name": "黑莲髓",
-      "description": "黑莲髓出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "黑莲髓出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5650,7 +5650,7 @@
     {
       "id": "guixu_bloodriver_material_07",
       "name": "噬魂铜",
-      "description": "噬魂铜出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "噬魂铜出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5662,7 +5662,7 @@
     {
       "id": "guixu_bloodriver_material_08",
       "name": "逆流血玉",
-      "description": "逆流血玉出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "逆流血玉出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5674,7 +5674,7 @@
     {
       "id": "guixu_bloodriver_material_09",
       "name": "无间骨金",
-      "description": "无间骨金出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "无间骨金出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5686,7 +5686,7 @@
     {
       "id": "guixu_bloodriver_material_10",
       "name": "煞海母晶",
-      "description": "煞海母晶出自血河沉渊，无法从归墟之外的途径获得。",
+      "description": "煞海母晶出自血河沉渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "bloodriver",
@@ -5699,7 +5699,7 @@
       "id": "guixu_demon_grave_equipment_01",
       "damage_profile": {"yang": 1.0},
       "name": "黑日魔轮",
-      "description": "黑日魔轮出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "黑日魔轮出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5714,7 +5714,7 @@
       "id": "guixu_demon_grave_equipment_02",
       "damage_profile": {"physical": 1.0},
       "name": "太古神骸甲",
-      "description": "太古神骸甲出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "太古神骸甲出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5729,7 +5729,7 @@
       "id": "guixu_demon_grave_equipment_03",
       "damage_profile": {"metal": 1.0},
       "name": "葬天魔剑",
-      "description": "葬天魔剑出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "葬天魔剑出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5744,7 +5744,7 @@
       "id": "guixu_demon_grave_equipment_04",
       "damage_profile": {"physical": 1.0},
       "name": "无相心镜",
-      "description": "无相心镜出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "无相心镜出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5759,7 +5759,7 @@
       "id": "guixu_demon_grave_equipment_05",
       "damage_profile": {"yin": 1.0},
       "name": "万劫镇魂钟",
-      "description": "万劫镇魂钟出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "万劫镇魂钟出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5774,7 +5774,7 @@
       "id": "guixu_demon_grave_equipment_06",
       "damage_profile": {"physical": 1.0},
       "name": "堕星血旗",
-      "description": "堕星血旗出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "堕星血旗出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5789,7 +5789,7 @@
       "id": "guixu_demon_grave_equipment_07",
       "damage_profile": {"water": 1.0},
       "name": "九渊魔鼎",
-      "description": "九渊魔鼎出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "九渊魔鼎出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5804,7 +5804,7 @@
       "id": "guixu_demon_grave_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "神骨界舟",
-      "description": "神骨界舟出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "神骨界舟出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5819,7 +5819,7 @@
       "id": "guixu_demon_grave_equipment_09",
       "damage_profile": {"fire": 1.0},
       "name": "血焰天戈",
-      "description": "血焰天戈出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "血焰天戈出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5834,7 +5834,7 @@
       "id": "guixu_demon_grave_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "魔皇印",
-      "description": "魔皇印出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "魔皇印出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5849,7 +5849,7 @@
       "id": "guixu_demon_grave_equipment_11",
       "damage_profile": {"physical": 1.0},
       "name": "葬神碑",
-      "description": "葬神碑出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "葬神碑出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5864,7 +5864,7 @@
       "id": "guixu_demon_grave_equipment_12",
       "damage_profile": {"physical": 1.0},
       "name": "混沌魔胎珠",
-      "description": "混沌魔胎珠出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "混沌魔胎珠出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5878,7 +5878,7 @@
     {
       "id": "guixu_demon_grave_consumable_01",
       "name": "黑日还魂丹",
-      "description": "黑日还魂丹出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "黑日还魂丹出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5890,7 +5890,7 @@
     {
       "id": "guixu_demon_grave_consumable_02",
       "name": "神骸补天露",
-      "description": "神骸补天露出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "神骸补天露出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5902,7 +5902,7 @@
     {
       "id": "guixu_demon_grave_consumable_03",
       "name": "太古魔髓丸",
-      "description": "太古魔髓丸出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "太古魔髓丸出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5914,7 +5914,7 @@
     {
       "id": "guixu_demon_grave_consumable_04",
       "name": "万劫养神液",
-      "description": "万劫养神液出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "万劫养神液出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5926,7 +5926,7 @@
     {
       "id": "guixu_demon_grave_consumable_05",
       "name": "无相定心丹",
-      "description": "无相定心丹出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "无相定心丹出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5938,7 +5938,7 @@
     {
       "id": "guixu_demon_grave_consumable_06",
       "name": "堕星续命散",
-      "description": "堕星续命散出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "堕星续命散出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5950,7 +5950,7 @@
     {
       "id": "guixu_demon_grave_consumable_07",
       "name": "九渊洗魂水",
-      "description": "九渊洗魂水出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "九渊洗魂水出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5962,7 +5962,7 @@
     {
       "id": "guixu_demon_grave_consumable_08",
       "name": "混沌魔胎膏",
-      "description": "混沌魔胎膏出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "混沌魔胎膏出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -5974,7 +5974,7 @@
     {
       "id": "guixu_demon_grave_plant_01",
       "name": "黑日魔莲",
-      "description": "黑日魔莲出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "黑日魔莲出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -5992,7 +5992,7 @@
     {
       "id": "guixu_demon_grave_plant_02",
       "name": "神骸血芝",
-      "description": "神骸血芝出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "神骸血芝出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6010,7 +6010,7 @@
     {
       "id": "guixu_demon_grave_plant_03",
       "name": "太古魔参",
-      "description": "太古魔参出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "太古魔参出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6028,7 +6028,7 @@
     {
       "id": "guixu_demon_grave_plant_04",
       "name": "万劫魂藤",
-      "description": "万劫魂藤出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "万劫魂藤出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6046,7 +6046,7 @@
     {
       "id": "guixu_demon_grave_plant_05",
       "name": "无相心花",
-      "description": "无相心花出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "无相心花出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6064,7 +6064,7 @@
     {
       "id": "guixu_demon_grave_plant_06",
       "name": "堕星骨木",
-      "description": "堕星骨木出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "堕星骨木出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6082,7 +6082,7 @@
     {
       "id": "guixu_demon_grave_plant_07",
       "name": "九渊冥果",
-      "description": "九渊冥果出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "九渊冥果出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6100,7 +6100,7 @@
     {
       "id": "guixu_demon_grave_plant_08",
       "name": "葬神苔",
-      "description": "葬神苔出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "葬神苔出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6118,7 +6118,7 @@
     {
       "id": "guixu_demon_grave_plant_09",
       "name": "血焰天葵",
-      "description": "血焰天葵出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "血焰天葵出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6136,7 +6136,7 @@
     {
       "id": "guixu_demon_grave_plant_10",
       "name": "混沌魔桑",
-      "description": "混沌魔桑出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "混沌魔桑出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6154,7 +6154,7 @@
     {
       "id": "guixu_demon_grave_material_01",
       "name": "黑日母金",
-      "description": "黑日母金出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "黑日母金出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6166,7 +6166,7 @@
     {
       "id": "guixu_demon_grave_material_02",
       "name": "太古神骨",
-      "description": "太古神骨出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "太古神骨出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6178,7 +6178,7 @@
     {
       "id": "guixu_demon_grave_material_03",
       "name": "葬天魔晶",
-      "description": "葬天魔晶出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "葬天魔晶出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6190,7 +6190,7 @@
     {
       "id": "guixu_demon_grave_material_04",
       "name": "无相魂银",
-      "description": "无相魂银出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "无相魂银出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6202,7 +6202,7 @@
     {
       "id": "guixu_demon_grave_material_05",
       "name": "万劫血髓",
-      "description": "万劫血髓出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "万劫血髓出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6214,7 +6214,7 @@
     {
       "id": "guixu_demon_grave_material_06",
       "name": "堕星玄铁",
-      "description": "堕星玄铁出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "堕星玄铁出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6226,7 +6226,7 @@
     {
       "id": "guixu_demon_grave_material_07",
       "name": "九渊魔铜",
-      "description": "九渊魔铜出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "九渊魔铜出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6238,7 +6238,7 @@
     {
       "id": "guixu_demon_grave_material_08",
       "name": "神骸界石",
-      "description": "神骸界石出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "神骸界石出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6250,7 +6250,7 @@
     {
       "id": "guixu_demon_grave_material_09",
       "name": "血焰法砂",
-      "description": "血焰法砂出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "血焰法砂出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6262,7 +6262,7 @@
     {
       "id": "guixu_demon_grave_material_10",
       "name": "混沌魔源核",
-      "description": "混沌魔源核出自太古葬魔墟，无法从归墟之外的途径获得。",
+      "description": "混沌魔源核出自太古葬魔墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "demon_grave",
@@ -6275,7 +6275,7 @@
       "id": "guixu_beast_vortex_equipment_01",
       "damage_profile": {"physical": 1.0},
       "name": "祖血妖珠",
-      "description": "祖血妖珠出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "祖血妖珠出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6290,7 +6290,7 @@
       "id": "guixu_beast_vortex_equipment_02",
       "damage_profile": {"physical": 1.0},
       "name": "万兽战旗",
-      "description": "万兽战旗出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "万兽战旗出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6305,7 +6305,7 @@
       "id": "guixu_beast_vortex_equipment_03",
       "damage_profile": {"water": 1.0},
       "name": "苍鳞裂海戟",
-      "description": "苍鳞裂海戟出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "苍鳞裂海戟出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6320,7 +6320,7 @@
       "id": "guixu_beast_vortex_equipment_04",
       "damage_profile": {"physical": 1.0},
       "name": "百骸祖甲",
-      "description": "百骸祖甲出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "百骸祖甲出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6335,7 +6335,7 @@
       "id": "guixu_beast_vortex_equipment_05",
       "damage_profile": {"thunder": 1.0},
       "name": "雷羽天冠",
-      "description": "雷羽天冠出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "雷羽天冠出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6350,7 +6350,7 @@
       "id": "guixu_beast_vortex_equipment_06",
       "damage_profile": {"physical": 1.0},
       "name": "青丘幻镜",
-      "description": "青丘幻镜出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "青丘幻镜出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6365,7 +6365,7 @@
       "id": "guixu_beast_vortex_equipment_07",
       "damage_profile": {"physical": 1.0},
       "name": "吞天妖鼎",
-      "description": "吞天妖鼎出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "吞天妖鼎出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6380,7 +6380,7 @@
       "id": "guixu_beast_vortex_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "始祖骨轮",
-      "description": "始祖骨轮出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "始祖骨轮出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6395,7 +6395,7 @@
       "id": "guixu_beast_vortex_equipment_09",
       "damage_profile": {"physical": 1.0},
       "name": "鲲胎云舟",
-      "description": "鲲胎云舟出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "鲲胎云舟出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6410,7 +6410,7 @@
       "id": "guixu_beast_vortex_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "星落妖钟",
-      "description": "星落妖钟出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "星落妖钟出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6425,7 +6425,7 @@
       "id": "guixu_beast_vortex_equipment_11",
       "damage_profile": {"physical": 1.0},
       "name": "万灵镇脉碑",
-      "description": "万灵镇脉碑出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "万灵镇脉碑出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6440,7 +6440,7 @@
       "id": "guixu_beast_vortex_equipment_12",
       "damage_profile": {"physical": 1.0},
       "name": "祖涡源印",
-      "description": "祖涡源印出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "祖涡源印出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6454,7 +6454,7 @@
     {
       "id": "guixu_beast_vortex_consumable_01",
       "name": "祖血回元丹",
-      "description": "祖血回元丹出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "祖血回元丹出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6466,7 +6466,7 @@
     {
       "id": "guixu_beast_vortex_consumable_02",
       "name": "万兽养神露",
-      "description": "万兽养神露出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "万兽养神露出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6478,7 +6478,7 @@
     {
       "id": "guixu_beast_vortex_consumable_03",
       "name": "百骸生肌膏",
-      "description": "百骸生肌膏出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "百骸生肌膏出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6490,7 +6490,7 @@
     {
       "id": "guixu_beast_vortex_consumable_04",
       "name": "妖胎续命丸",
-      "description": "妖胎续命丸出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "妖胎续命丸出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6502,7 +6502,7 @@
     {
       "id": "guixu_beast_vortex_consumable_05",
       "name": "雷羽淬骨液",
-      "description": "雷羽淬骨液出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "雷羽淬骨液出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6514,7 +6514,7 @@
     {
       "id": "guixu_beast_vortex_consumable_06",
       "name": "青丘定魂香",
-      "description": "青丘定魂香出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "青丘定魂香出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6526,7 +6526,7 @@
     {
       "id": "guixu_beast_vortex_consumable_07",
       "name": "苍鳞补海散",
-      "description": "苍鳞补海散出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "苍鳞补海散出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6538,7 +6538,7 @@
     {
       "id": "guixu_beast_vortex_consumable_08",
       "name": "混沌返祖丹",
-      "description": "混沌返祖丹出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "混沌返祖丹出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -6550,7 +6550,7 @@
     {
       "id": "guixu_beast_vortex_plant_01",
       "name": "祖血莲",
-      "description": "祖血莲出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "祖血莲出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6568,7 +6568,7 @@
     {
       "id": "guixu_beast_vortex_plant_02",
       "name": "万兽髓芝",
-      "description": "万兽髓芝出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "万兽髓芝出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6586,7 +6586,7 @@
     {
       "id": "guixu_beast_vortex_plant_03",
       "name": "百骸妖参",
-      "description": "百骸妖参出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "百骸妖参出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6604,7 +6604,7 @@
     {
       "id": "guixu_beast_vortex_plant_04",
       "name": "吞天胎藤",
-      "description": "吞天胎藤出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "吞天胎藤出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6622,7 +6622,7 @@
     {
       "id": "guixu_beast_vortex_plant_05",
       "name": "雷羽天草",
-      "description": "雷羽天草出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "雷羽天草出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6640,7 +6640,7 @@
     {
       "id": "guixu_beast_vortex_plant_06",
       "name": "青丘梦花",
-      "description": "青丘梦花出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "青丘梦花出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6658,7 +6658,7 @@
     {
       "id": "guixu_beast_vortex_plant_07",
       "name": "苍鳞海藻",
-      "description": "苍鳞海藻出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "苍鳞海藻出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6676,7 +6676,7 @@
     {
       "id": "guixu_beast_vortex_plant_08",
       "name": "始祖蜕皮木",
-      "description": "始祖蜕皮木出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "始祖蜕皮木出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6694,7 +6694,7 @@
     {
       "id": "guixu_beast_vortex_plant_09",
       "name": "星落妖果",
-      "description": "星落妖果出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "星落妖果出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6712,7 +6712,7 @@
     {
       "id": "guixu_beast_vortex_plant_10",
       "name": "混沌卵苔",
-      "description": "混沌卵苔出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "混沌卵苔出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6730,7 +6730,7 @@
     {
       "id": "guixu_beast_vortex_material_01",
       "name": "祖血源晶",
-      "description": "祖血源晶出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "祖血源晶出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6742,7 +6742,7 @@
     {
       "id": "guixu_beast_vortex_material_02",
       "name": "万兽骨金",
-      "description": "万兽骨金出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "万兽骨金出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6754,7 +6754,7 @@
     {
       "id": "guixu_beast_vortex_material_03",
       "name": "百骸玄铁",
-      "description": "百骸玄铁出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "百骸玄铁出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6766,7 +6766,7 @@
     {
       "id": "guixu_beast_vortex_material_04",
       "name": "吞天妖髓",
-      "description": "吞天妖髓出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "吞天妖髓出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6778,7 +6778,7 @@
     {
       "id": "guixu_beast_vortex_material_05",
       "name": "雷羽神铜",
-      "description": "雷羽神铜出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "雷羽神铜出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6790,7 +6790,7 @@
     {
       "id": "guixu_beast_vortex_material_06",
       "name": "青丘幻砂",
-      "description": "青丘幻砂出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "青丘幻砂出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6802,7 +6802,7 @@
     {
       "id": "guixu_beast_vortex_material_07",
       "name": "苍鳞海玉",
-      "description": "苍鳞海玉出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "苍鳞海玉出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6814,7 +6814,7 @@
     {
       "id": "guixu_beast_vortex_material_08",
       "name": "始祖蜕石",
-      "description": "始祖蜕石出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "始祖蜕石出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6826,7 +6826,7 @@
     {
       "id": "guixu_beast_vortex_material_09",
       "name": "星落天银",
-      "description": "星落天银出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "星落天银出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6838,7 +6838,7 @@
     {
       "id": "guixu_beast_vortex_material_10",
       "name": "混沌卵核",
-      "description": "混沌卵核出自万兽祖涡，无法从归墟之外的途径获得。",
+      "description": "混沌卵核出自万兽祖涡，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "beast_vortex",
@@ -6851,7 +6851,7 @@
       "id": "guixu_yellow_spring_equipment_01",
       "damage_profile": {"water": 0.7, "yin": 0.3},
       "name": "黄泉魂灯",
-      "description": "黄泉魂灯出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "黄泉魂灯出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6866,7 +6866,7 @@
       "id": "guixu_yellow_spring_equipment_02",
       "damage_profile": {"physical": 1.0},
       "name": "忘川渡舟",
-      "description": "忘川渡舟出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "忘川渡舟出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6881,7 +6881,7 @@
       "id": "guixu_yellow_spring_equipment_03",
       "damage_profile": {"physical": 1.0},
       "name": "无底狱甲",
-      "description": "无底狱甲出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "无底狱甲出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6896,7 +6896,7 @@
       "id": "guixu_yellow_spring_equipment_04",
       "damage_profile": {"physical": 1.0},
       "name": "十殿判官笔",
-      "description": "十殿判官笔出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "十殿判官笔出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6911,7 +6911,7 @@
       "id": "guixu_yellow_spring_equipment_05",
       "damage_profile": {"physical": 1.0},
       "name": "罪业轮",
-      "description": "罪业轮出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "罪业轮出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6926,7 +6926,7 @@
       "id": "guixu_yellow_spring_equipment_06",
       "damage_profile": {"yin": 1.0},
       "name": "鬼柏心镜",
-      "description": "鬼柏心镜出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "鬼柏心镜出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6941,7 +6941,7 @@
       "id": "guixu_yellow_spring_equipment_07",
       "damage_profile": {"physical": 1.0},
       "name": "生死簿残页",
-      "description": "生死簿残页出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "生死簿残页出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6956,7 +6956,7 @@
       "id": "guixu_yellow_spring_equipment_08",
       "damage_profile": {"yin": 1.0},
       "name": "六道魂幡",
-      "description": "六道魂幡出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "六道魂幡出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6971,7 +6971,7 @@
       "id": "guixu_yellow_spring_equipment_09",
       "damage_profile": {"yin": 1.0},
       "name": "幽关镇魄印",
-      "description": "幽关镇魄印出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "幽关镇魄印出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -6986,7 +6986,7 @@
       "id": "guixu_yellow_spring_equipment_10",
       "damage_profile": {"yin": 1.0},
       "name": "引魂天索",
-      "description": "引魂天索出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "引魂天索出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7001,7 +7001,7 @@
       "id": "guixu_yellow_spring_equipment_11",
       "damage_profile": {"earth": 1.0},
       "name": "轮回石碑",
-      "description": "轮回石碑出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "轮回石碑出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7016,7 +7016,7 @@
       "id": "guixu_yellow_spring_equipment_12",
       "damage_profile": {"yin": 1.0},
       "name": "无岸冥钟",
-      "description": "无岸冥钟出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "无岸冥钟出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7030,7 +7030,7 @@
     {
       "id": "guixu_yellow_spring_consumable_01",
       "name": "黄泉还魂丹",
-      "description": "黄泉还魂丹出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "黄泉还魂丹出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7042,7 +7042,7 @@
     {
       "id": "guixu_yellow_spring_consumable_02",
       "name": "忘川养神露",
-      "description": "忘川养神露出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "忘川养神露出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7054,7 +7054,7 @@
     {
       "id": "guixu_yellow_spring_consumable_03",
       "name": "无底固魄丸",
-      "description": "无底固魄丸出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "无底固魄丸出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7066,7 +7066,7 @@
     {
       "id": "guixu_yellow_spring_consumable_04",
       "name": "十殿续命散",
-      "description": "十殿续命散出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "十殿续命散出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7078,7 +7078,7 @@
     {
       "id": "guixu_yellow_spring_consumable_05",
       "name": "罪业洗魂水",
-      "description": "罪业洗魂水出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "罪业洗魂水出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7090,7 +7090,7 @@
     {
       "id": "guixu_yellow_spring_consumable_06",
       "name": "鬼柏生阴膏",
-      "description": "鬼柏生阴膏出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "鬼柏生阴膏出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7102,7 +7102,7 @@
     {
       "id": "guixu_yellow_spring_consumable_07",
       "name": "六道定心香",
-      "description": "六道定心香出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "六道定心香出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7114,7 +7114,7 @@
     {
       "id": "guixu_yellow_spring_consumable_08",
       "name": "轮回返照丹",
-      "description": "轮回返照丹出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "轮回返照丹出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7126,7 +7126,7 @@
     {
       "id": "guixu_yellow_spring_plant_01",
       "name": "黄泉彼岸花",
-      "description": "黄泉彼岸花出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "黄泉彼岸花出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7144,7 +7144,7 @@
     {
       "id": "guixu_yellow_spring_plant_02",
       "name": "忘川魂藻",
-      "description": "忘川魂藻出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "忘川魂藻出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7162,7 +7162,7 @@
     {
       "id": "guixu_yellow_spring_plant_03",
       "name": "九泉阴芝",
-      "description": "九泉阴芝出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "九泉阴芝出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7180,7 +7180,7 @@
     {
       "id": "guixu_yellow_spring_plant_04",
       "name": "十殿判木",
-      "description": "十殿判木出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "十殿判木出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7198,7 +7198,7 @@
     {
       "id": "guixu_yellow_spring_plant_05",
       "name": "罪业心莲",
-      "description": "罪业心莲出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "罪业心莲出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7216,7 +7216,7 @@
     {
       "id": "guixu_yellow_spring_plant_06",
       "name": "鬼柏灵果",
-      "description": "鬼柏灵果出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "鬼柏灵果出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7234,7 +7234,7 @@
     {
       "id": "guixu_yellow_spring_plant_07",
       "name": "玄牒藤",
-      "description": "玄牒藤出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "玄牒藤出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7252,7 +7252,7 @@
     {
       "id": "guixu_yellow_spring_plant_08",
       "name": "六道轮回草",
-      "description": "六道轮回草出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "六道轮回草出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7270,7 +7270,7 @@
     {
       "id": "guixu_yellow_spring_plant_09",
       "name": "幽关冥参",
-      "description": "幽关冥参出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "幽关冥参出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7288,7 +7288,7 @@
     {
       "id": "guixu_yellow_spring_plant_10",
       "name": "无岸魂苔",
-      "description": "无岸魂苔出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "无岸魂苔出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7306,7 +7306,7 @@
     {
       "id": "guixu_yellow_spring_material_01",
       "name": "黄泉阴铁",
-      "description": "黄泉阴铁出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "黄泉阴铁出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7318,7 +7318,7 @@
     {
       "id": "guixu_yellow_spring_material_02",
       "name": "忘川魂晶",
-      "description": "忘川魂晶出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "忘川魂晶出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7330,7 +7330,7 @@
     {
       "id": "guixu_yellow_spring_material_03",
       "name": "无底冥金",
-      "description": "无底冥金出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "无底冥金出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7342,7 +7342,7 @@
     {
       "id": "guixu_yellow_spring_material_04",
       "name": "十殿判玉",
-      "description": "十殿判玉出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "十殿判玉出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7354,7 +7354,7 @@
     {
       "id": "guixu_yellow_spring_material_05",
       "name": "罪业火砂",
-      "description": "罪业火砂出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "罪业火砂出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7366,7 +7366,7 @@
     {
       "id": "guixu_yellow_spring_material_06",
       "name": "鬼柏心木",
-      "description": "鬼柏心木出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "鬼柏心木出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7378,7 +7378,7 @@
     {
       "id": "guixu_yellow_spring_material_07",
       "name": "冥契银",
-      "description": "冥契银出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "冥契银出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7390,7 +7390,7 @@
     {
       "id": "guixu_yellow_spring_material_08",
       "name": "六道轮回石",
-      "description": "六道轮回石出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "六道轮回石出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7402,7 +7402,7 @@
     {
       "id": "guixu_yellow_spring_material_09",
       "name": "幽关镇魂铜",
-      "description": "幽关镇魂铜出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "幽关镇魂铜出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7414,7 +7414,7 @@
     {
       "id": "guixu_yellow_spring_material_10",
       "name": "无岸阴源核",
-      "description": "无岸阴源核出自黄泉无底狱，无法从归墟之外的途径获得。",
+      "description": "无岸阴源核出自黄泉无底狱，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "yellow_spring",
@@ -7427,7 +7427,7 @@
       "id": "guixu_monster_realm_equipment_01",
       "damage_profile": {"water": 0.7, "earth": 0.3},
       "name": "苍山镇海珠",
-      "description": "苍山镇海珠出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "苍山镇海珠出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7442,7 +7442,7 @@
       "id": "guixu_monster_realm_equipment_02",
       "damage_profile": {"wood": 1.0},
       "name": "万木招灵旗",
-      "description": "万木招灵旗出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "万木招灵旗出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7457,7 +7457,7 @@
       "id": "guixu_monster_realm_equipment_03",
       "damage_profile": {"metal": 1.0},
       "name": "獠月裂界剑",
-      "description": "獠月裂界剑出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "獠月裂界剑出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7472,7 +7472,7 @@
       "id": "guixu_monster_realm_equipment_04",
       "damage_profile": {"physical": 1.0},
       "name": "玄兕负天甲",
-      "description": "玄兕负天甲出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "玄兕负天甲出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7487,7 +7487,7 @@
       "id": "guixu_monster_realm_equipment_05",
       "damage_profile": {"yin": 1.0},
       "name": "百兽照魂鼎",
-      "description": "百兽照魂鼎出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "百兽照魂鼎出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7502,7 +7502,7 @@
       "id": "guixu_monster_realm_equipment_06",
       "damage_profile": {"earth": 1.0},
       "name": "回山渡劫轮",
-      "description": "回山渡劫轮出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "回山渡劫轮出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7517,7 +7517,7 @@
       "id": "guixu_monster_realm_equipment_07",
       "damage_profile": {"physical": 1.0},
       "name": "灵犀照心镜",
-      "description": "灵犀照心镜出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "灵犀照心镜出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7532,7 +7532,7 @@
       "id": "guixu_monster_realm_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "青鸾流光舟",
-      "description": "青鸾流光舟出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "青鸾流光舟出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7547,7 +7547,7 @@
       "id": "guixu_monster_realm_equipment_09",
       "damage_profile": {"physical": 1.0},
       "name": "量天骨尺",
-      "description": "量天骨尺出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "量天骨尺出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7562,7 +7562,7 @@
       "id": "guixu_monster_realm_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "祖庭镇源碑",
-      "description": "祖庭镇源碑出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "祖庭镇源碑出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7577,7 +7577,7 @@
       "id": "guixu_monster_realm_equipment_11",
       "damage_profile": {"earth": 1.0},
       "name": "空山无相钟",
-      "description": "空山无相钟出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "空山无相钟出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7592,7 +7592,7 @@
       "id": "guixu_monster_realm_equipment_12",
       "damage_profile": {"physical": 1.0},
       "name": "洪荒初文印",
-      "description": "洪荒初文印出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "洪荒初文印出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7606,7 +7606,7 @@
     {
       "id": "guixu_monster_realm_consumable_01",
       "name": "青岚还元丹",
-      "description": "青岚还元丹出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "青岚还元丹出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7618,7 +7618,7 @@
     {
       "id": "guixu_monster_realm_consumable_02",
       "name": "鹿鸣定魂露",
-      "description": "鹿鸣定魂露出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "鹿鸣定魂露出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7630,7 +7630,7 @@
     {
       "id": "guixu_monster_realm_consumable_03",
       "name": "松龄续命丸",
-      "description": "松龄续命丸出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "松龄续命丸出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7642,7 +7642,7 @@
     {
       "id": "guixu_monster_realm_consumable_04",
       "name": "碧涧洗脉丹",
-      "description": "碧涧洗脉丹出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "碧涧洗脉丹出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7654,7 +7654,7 @@
     {
       "id": "guixu_monster_realm_consumable_05",
       "name": "回阳百草散",
-      "description": "回阳百草散出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "回阳百草散出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7666,7 +7666,7 @@
     {
       "id": "guixu_monster_realm_consumable_06",
       "name": "月华养神液",
-      "description": "月华养神液出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "月华养神液出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7678,7 +7678,7 @@
     {
       "id": "guixu_monster_realm_consumable_07",
       "name": "玉脂生肌膏",
-      "description": "玉脂生肌膏出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "玉脂生肌膏出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7690,7 +7690,7 @@
     {
       "id": "guixu_monster_realm_consumable_08",
       "name": "古木渡厄丹",
-      "description": "古木渡厄丹出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "古木渡厄丹出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -7702,7 +7702,7 @@
     {
       "id": "guixu_monster_realm_plant_01",
       "name": "碧潭九叶莲",
-      "description": "碧潭九叶莲出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "碧潭九叶莲出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7720,7 +7720,7 @@
     {
       "id": "guixu_monster_realm_plant_02",
       "name": "鹿角灵芝",
-      "description": "鹿角灵芝出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "鹿角灵芝出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7738,7 +7738,7 @@
     {
       "id": "guixu_monster_realm_plant_03",
       "name": "雪岭玉参",
-      "description": "雪岭玉参出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "雪岭玉参出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7756,7 +7756,7 @@
     {
       "id": "guixu_monster_realm_plant_04",
       "name": "盘山长生藤",
-      "description": "盘山长生藤出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "盘山长生藤出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7774,7 +7774,7 @@
     {
       "id": "guixu_monster_realm_plant_05",
       "name": "晨露归元草",
-      "description": "晨露归元草出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "晨露归元草出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7792,7 +7792,7 @@
     {
       "id": "guixu_monster_realm_plant_06",
       "name": "灵犀照神花",
-      "description": "灵犀照神花出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "灵犀照神花出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7810,7 +7810,7 @@
     {
       "id": "guixu_monster_realm_plant_07",
       "name": "洪荒初阳果",
-      "description": "洪荒初阳果出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "洪荒初阳果出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7828,7 +7828,7 @@
     {
       "id": "guixu_monster_realm_plant_08",
       "name": "青丘镇魂苔",
-      "description": "青丘镇魂苔出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "青丘镇魂苔出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7846,7 +7846,7 @@
     {
       "id": "guixu_monster_realm_plant_09",
       "name": "朝露天葵",
-      "description": "朝露天葵出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "朝露天葵出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7864,7 +7864,7 @@
     {
       "id": "guixu_monster_realm_plant_10",
       "name": "万年青桑",
-      "description": "万年青桑出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "万年青桑出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7882,7 +7882,7 @@
     {
       "id": "guixu_monster_realm_material_01",
       "name": "苍山母金",
-      "description": "苍山母金出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "苍山母金出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7894,7 +7894,7 @@
     {
       "id": "guixu_monster_realm_material_02",
       "name": "祖庭玄晶",
-      "description": "祖庭玄晶出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "祖庭玄晶出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7906,7 +7906,7 @@
     {
       "id": "guixu_monster_realm_material_03",
       "name": "山海法砂",
-      "description": "山海法砂出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "山海法砂出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7918,7 +7918,7 @@
     {
       "id": "guixu_monster_realm_material_04",
       "name": "兽纹玄钢",
-      "description": "兽纹玄钢出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "兽纹玄钢出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7930,7 +7930,7 @@
     {
       "id": "guixu_monster_realm_material_05",
       "name": "荒原界石",
-      "description": "荒原界石出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "荒原界石出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7942,7 +7942,7 @@
     {
       "id": "guixu_monster_realm_material_06",
       "name": "地脉玉髓",
-      "description": "地脉玉髓出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "地脉玉髓出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7954,7 +7954,7 @@
     {
       "id": "guixu_monster_realm_material_07",
       "name": "青犀神铜",
-      "description": "青犀神铜出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "青犀神铜出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7966,7 +7966,7 @@
     {
       "id": "guixu_monster_realm_material_08",
       "name": "月魄天银",
-      "description": "月魄天银出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "月魄天银出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7978,7 +7978,7 @@
     {
       "id": "guixu_monster_realm_material_09",
       "name": "鹿鸣灵玉",
-      "description": "鹿鸣灵玉出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "鹿鸣灵玉出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -7990,7 +7990,7 @@
     {
       "id": "guixu_monster_realm_material_10",
       "name": "祖庭混元核",
-      "description": "祖庭混元核出自妖祖沉庭，无法从归墟之外的途径获得。",
+      "description": "祖庭混元核出自妖祖沉庭，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "monster_realm",
@@ -8003,7 +8003,7 @@
       "id": "guixu_celestial_equipment_01",
       "damage_profile": {"water": 1.0},
       "name": "玉宸镇海珠",
-      "description": "玉宸镇海珠出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "玉宸镇海珠出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8018,7 +8018,7 @@
       "id": "guixu_celestial_equipment_02",
       "damage_profile": {"water": 1.0},
       "name": "云笈归潮旗",
-      "description": "云笈归潮旗出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "云笈归潮旗出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8033,7 +8033,7 @@
       "id": "guixu_celestial_equipment_03",
       "damage_profile": {"metal": 1.0},
       "name": "天衡裂界剑",
-      "description": "天衡裂界剑出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "天衡裂界剑出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8048,7 +8048,7 @@
       "id": "guixu_celestial_equipment_04",
       "damage_profile": {"metal": 1.0},
       "name": "金阙定天甲",
-      "description": "金阙定天甲出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "金阙定天甲出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8063,7 +8063,7 @@
       "id": "guixu_celestial_equipment_05",
       "damage_profile": {"yin": 1.0},
       "name": "紫微照魂鼎",
-      "description": "紫微照魂鼎出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "紫微照魂鼎出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8078,7 +8078,7 @@
       "id": "guixu_celestial_equipment_06",
       "damage_profile": {"physical": 1.0},
       "name": "星槎渡劫轮",
-      "description": "星槎渡劫轮出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "星槎渡劫轮出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8093,7 +8093,7 @@
       "id": "guixu_celestial_equipment_07",
       "damage_profile": {"physical": 1.0},
       "name": "太清天心镜",
-      "description": "太清天心镜出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "太清天心镜出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8108,7 +8108,7 @@
       "id": "guixu_celestial_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "蹑景流光舟",
-      "description": "蹑景流光舟出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "蹑景流光舟出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8123,7 +8123,7 @@
       "id": "guixu_celestial_equipment_09",
       "damage_profile": {"water": 1.0},
       "name": "河洛界尺",
-      "description": "河洛界尺出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "河洛界尺出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8138,7 +8138,7 @@
       "id": "guixu_celestial_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "玄都镇源碑",
-      "description": "玄都镇源碑出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "玄都镇源碑出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8153,7 +8153,7 @@
       "id": "guixu_celestial_equipment_11",
       "damage_profile": {"physical": 1.0},
       "name": "清都无相钟",
-      "description": "清都无相钟出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "清都无相钟出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8168,7 +8168,7 @@
       "id": "guixu_celestial_equipment_12",
       "damage_profile": {"water": 1.0},
       "name": "先天河图印",
-      "description": "先天河图印出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "先天河图印出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8182,7 +8182,7 @@
     {
       "id": "guixu_celestial_consumable_01",
       "name": "餐霞还元丹",
-      "description": "餐霞还元丹出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "餐霞还元丹出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8194,7 +8194,7 @@
     {
       "id": "guixu_celestial_consumable_02",
       "name": "玉清定魂露",
-      "description": "玉清定魂露出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "玉清定魂露出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8206,7 +8206,7 @@
     {
       "id": "guixu_celestial_consumable_03",
       "name": "丹霞续命丸",
-      "description": "丹霞续命丸出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "丹霞续命丸出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8218,7 +8218,7 @@
     {
       "id": "guixu_celestial_consumable_04",
       "name": "琼华洗脉丹",
-      "description": "琼华洗脉丹出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "琼华洗脉丹出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8230,7 +8230,7 @@
     {
       "id": "guixu_celestial_consumable_05",
       "name": "青霄回天散",
-      "description": "青霄回天散出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "青霄回天散出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8242,7 +8242,7 @@
     {
       "id": "guixu_celestial_consumable_06",
       "name": "紫宸养神液",
-      "description": "紫宸养神液出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "紫宸养神液出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8254,7 +8254,7 @@
     {
       "id": "guixu_celestial_consumable_07",
       "name": "云母生肌膏",
-      "description": "云母生肌膏出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "云母生肌膏出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8266,7 +8266,7 @@
     {
       "id": "guixu_celestial_consumable_08",
       "name": "玄都渡厄丹",
-      "description": "玄都渡厄丹出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "玄都渡厄丹出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8278,7 +8278,7 @@
     {
       "id": "guixu_celestial_plant_01",
       "name": "瑶池九叶莲",
-      "description": "瑶池九叶莲出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "瑶池九叶莲出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8296,7 +8296,7 @@
     {
       "id": "guixu_celestial_plant_02",
       "name": "紫盖灵芝",
-      "description": "紫盖灵芝出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "紫盖灵芝出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8314,7 +8314,7 @@
     {
       "id": "guixu_celestial_plant_03",
       "name": "玉京雪参",
-      "description": "玉京雪参出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "玉京雪参出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8332,7 +8332,7 @@
     {
       "id": "guixu_celestial_plant_04",
       "name": "云台长生藤",
-      "description": "云台长生藤出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "云台长生藤出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8350,7 +8350,7 @@
     {
       "id": "guixu_celestial_plant_05",
       "name": "清露归元草",
-      "description": "清露归元草出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "清露归元草出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8368,7 +8368,7 @@
     {
       "id": "guixu_celestial_plant_06",
       "name": "丹阙照神花",
-      "description": "丹阙照神花出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "丹阙照神花出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8386,7 +8386,7 @@
     {
       "id": "guixu_celestial_plant_07",
       "name": "先天玄阳果",
-      "description": "先天玄阳果出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "先天玄阳果出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8404,7 +8404,7 @@
     {
       "id": "guixu_celestial_plant_08",
       "name": "太清镇魂苔",
-      "description": "太清镇魂苔出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "太清镇魂苔出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8422,7 +8422,7 @@
     {
       "id": "guixu_celestial_plant_09",
       "name": "朝阳天葵",
-      "description": "朝阳天葵出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "朝阳天葵出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8440,7 +8440,7 @@
     {
       "id": "guixu_celestial_plant_10",
       "name": "万年扶桑",
-      "description": "万年扶桑出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "万年扶桑出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8458,7 +8458,7 @@
     {
       "id": "guixu_celestial_material_01",
       "name": "金阙母金",
-      "description": "金阙母金出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "金阙母金出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8470,7 +8470,7 @@
     {
       "id": "guixu_celestial_material_02",
       "name": "玉京玄晶",
-      "description": "玉京玄晶出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "玉京玄晶出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8482,7 +8482,7 @@
     {
       "id": "guixu_celestial_material_03",
       "name": "河图法砂",
-      "description": "河图法砂出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "河图法砂出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8494,7 +8494,7 @@
     {
       "id": "guixu_celestial_material_04",
       "name": "天衡玄钢",
-      "description": "天衡玄钢出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "天衡玄钢出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8506,7 +8506,7 @@
     {
       "id": "guixu_celestial_material_05",
       "name": "云台界石",
-      "description": "云台界石出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "云台界石出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8518,7 +8518,7 @@
     {
       "id": "guixu_celestial_material_06",
       "name": "琼华玉髓",
-      "description": "琼华玉髓出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "琼华玉髓出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8530,7 +8530,7 @@
     {
       "id": "guixu_celestial_material_07",
       "name": "丹霞神铜",
-      "description": "丹霞神铜出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "丹霞神铜出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8542,7 +8542,7 @@
     {
       "id": "guixu_celestial_material_08",
       "name": "星河天银",
-      "description": "星河天银出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "星河天银出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8554,7 +8554,7 @@
     {
       "id": "guixu_celestial_material_09",
       "name": "紫宸灵玉",
-      "description": "紫宸灵玉出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "紫宸灵玉出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8566,7 +8566,7 @@
     {
       "id": "guixu_celestial_material_10",
       "name": "先天混元核",
-      "description": "先天混元核出自天律沉宫，无法从归墟之外的途径获得。",
+      "description": "先天混元核出自天律沉宫，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "celestial",
@@ -8579,7 +8579,7 @@
       "id": "guixu_asura_equipment_01",
       "damage_profile": {"water": 0.7, "fire": 0.3},
       "name": "烬海镇潮珠",
-      "description": "烬海镇潮珠出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "烬海镇潮珠出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8594,7 +8594,7 @@
       "id": "guixu_asura_equipment_02",
       "damage_profile": {"water": 1.0},
       "name": "血月归潮旗",
-      "description": "血月归潮旗出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "血月归潮旗出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8609,7 +8609,7 @@
       "id": "guixu_asura_equipment_03",
       "damage_profile": {"metal": 1.0},
       "name": "无回裂界剑",
-      "description": "无回裂界剑出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "无回裂界剑出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8624,7 +8624,7 @@
       "id": "guixu_asura_equipment_04",
       "damage_profile": {"metal": 1.0},
       "name": "铜狱定天甲",
-      "description": "铜狱定天甲出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "铜狱定天甲出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8639,7 +8639,7 @@
       "id": "guixu_asura_equipment_05",
       "damage_profile": {"yin": 1.0},
       "name": "寒灯照魂鼎",
-      "description": "寒灯照魂鼎出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "寒灯照魂鼎出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8654,7 +8654,7 @@
       "id": "guixu_asura_equipment_06",
       "damage_profile": {"physical": 1.0},
       "name": "断劫无回轮",
-      "description": "断劫无回轮出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "断劫无回轮出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8669,7 +8669,7 @@
       "id": "guixu_asura_equipment_07",
       "damage_profile": {"physical": 1.0},
       "name": "赤瞳天心镜",
-      "description": "赤瞳天心镜出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "赤瞳天心镜出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8684,7 +8684,7 @@
       "id": "guixu_asura_equipment_08",
       "damage_profile": {"fire": 1.0},
       "name": "掠火流光舟",
-      "description": "掠火流光舟出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "掠火流光舟出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8699,7 +8699,7 @@
       "id": "guixu_asura_equipment_09",
       "damage_profile": {"metal": 1.0},
       "name": "裁疆铁尺",
-      "description": "裁疆铁尺出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "裁疆铁尺出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8714,7 +8714,7 @@
       "id": "guixu_asura_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "兵主镇源碑",
-      "description": "兵主镇源碑出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "兵主镇源碑出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8729,7 +8729,7 @@
       "id": "guixu_asura_equipment_11",
       "damage_profile": {"physical": 1.0},
       "name": "寂照无相钟",
-      "description": "寂照无相钟出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "寂照无相钟出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8744,7 +8744,7 @@
       "id": "guixu_asura_equipment_12",
       "damage_profile": {"physical": 1.0},
       "name": "无间玄枢印",
-      "description": "无间玄枢印出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "无间玄枢印出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8758,7 +8758,7 @@
     {
       "id": "guixu_asura_consumable_01",
       "name": "赤霞还元丹",
-      "description": "赤霞还元丹出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "赤霞还元丹出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8770,7 +8770,7 @@
     {
       "id": "guixu_asura_consumable_02",
       "name": "寒灯定魂露",
-      "description": "寒灯定魂露出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "寒灯定魂露出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8782,7 +8782,7 @@
     {
       "id": "guixu_asura_consumable_03",
       "name": "余烬续命丸",
-      "description": "余烬续命丸出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "余烬续命丸出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8794,7 +8794,7 @@
     {
       "id": "guixu_asura_consumable_04",
       "name": "血泉洗脉丹",
-      "description": "血泉洗脉丹出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "血泉洗脉丹出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8806,7 +8806,7 @@
     {
       "id": "guixu_asura_consumable_05",
       "name": "烬海回天散",
-      "description": "烬海回天散出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "烬海回天散出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8818,7 +8818,7 @@
     {
       "id": "guixu_asura_consumable_06",
       "name": "夜火养神液",
-      "description": "夜火养神液出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "夜火养神液出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8830,7 +8830,7 @@
     {
       "id": "guixu_asura_consumable_07",
       "name": "赤铜生肌膏",
-      "description": "赤铜生肌膏出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "赤铜生肌膏出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8842,7 +8842,7 @@
     {
       "id": "guixu_asura_consumable_08",
       "name": "止戈渡厄丹",
-      "description": "止戈渡厄丹出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "止戈渡厄丹出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -8854,7 +8854,7 @@
     {
       "id": "guixu_asura_plant_01",
       "name": "血池九叶莲",
-      "description": "血池九叶莲出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "血池九叶莲出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8872,7 +8872,7 @@
     {
       "id": "guixu_asura_plant_02",
       "name": "赤盖灵芝",
-      "description": "赤盖灵芝出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "赤盖灵芝出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8890,7 +8890,7 @@
     {
       "id": "guixu_asura_plant_03",
       "name": "烬原玉参",
-      "description": "烬原玉参出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "烬原玉参出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8908,7 +8908,7 @@
     {
       "id": "guixu_asura_plant_04",
       "name": "铁壁长生藤",
-      "description": "铁壁长生藤出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "铁壁长生藤出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8926,7 +8926,7 @@
     {
       "id": "guixu_asura_plant_05",
       "name": "断刃归元草",
-      "description": "断刃归元草出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "断刃归元草出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8944,7 +8944,7 @@
     {
       "id": "guixu_asura_plant_06",
       "name": "夜火照神花",
-      "description": "夜火照神花出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "夜火照神花出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8962,7 +8962,7 @@
     {
       "id": "guixu_asura_plant_07",
       "name": "兵主玄阳果",
-      "description": "兵主玄阳果出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "兵主玄阳果出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8980,7 +8980,7 @@
     {
       "id": "guixu_asura_plant_08",
       "name": "铜狱镇魂苔",
-      "description": "铜狱镇魂苔出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "铜狱镇魂苔出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -8998,7 +8998,7 @@
     {
       "id": "guixu_asura_plant_09",
       "name": "烈阳天葵",
-      "description": "烈阳天葵出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "烈阳天葵出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9016,7 +9016,7 @@
     {
       "id": "guixu_asura_plant_10",
       "name": "万年赤桑",
-      "description": "万年赤桑出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "万年赤桑出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9034,7 +9034,7 @@
     {
       "id": "guixu_asura_material_01",
       "name": "兵主母金",
-      "description": "兵主母金出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "兵主母金出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9046,7 +9046,7 @@
     {
       "id": "guixu_asura_material_02",
       "name": "血月玄晶",
-      "description": "血月玄晶出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "血月玄晶出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9058,7 +9058,7 @@
     {
       "id": "guixu_asura_material_03",
       "name": "断劫法砂",
-      "description": "断劫法砂出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "断劫法砂出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9070,7 +9070,7 @@
     {
       "id": "guixu_asura_material_04",
       "name": "铁狱玄钢",
-      "description": "铁狱玄钢出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "铁狱玄钢出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9082,7 +9082,7 @@
     {
       "id": "guixu_asura_material_05",
       "name": "烬原界石",
-      "description": "烬原界石出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "烬原界石出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9094,7 +9094,7 @@
     {
       "id": "guixu_asura_material_06",
       "name": "赤霞玉髓",
-      "description": "赤霞玉髓出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "赤霞玉髓出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9106,7 +9106,7 @@
     {
       "id": "guixu_asura_material_07",
       "name": "血纹神铜",
-      "description": "血纹神铜出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "血纹神铜出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9118,7 +9118,7 @@
     {
       "id": "guixu_asura_material_08",
       "name": "冷月天银",
-      "description": "冷月天银出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "冷月天银出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9130,7 +9130,7 @@
     {
       "id": "guixu_asura_material_09",
       "name": "寒灯灵玉",
-      "description": "寒灯灵玉出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "寒灯灵玉出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9142,7 +9142,7 @@
     {
       "id": "guixu_asura_material_10",
       "name": "无间混元核",
-      "description": "无间混元核出自修罗劫海，无法从归墟之外的途径获得。",
+      "description": "无间混元核出自修罗劫海，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "asura",
@@ -9155,7 +9155,7 @@
       "id": "guixu_nether_equipment_01",
       "damage_profile": {"water": 1.0},
       "name": "沧溟镇海珠",
-      "description": "沧溟镇海珠出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "沧溟镇海珠出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9170,7 +9170,7 @@
       "id": "guixu_nether_equipment_02",
       "damage_profile": {"thunder": 0.7, "water": 0.3},
       "name": "御霆归潮旗",
-      "description": "御霆归潮旗出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "御霆归潮旗出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9185,7 +9185,7 @@
       "id": "guixu_nether_equipment_03",
       "damage_profile": {"metal": 1.0},
       "name": "龙牙裂界剑",
-      "description": "龙牙裂界剑出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙牙裂界剑出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9200,7 +9200,7 @@
       "id": "guixu_nether_equipment_04",
       "damage_profile": {"physical": 1.0},
       "name": "玄鳞定天甲",
-      "description": "玄鳞定天甲出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "玄鳞定天甲出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9215,7 +9215,7 @@
       "id": "guixu_nether_equipment_05",
       "damage_profile": {"yin": 1.0},
       "name": "烛夜照魂鼎",
-      "description": "烛夜照魂鼎出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "烛夜照魂鼎出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9230,7 +9230,7 @@
       "id": "guixu_nether_equipment_06",
       "damage_profile": {"water": 1.0},
       "name": "游渊渡劫轮",
-      "description": "游渊渡劫轮出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "游渊渡劫轮出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9245,7 +9245,7 @@
       "id": "guixu_nether_equipment_07",
       "damage_profile": {"water": 1.0},
       "name": "明渊天心镜",
-      "description": "明渊天心镜出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "明渊天心镜出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9260,7 +9260,7 @@
       "id": "guixu_nether_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "蜃影流光舟",
-      "description": "蜃影流光舟出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "蜃影流光舟出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9275,7 +9275,7 @@
       "id": "guixu_nether_equipment_09",
       "damage_profile": {"physical": 1.0},
       "name": "盘天龙尺",
-      "description": "盘天龙尺出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "盘天龙尺出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9290,7 +9290,7 @@
       "id": "guixu_nether_equipment_10",
       "damage_profile": {"water": 1.0},
       "name": "九渊镇源碑",
-      "description": "九渊镇源碑出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "九渊镇源碑出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9305,7 +9305,7 @@
       "id": "guixu_nether_equipment_11",
       "damage_profile": {"physical": 1.0},
       "name": "潜龙无相钟",
-      "description": "潜龙无相钟出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "潜龙无相钟出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9320,7 +9320,7 @@
       "id": "guixu_nether_equipment_12",
       "damage_profile": {"yang": 1.0},
       "name": "烛龙初曜印",
-      "description": "烛龙初曜印出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "烛龙初曜印出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9334,7 +9334,7 @@
     {
       "id": "guixu_nether_consumable_01",
       "name": "龙涎还元丹",
-      "description": "龙涎还元丹出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙涎还元丹出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9346,7 +9346,7 @@
     {
       "id": "guixu_nether_consumable_02",
       "name": "明渊定魂露",
-      "description": "明渊定魂露出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "明渊定魂露出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9358,7 +9358,7 @@
     {
       "id": "guixu_nether_consumable_03",
       "name": "玄鳞续命丸",
-      "description": "玄鳞续命丸出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "玄鳞续命丸出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9370,7 +9370,7 @@
     {
       "id": "guixu_nether_consumable_04",
       "name": "渊泉洗脉丹",
-      "description": "渊泉洗脉丹出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "渊泉洗脉丹出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9382,7 +9382,7 @@
     {
       "id": "guixu_nether_consumable_05",
       "name": "沧溟回天散",
-      "description": "沧溟回天散出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "沧溟回天散出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9394,7 +9394,7 @@
     {
       "id": "guixu_nether_consumable_06",
       "name": "烛夜养神液",
-      "description": "烛夜养神液出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "烛夜养神液出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9406,7 +9406,7 @@
     {
       "id": "guixu_nether_consumable_07",
       "name": "龙脂生肌膏",
-      "description": "龙脂生肌膏出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙脂生肌膏出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9418,7 +9418,7 @@
     {
       "id": "guixu_nether_consumable_08",
       "name": "御霆渡厄丹",
-      "description": "御霆渡厄丹出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "御霆渡厄丹出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9430,7 +9430,7 @@
     {
       "id": "guixu_nether_plant_01",
       "name": "渊池九叶莲",
-      "description": "渊池九叶莲出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "渊池九叶莲出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9448,7 +9448,7 @@
     {
       "id": "guixu_nether_plant_02",
       "name": "龙角灵芝",
-      "description": "龙角灵芝出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙角灵芝出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9466,7 +9466,7 @@
     {
       "id": "guixu_nether_plant_03",
       "name": "沧溟玉参",
-      "description": "沧溟玉参出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "沧溟玉参出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9484,7 +9484,7 @@
     {
       "id": "guixu_nether_plant_04",
       "name": "蟠天长生藤",
-      "description": "蟠天长生藤出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "蟠天长生藤出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9502,7 +9502,7 @@
     {
       "id": "guixu_nether_plant_05",
       "name": "蜃露归元草",
-      "description": "蜃露归元草出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "蜃露归元草出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9520,7 +9520,7 @@
     {
       "id": "guixu_nether_plant_06",
       "name": "烛夜照神花",
-      "description": "烛夜照神花出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "烛夜照神花出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9538,7 +9538,7 @@
     {
       "id": "guixu_nether_plant_07",
       "name": "龙庭玄阳果",
-      "description": "龙庭玄阳果出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙庭玄阳果出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9556,7 +9556,7 @@
     {
       "id": "guixu_nether_plant_08",
       "name": "深渊镇魂苔",
-      "description": "深渊镇魂苔出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "深渊镇魂苔出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9574,7 +9574,7 @@
     {
       "id": "guixu_nether_plant_09",
       "name": "明曜天葵",
-      "description": "明曜天葵出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "明曜天葵出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9592,7 +9592,7 @@
     {
       "id": "guixu_nether_plant_10",
       "name": "万年龙桑",
-      "description": "万年龙桑出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "万年龙桑出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9610,7 +9610,7 @@
     {
       "id": "guixu_nether_material_01",
       "name": "龙庭母金",
-      "description": "龙庭母金出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙庭母金出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9622,7 +9622,7 @@
     {
       "id": "guixu_nether_material_02",
       "name": "九渊玄晶",
-      "description": "九渊玄晶出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "九渊玄晶出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9634,7 +9634,7 @@
     {
       "id": "guixu_nether_material_03",
       "name": "烛龙法砂",
-      "description": "烛龙法砂出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "烛龙法砂出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9646,7 +9646,7 @@
     {
       "id": "guixu_nether_material_04",
       "name": "鳞纹玄钢",
-      "description": "鳞纹玄钢出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "鳞纹玄钢出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9658,7 +9658,7 @@
     {
       "id": "guixu_nether_material_05",
       "name": "蜃海界石",
-      "description": "蜃海界石出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "蜃海界石出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9670,7 +9670,7 @@
     {
       "id": "guixu_nether_material_06",
       "name": "苍溟玉髓",
-      "description": "苍溟玉髓出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "苍溟玉髓出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9682,7 +9682,7 @@
     {
       "id": "guixu_nether_material_07",
       "name": "盘龙神铜",
-      "description": "盘龙神铜出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "盘龙神铜出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9694,7 +9694,7 @@
     {
       "id": "guixu_nether_material_08",
       "name": "烛夜天银",
-      "description": "烛夜天银出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "烛夜天银出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9706,7 +9706,7 @@
     {
       "id": "guixu_nether_material_09",
       "name": "明渊灵玉",
-      "description": "明渊灵玉出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "明渊灵玉出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9718,7 +9718,7 @@
     {
       "id": "guixu_nether_material_10",
       "name": "龙庭混元核",
-      "description": "龙庭混元核出自太初龙渊，无法从归墟之外的途径获得。",
+      "description": "龙庭混元核出自太初龙渊，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "nether",
@@ -9731,7 +9731,7 @@
       "id": "guixu_reincarnation_equipment_01",
       "damage_profile": {"water": 1.0},
       "name": "忘川镇海珠",
-      "description": "忘川镇海珠出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "忘川镇海珠出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9746,7 +9746,7 @@
       "id": "guixu_reincarnation_equipment_02",
       "damage_profile": {"water": 1.0},
       "name": "残梦归潮旗",
-      "description": "残梦归潮旗出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "残梦归潮旗出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9761,7 +9761,7 @@
       "id": "guixu_reincarnation_equipment_03",
       "damage_profile": {"metal": 1.0},
       "name": "断缘裂界剑",
-      "description": "断缘裂界剑出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "断缘裂界剑出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9776,7 +9776,7 @@
       "id": "guixu_reincarnation_equipment_04",
       "damage_profile": {"yin": 1.0},
       "name": "幽莲定天甲",
-      "description": "幽莲定天甲出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "幽莲定天甲出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9791,7 +9791,7 @@
       "id": "guixu_reincarnation_equipment_05",
       "damage_profile": {"yin": 1.0},
       "name": "宿世照魂鼎",
-      "description": "宿世照魂鼎出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "宿世照魂鼎出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9806,7 +9806,7 @@
       "id": "guixu_reincarnation_equipment_06",
       "damage_profile": {"physical": 1.0},
       "name": "彼岸渡劫轮",
-      "description": "彼岸渡劫轮出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "彼岸渡劫轮出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9821,7 +9821,7 @@
       "id": "guixu_reincarnation_equipment_07",
       "damage_profile": {"physical": 1.0},
       "name": "返照天心镜",
-      "description": "返照天心镜出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "返照天心镜出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9836,7 +9836,7 @@
       "id": "guixu_reincarnation_equipment_08",
       "damage_profile": {"physical": 1.0},
       "name": "渡影流光舟",
-      "description": "渡影流光舟出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "渡影流光舟出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9851,7 +9851,7 @@
       "id": "guixu_reincarnation_equipment_09",
       "damage_profile": {"yin": 1.0},
       "name": "冥衡界尺",
-      "description": "冥衡界尺出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "冥衡界尺出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9866,7 +9866,7 @@
       "id": "guixu_reincarnation_equipment_10",
       "damage_profile": {"physical": 1.0},
       "name": "无始镇源碑",
-      "description": "无始镇源碑出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "无始镇源碑出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9881,7 +9881,7 @@
       "id": "guixu_reincarnation_equipment_11",
       "damage_profile": {"physical": 1.0},
       "name": "长夜无相钟",
-      "description": "长夜无相钟出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "长夜无相钟出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9896,7 +9896,7 @@
       "id": "guixu_reincarnation_equipment_12",
       "damage_profile": {"physical": 1.0},
       "name": "三生玄牒印",
-      "description": "三生玄牒印出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "三生玄牒印出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -9910,7 +9910,7 @@
     {
       "id": "guixu_reincarnation_consumable_01",
       "name": "长明还元丹",
-      "description": "长明还元丹出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "长明还元丹出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9922,7 +9922,7 @@
     {
       "id": "guixu_reincarnation_consumable_02",
       "name": "宿世定魂露",
-      "description": "宿世定魂露出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "宿世定魂露出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9934,7 +9934,7 @@
     {
       "id": "guixu_reincarnation_consumable_03",
       "name": "彼岸续命丸",
-      "description": "彼岸续命丸出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "彼岸续命丸出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9946,7 +9946,7 @@
     {
       "id": "guixu_reincarnation_consumable_04",
       "name": "忘川洗脉丹",
-      "description": "忘川洗脉丹出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "忘川洗脉丹出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9958,7 +9958,7 @@
     {
       "id": "guixu_reincarnation_consumable_05",
       "name": "幽莲回天散",
-      "description": "幽莲回天散出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "幽莲回天散出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9970,7 +9970,7 @@
     {
       "id": "guixu_reincarnation_consumable_06",
       "name": "残梦养神液",
-      "description": "残梦养神液出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "残梦养神液出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9982,7 +9982,7 @@
     {
       "id": "guixu_reincarnation_consumable_07",
       "name": "月魄生肌膏",
-      "description": "月魄生肌膏出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "月魄生肌膏出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -9994,7 +9994,7 @@
     {
       "id": "guixu_reincarnation_consumable_08",
       "name": "无生渡厄丹",
-      "description": "无生渡厄丹出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "无生渡厄丹出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "guixu_consumable",
@@ -10006,7 +10006,7 @@
     {
       "id": "guixu_reincarnation_plant_01",
       "name": "彼岸九叶莲",
-      "description": "彼岸九叶莲出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "彼岸九叶莲出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10024,7 +10024,7 @@
     {
       "id": "guixu_reincarnation_plant_02",
       "name": "幽盖灵芝",
-      "description": "幽盖灵芝出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "幽盖灵芝出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10042,7 +10042,7 @@
     {
       "id": "guixu_reincarnation_plant_03",
       "name": "月魄玉参",
-      "description": "月魄玉参出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "月魄玉参出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10060,7 +10060,7 @@
     {
       "id": "guixu_reincarnation_plant_04",
       "name": "三生长生藤",
-      "description": "三生长生藤出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "三生长生藤出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10078,7 +10078,7 @@
     {
       "id": "guixu_reincarnation_plant_05",
       "name": "残梦归元草",
-      "description": "残梦归元草出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "残梦归元草出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10096,7 +10096,7 @@
     {
       "id": "guixu_reincarnation_plant_06",
       "name": "返照幽昙花",
-      "description": "返照幽昙花出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "返照幽昙花出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10114,7 +10114,7 @@
     {
       "id": "guixu_reincarnation_plant_07",
       "name": "宿世玄阳果",
-      "description": "宿世玄阳果出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "宿世玄阳果出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10132,7 +10132,7 @@
     {
       "id": "guixu_reincarnation_plant_08",
       "name": "长夜镇魂苔",
-      "description": "长夜镇魂苔出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "长夜镇魂苔出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10150,7 +10150,7 @@
     {
       "id": "guixu_reincarnation_plant_09",
       "name": "幽光天葵",
-      "description": "幽光天葵出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "幽光天葵出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10168,7 +10168,7 @@
     {
       "id": "guixu_reincarnation_plant_10",
       "name": "万年冥桑",
-      "description": "万年冥桑出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "万年冥桑出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10186,7 +10186,7 @@
     {
       "id": "guixu_reincarnation_material_01",
       "name": "冥衡母金",
-      "description": "冥衡母金出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "冥衡母金出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10198,7 +10198,7 @@
     {
       "id": "guixu_reincarnation_material_02",
       "name": "宿世玄晶",
-      "description": "宿世玄晶出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "宿世玄晶出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10210,7 +10210,7 @@
     {
       "id": "guixu_reincarnation_material_03",
       "name": "三生法砂",
-      "description": "三生法砂出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "三生法砂出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10222,7 +10222,7 @@
     {
       "id": "guixu_reincarnation_material_04",
       "name": "幽纹玄钢",
-      "description": "幽纹玄钢出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "幽纹玄钢出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10234,7 +10234,7 @@
     {
       "id": "guixu_reincarnation_material_05",
       "name": "彼岸界石",
-      "description": "彼岸界石出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "彼岸界石出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10246,7 +10246,7 @@
     {
       "id": "guixu_reincarnation_material_06",
       "name": "月魄玉髓",
-      "description": "月魄玉髓出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "月魄玉髓出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10258,7 +10258,7 @@
     {
       "id": "guixu_reincarnation_material_07",
       "name": "忘川神铜",
-      "description": "忘川神铜出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "忘川神铜出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10270,7 +10270,7 @@
     {
       "id": "guixu_reincarnation_material_08",
       "name": "长夜天银",
-      "description": "长夜天银出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "长夜天银出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10282,7 +10282,7 @@
     {
       "id": "guixu_reincarnation_material_09",
       "name": "残梦灵玉",
-      "description": "残梦灵玉出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "残梦灵玉出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",
@@ -10294,7 +10294,7 @@
     {
       "id": "guixu_reincarnation_material_10",
       "name": "无始混元核",
-      "description": "无始混元核出自无时轮回墟，无法从归墟之外的途径获得。",
+      "description": "无始混元核出自无时轮回墟，只在归墟出产。",
       "tags": [
         "guixu_tide",
         "reincarnation",

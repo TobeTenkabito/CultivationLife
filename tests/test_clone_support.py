@@ -55,7 +55,7 @@ def test_teaching_reuses_paid_growth_and_does_not_change_other_categories(game):
 
 def test_normal_roster_adds_clone_without_using_or_replacing_party(game):
     game.player.puppets=[clone()];before=copy.deepcopy(game.player.party)
-    deps=SimpleNamespace(_npc_power=lambda npc:100,_public_party=lambda g:[dict(id='friend',name='同行者',combat_power=100,realm_index=2,path='dao')])
+    deps=SimpleNamespace(_npc_power=lambda npc:100,_combat_party=lambda g:[dict(id='friend',name='同行者',combat_power=100,realm_index=2,path='dao')])
     roster=engine_combat_runtime._player_combat_units(deps,game)
     assert {'player','clone_test','friend'} <= {u.id for u in roster}
     assert game.player.party==before

@@ -57,7 +57,7 @@ def bind_combat_runtime(engine: GameEngine) -> CombatDependencies:
         _player_combat_units=lambda *args, **kwargs: engine._player_combat_units(*args, **kwargs),
         _post_battle_possession_candidates=lambda *args, **kwargs: engine._post_battle_possession_candidates(*args, **kwargs),
         _prepare_post_battle_possession=lambda *args, **kwargs: engine._prepare_post_battle_possession(*args, **kwargs),
-        _public_party=lambda *args, **kwargs: engine._public_party(*args, **kwargs),
+        _combat_party=lambda game: engine._combat_party(game),
         _race_alliance=lambda *args, **kwargs: engine._race_alliance(*args, **kwargs),
         _record_player_combat=lambda *args, **kwargs: engine._record_player_combat(*args, **kwargs),
         _sage_scaled_gain=lambda *args, **kwargs: engine._sage_scaled_gain(*args, **kwargs),

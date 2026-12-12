@@ -70,6 +70,67 @@ def test_teaching_adds_exact_power_and_cannot_duplicate(engine):
     g=engine.store.load(g.id);assert engine._npc_power(g.family.npcs[0])==pytest.approx(before+tech.combat_bonus)
     with pytest.raises(ValueError,match='已掌握'):engine.family_action(g.id,'teach',{'npc_id':'family_heir','technique_id':tech.id})
 
+def test_refined_gift_retains_origin_for_combat_and_study_after_reload(engine):
+    from dataclasses import replace
+    from cultivation_life.system.combat_loadout import project_loadout
+    from cultivation_life.system.npc_trait_view import known_profile
+    from cultivation_life.system.npc_development.service import configure_trait
+    from cultivation_life import traits
+    game = family_game(engine)
+    origin = "guixu_bloodriver_equipment_03"
+    gift = replace(ITEM_CATALOG[origin], id="refined:" + "d" * 32, artifact_origin_id=origin)
+    before = engine._npc_power(game.family.npcs[0])
+    add_item(game.player, gift)
+    engine.store.save(game)
+    engine.family_action(game.id, "gift_equipment", {"npc_id": "family_heir", "item_id": gift.id})
+    game = engine.store.load(game.id)
+    npc = game.family.npcs[0]
+    assert not has_item(game.player, gift.id)
+    assert engine._npc_power(npc) == pytest.approx(before + gift.combat_bonus)
+    profile = known_profile(game, npc)
+    assert gift.name in profile["artifacts"]
+    assert "器纹" in profile["engraving"]
+    attack = project_loadout(game, npc).attributes["attacks"]["artifact"]
+    assert (attack["id"], attack["artifact_origin_id"]) == (gift.id, origin)
+    assert attack["profile"] == gift.damage_profile
+    configure_trait(game, "npc", npc.id, "study", "artifact:" + origin)
+    assert traits.active(npc)["night_scabbard"] == ["artifact:" + origin]
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2), (2, 1, 0)])
+def test_family_relics_share_resonance_after_each_transfer_and_reload(engine, order):
+    from cultivation_life.models import Item
+    from cultivation_life.system.combat_loadout import project_loadout
+    from cultivation_life.system.npc_gear import combat_artifacts
+    from cultivation_life.system.npc_trait_view import known_profile
+    game = family_game(engine)
+    base = engine._npc_power(game.family.npcs[0])
+    relics = [
+        Item(id=key, name=name, tags=["equipment", "dungeon_relic"], combat_bonus=power,
+             hp_bonus=hp, damage_profile={element: 1.0})
+        for key, name, power, hp, element in [
+            ("river", "河图", 100, 3000, "water"), ("frost", "霜环", 200, 0, "metal"),
+            ("sun", "日轮", 200, 50, "fire")]
+    ]
+    for item in relics:
+        add_item(game.player, item)
+    engine.store.save(game)
+    received = []
+    for index in order:
+        gift = relics[index]
+        engine.family_action(game.id, "gift_equipment", {"npc_id": "family_heir", "item_id": gift.id})
+        game = engine.store.load(game.id)
+        npc = game.family.npcs[0]
+        received.append(gift)
+        best = max(received, key=lambda i: (i.combat_bonus, i.hp_bonus))
+        assert not has_item(game.player, gift.id)
+        assert engine._npc_power(npc) == pytest.approx(base + best.combat_bonus)
+        assert [item["id"] for item in combat_artifacts(npc)] == [best.id]
+        assert set(known_profile(game, npc)["artifacts"]) == {item.name for item in received}
+        attack = project_loadout(game, npc).attributes["attacks"]["artifact"]
+        assert (attack["id"], attack["profile"]) == (best.id, best.damage_profile)
+
+
 def test_gift_transfers_equipment_and_party_survives_reload(engine):
     g=family_game(engine);before=engine._npc_power(g.family.npcs[0]);quantity=sum(i.quantity for i in g.player.inventory if i.id=='spirit_sword')
     engine.family_action(g.id,'gift_equipment',{'npc_id':'family_heir','item_id':'spirit_sword'})

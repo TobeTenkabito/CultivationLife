@@ -84,7 +84,7 @@
       ]
     },
     {
-      "id":"EVT_TRUE_DEMON_BLACK_SUN_003","version":1,"title":"曜烬苏醒","body":"天幕后睁开一只赤金巨眼。曜烬并不否认自己曾允诺供火，却也不愿再被抽取羽血。它若立即脱困，四条依附其心跳运转的地火脉会同时熄灭；若继续受缚，它最多还能活百年。",
+      "id":"EVT_TRUE_DEMON_BLACK_SUN_003","version":1,"title":"曜烬苏醒","body":"天幕后睁开一只赤金巨眼。曜烬认下了当年的供火之约，要求众人立刻停手，别再抽取它的羽血。它若立即脱困，四条依附其心跳运转的地火脉会同时熄灭；若继续受缚，它最多还能活百年。",
       "tags":["story_chain","true_demon_black_sun","manual_only"],"weight":0,
       "choices":[
         {"id":"promise","text":"答应先接续地火，再为曜烬解链","effects":[{"type":"set_flag","flag":"black_sun_promised_release"},{"type":"queue_event","event_id":"EVT_TRUE_DEMON_BLACK_SUN_004"}]},
@@ -154,7 +154,7 @@
       "tags":["story_chain","true_demon_fallen_star","manual_only"],"weight":0,
       "choices":[
         {"id":"release","text":"送幼兽沿母亲留下的星路远行","conditions":{"has_flag":"fallen_star_womb_stabilized"},"disabled_reason":"星胎没有被成功孵化","effects":[{"type":"add_item","item_id":"star_womb_breath"},{"type":"add_karma","value":-16},{"type":"add_opportunity","value":38},{"type":"set_flag","flag":"true_demon_fallen_star_completed"},{"type":"set_milestone","milestone":"true_demon_fallen_star_completed"}]},
-        {"id":"guard","text":"让幼兽留守新生星礁，与海兽共生","conditions":{"has_flag":"fallen_star_guarded_beasts"},"disabled_reason":"海兽群并不信任你与幼兽","effects":[{"type":"learn_technique","technique_id":"TECH_STAR_DEVOURING_BODY"},{"type":"add_renown","value":32},{"type":"set_flag","flag":"true_demon_fallen_star_completed"},{"type":"set_milestone","milestone":"true_demon_fallen_star_completed"}]},
+        {"id":"guard","text":"让幼兽留守新生星礁，与海兽共生","conditions":{"has_flag":"fallen_star_guarded_beasts"},"disabled_reason":"需先取得海兽群的信任","effects":[{"type":"learn_technique","technique_id":"TECH_STAR_DEVOURING_BODY"},{"type":"add_renown","value":32},{"type":"set_flag","flag":"true_demon_fallen_star_completed"},{"type":"set_milestone","milestone":"true_demon_fallen_star_completed"}]},
         {"id":"marrow","text":"收下遗骸凝成的最后一块星髓","effects":[{"type":"add_item","item_id":"fallen_star_marrow"},{"type":"learn_technique","technique_id":"TECH_STAR_DEVOURING_BODY"},{"type":"add_karma","value":10},{"type":"set_flag","flag":"true_demon_fallen_star_completed"},{"type":"set_milestone","milestone":"true_demon_fallen_star_completed"}]}
       ]
     },

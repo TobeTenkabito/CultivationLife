@@ -1,15 +1,11 @@
-"""Author a reviewable design catalog. Never imported by the game or save loader.
-
-The expanded JSON is the deliverable: every book has its own complete rule.
-Shared authoring primitives are deliberately exposed, not presented as 4258
-unrelated combat engines. Numeric checks are design checks, not battle tests.
-"""
+"""Generate the frozen technique catalog and its player-readable reference."""
 from __future__ import annotations
 
 import argparse
 import collections
 import copy
 import hashlib
+import sys
 import json
 from pathlib import Path
 
@@ -737,40 +733,76 @@ def validate(document, original):
                 runtime_tests="未运行新增机制的游戏战斗测试：本交付是设计数据，不是游戏补丁。")
 
 
+READING_NOTES = """### 读表说明
+
+各级法力费用以开战时的法力上限为准。功法升级会降低费用，专属效果的强度按条目所列数值计算。
+
+每次付费可用一份额度。拆分、转换、让渡和回响共用这份额度，各项合计最多 100%。每战可用份数等于该书的施展次数上限。驱散须用完整一份，前段只作观察，最后一段执行一次。若同时有自护选项，选择驱散就会放弃自护。
+
+数值上限适用于条目列出的效果。各项接口的含义见总说明。以下数值来自 2026 年 11 月 12 日的设计稿，游戏现行费用和发动条件见《固定功法实战接入》。
+
+"""
+
+
+# These fields in the compiled catalog participate in rule signatures.
+# Keep the reading edition separate from the compiler input.
+PREPARATION_TEXT = {
+    "ordinary_complete": "完成一次普通交锋且有一方受损，即可准备一次。",
+    "paid_preparation": "每轮开始时可确认运转，按本书道途和时序准备。攻击落空也可准备，等待期间收益保持原值。",
+    "actual_outgoing": "在普通交锋中直接击伤目标后即可准备，只计自己这次造成的直接损耗。",
+    "actual_incoming": "在普通交锋中受到敌方直接伤害后即可准备。伤害须穿过防护，扣减自身战斗态势。",
+    "body_endured": "以符合条件的肉身参加普通交锋，承受敌方伤害后即可准备。伤势和神游限制照常生效。",
+    "observed_cast": "神识可用时，亲眼见到敌方招式生效并辨明来源后即可准备。",
+    "existing_form_exchange": "维持相应变身并完成一次普通交锋后即可准备。形态须事先取得，变身消耗照常扣除。",
+}
+
+COVENANT_TEXT = {
+    "confirm_later": "第一次满足条件时可记下机会，也可放弃。下次满足条件时确认付费，随后按本书时序生效。",
+    "pay_state_nontriggering": "除法力外，还要支付开战时最大战斗态势的 0.2%。支付后态势须大于零。这笔消耗只算施法费用，效果按本书时序生效。",
+    "body_commitment": "付费后的下一次普通交锋中，破法降低 6%。完成这次交锋后方可生效。普通交锋受封时需等到解封。",
+    "observed_target_binding": "付费时选定本场已观察到的一名敌人。效果只在与此人交锋时触发或使用，自身恢复也要求此人仍在场。",
+    "no_execution_window": "付费后照常进行普通交锋。在本次效果生效期间发动终结处决，会失去本次剩余收益。",
+    "observed_event_once": "以自己在本场观察到的敌方动作为凭，每条记录限用一次。",
+}
+
+
 def markdown_entry(entry):
     r = entry["rule"]
     original = entry["original_definition"]
     roots = "、".join(entry["required_affinities"]) or original.get("element", "neutral")
+    family, _, form, _, _ = resolve_design(original, entry["index"] - 1)
+    example = f"按{FORMS[form][0]}时序付费施展，战报应列出目标、实付费用、所用额度和{FAMILIES[family][0]}结果。"
+    counter = entry["acceptance_examples"]["counterplay"].removeprefix("针对窗口采取应对：")
     lines = [f"## {entry['index']:04d} · {entry['name']}", "",
              f"- ID：`{entry['id']}`；原品阶：{entry['grade']}；道途：{PATHS[entry['path']][0]}；设计用途：{ROLES[entry['design_role']][0]}；原属性要求：{roots}。",
              f"- **描述文本：**{entry['description']}",
-             f"- **专属规则：{r['rule_name']}。**{r['preparation']['rule']}",
-             f"- **运转与代价：**{r['path_covenant']['rule']}",
+             f"- **专属规则：{r['rule_name']}。**{PREPARATION_TEXT[r['preparation']['event']]}",
+             f"- **运转与代价：**{COVENANT_TEXT[r['path_covenant']['code']]}",
              f"- **兑现时序：**{r['delivery']['rule']}",
              f"- **实际作用：**{r['payload']['rule']}"]
     if r["exclusive_clause"]:
         lines.append(f"- **本书独有附加条款：**{r['exclusive_clause']['condition']}")
     levels = "／".join(f"{lv['mp_cost_percent_of_initial_capacity']:g}%" for lv in entry["levels"])
-    lines += [f"- **Lv.1—9法力费用：**{levels}，均按开战时原最大容量计；新增效果强度不再乘等级倍率。",
+    lines += [f"- **Lv.1—9法力费用：**{levels}。",
               f"- **单书边界：**每战至多{r['intrinsic_limits']['casts_per_battle']}次、每轮至多1次、施展后冷却{r['intrinsic_limits']['cooldown_full_rounds']}个完整轮；至多1份待用包；准备最长4轮、付款后效果链最长{r['intrinsic_limits']['effect_chain_ttl_rounds']}轮、整次过程最长8轮，具体阶段可更短。",
-              f"- **数值上限：**普通交锋修正或额外伤害至多{r['caps']['ordinary_modifier_fraction']*100:g}%；恢复/有限护持至多初始最大态势的{r['caps']['recovery_fraction_of_initial_max_state']*100:g}%；仅对本条列明的实际通道生效。",
-              f"- **预算：**{r['budget_rule']}{r['discrete_rule']}",
-              f"- **弱点：**{entry['acceptance_examples']['counterplay']}",
-              f"- **验证场景：**{entry['acceptance_examples']['success']}",
-              f"- **接口状态：**" + "；".join(f"`{d['id']}`" for d in entry["implementation_dependencies"]) + "。定义见总说明；不能将设计文案直接当作现有战斗脚本。",
+              f"- **数值上限：**普通交锋修正或额外伤害至多{r['caps']['ordinary_modifier_fraction']*100:g}%；恢复/有限护持至多初始最大态势的{r['caps']['recovery_fraction_of_initial_max_state']*100:g}%。",
+              *(["- **五式轮转：**每式耗用普通额度的 60%，五式共用三份，逐式付费。首式按本书时序准备，后续每轮至多推进一式，每次核对施展资格和目标。轮转期间免去额外的两轮冷却，最多持续六轮，含准备在内共八轮。"] if r['intrinsic_limits']['casts_per_battle'] == 5 else []),
+              f"- **弱点：**{counter}",
+              f"- **验证场景：**满足上述条件后，{example}",
+              f"- **接口状态：**" + "；".join(f"`{d['id']}`" for d in entry["implementation_dependencies"]) + "。",
               ""]
     return "\n".join(lines)
 
 
 README = """# 4258部功法逐条设计稿
 
-日期：2026-11-12。状态：设计交付，未修改游戏运行目录、存档和版本，未接入战斗。
+设计日期为 2026 年 11 月 12 日。
 
-后续实施：2026-11-13已按用户要求将此冻结设计编译为固定目录V3效果，实际结算、太元归墟剑升级特例与验收入口见[固定功法实战接入](../fixed-technique-combat.md)。本目录保留原设计稿，不把后续运行元数据反写成最初设计。
+2026 年 11 月 13 日，固定目录采用 V3 战斗效果。现行结算、太元归墟剑升级特例与验收入口见[固定功法实战接入](../fixed-technique-combat.md)。JSON 保存最初的设计数据，供编译和校验使用。
 
 ## 交付范围
 
-固定目录 `content/techniques.json` 的全部4258部，保持原顺序、ID、书名和原定义。3888部通用功法及370部其他固定功法均逐条展开，不是只交一个模板或生成器。运行时自创功法、动态道统书目及此固定目录之外的扩展条目不伪计入4258。
+本目录按原书目顺序收录 3,888 部通用功法和 370 部其他固定功法。自创功法、动态道统书目和扩展条目另计。
 
 - [完整JSON](techniques.json)：每条含原定义、描述、完整机制、代价、成长、边界、依赖与验证场景。
 - [完整Markdown](techniques.md)：4258条逐条可读说明，可按ID或书名查找。
@@ -781,13 +813,13 @@ README = """# 4258部功法逐条设计稿
 
 不确定生效槽位数、同时生效数量、跨书叠加方式、自动选招优先级及全角色主动行动配额。文中的次数、冷却、费用和额度只约束单部功法自身。
 
-因此本稿只给出单书有界设计，不能声称4258部同时生效仍然平衡。跨书组合与整体战斗节奏必须在生效规则明确后另行校准。主修/辅修/杀伐等在本稿表示设计长项，不新增使用槽位限制；修炼、炼体、神识和变身功法同样有战斗用途。
+本稿列出每部功法的效果上限。多部功法搭配时，需结合生效规则校准战斗节奏。主修、辅修、杀伐等标签说明功法长项。修炼、炼体、神识和变身功法也有战斗用途。
 
 ## 专属规则的设计方式
 
 每部拥有完整展开的准备事件、运转代价、兑现时序和效果转换；固定名篇还有逐书附加条款。可以共享引擎能力和传承语汇，但不以书名、ID或倍率差异通过唯一性检查。
 
-通用功法以27种属性运转、4种道途代价、12种不同兑现时序及3种准备方式组合成3888条独立登记规则。12阶采用不同等待/分包/改绑/取舍，不单纯递增倍率。这是明示的组合式内容创作，不声称4258套底层机制互不相关。370部其他固定功法另有具名、归墟、地区传承和上界传承专属条款。
+通用功法以27种属性运转、4种道途代价、12种不同兑现时序及3种准备方式组合成3888条独立登记规则。各阶在等待时间、分段结算、目标切换和效果取舍上各有差异。370部其他固定功法另有具名、归墟、地区传承和上界传承专属条款。
 
 排除数值、ID和规则名后的去重验证的是行为配置不同，并不能代替人工游玩对“是否好玩、是否足够不同”的判断。特别是固定条款中的相似约束需要在内容审阅中继续比较。
 
@@ -834,7 +866,16 @@ def render_files():
     if any((row.get('combat_effect') or {}).get('version')==3 for row in original):
         frozen=json.loads((OUT/'techniques.json').read_text(encoding='utf-8'))
         prior=[row['original_definition'] for row in frozen['techniques']]
-        strip=lambda row:{k:v for k,v in row.items() if k not in {'combat_effect','description'}}
+        # Damage profiles were added after the original design. Verify them
+        # independently before comparing the frozen book definitions.
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from cultivation_life.combat_attributes import catalog_profile
+        for row in original:
+            base = {k: v for k, v in row.items() if k != 'damage_profile'}
+            if row.get('damage_profile') != catalog_profile(base):
+                raise ValueError(f"{row['id']} 的伤害属性与目录规则不符")
+        strip=lambda row:{k:v for k,v in row.items() if k not in {'combat_effect','description','damage_profile'}}
         if [strip(row) for row in original]!=[strip(row) for row in prior]:
             raise ValueError('固定目录基础定义已变化，须审阅设计，不能用已编译效果反向生成设计')
         original=prior;source=frozen['source']
@@ -852,9 +893,9 @@ def render_files():
     report = validate(document, original)
     if report["errors"]:
         raise ValueError(json.dumps(report["errors"][:20], ensure_ascii=False))
-    header = "# 全部4258部功法：描述与专属规则\n\n设计稿，不是已实装效果。完整口径与接口边界见[总说明](README.md)，机器可读版本见[JSON](techniques.json)。\n\n原目录顺序；每条均含完整描述、触发、代价、作用和成长。生效槽位及跨书限制留待后续。\n\n"
+    header = "# 功法目录与专属规则\n\n[总说明](README.md) · [原始数据](techniques.json) · [固定功法实战接入](../fixed-technique-combat.md)\n\n"
     rendered = [markdown_entry(e) for e in entries]
-    md = header + "\n".join(rendered)
+    md = header + READING_NOTES + "\n".join(rendered)
     # Full entries on individual lines keep the 4258-entry JSON below the
     # needless whitespace overhead of deeply indented repeated records.
     metadata = {k: v for k, v in document.items() if k != "techniques"}
@@ -867,8 +908,8 @@ def render_files():
     for start in range(0, len(entries), 250):
         stop = min(start + 250, len(entries))
         name = f"volumes/{start + 1:04d}-{stop:04d}.md"
-        prefix = f"# 功法设计 · {start + 1:04d}—{stop:04d}\n\n[总说明](../README.md) · [分册索引](../volumes.md)\n\n本册是完整设计目录的原样分段，不是额外功法。\n\n"
-        texts[name] = prefix + "\n".join(rendered[start:stop])
+        prefix = f"# 功法设计 · {start + 1:04d}—{stop:04d}\n\n[总说明](../README.md) · [分册索引](../volumes.md)\n\n本册按原目录序号编排。\n\n"
+        texts[name] = prefix + READING_NOTES + "\n".join(rendered[start:stop])
         index.append(f"| [第{start // 250 + 1}册]({name}) | {start + 1}—{stop} | {entries[start]['name']}—{entries[stop-1]['name']} |")
     texts["volumes.md"] = "\n".join(index) + "\n"
     report["artifact_sha256"] = {name: hashlib.sha256(value.encode("utf-8")).hexdigest() for name, value in texts.items()}

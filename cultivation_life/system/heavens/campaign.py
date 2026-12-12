@@ -273,7 +273,7 @@ def year_step(deps, game):
             ledger['refunded'] = DEFENSE_BUDGET-ledger['spent']
     builder = next(u for u in row['units'] if u['role'] == 'builder')
     if builder['phase'] == 'lost':
-        withdraw(row, '原阵师已无法履职，不补生施工人物')
+        withdraw(row, '阵师已无法继续施工')
         for key in ('target', 'reserve'):
             if row['materials'][key]['owner'] == 'carrier':
                 row['materials'][key]['owner'] = 'lost'

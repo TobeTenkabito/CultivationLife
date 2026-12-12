@@ -145,7 +145,7 @@ def resolve(game,row,case,decision,actor,*,spending_limit=None):
     kind,e=case['kind'],case['evidence']
     if decision=='submit':
         petitions.submit(row,case)
-        authority.log(game,row,'原案已具名呈交王庭；期限、原款和原任务保持。')
+        authority.log(game,row,'案件已署名呈交王庭，期限、款项和任务照旧。')
         return
     result='';status='resolved'
     if decision=='reject':status='rejected';result='王庭驳回本次请示，未扣款，原职责与期限继续。'
@@ -190,7 +190,7 @@ def command(game,row,payload):
         case=next((c for c in petitions.book(row).get('active',[]) if c['id']==identity),None)
         if not case or not local or 'player' not in (row['holder'],row['controller'],row['nominee']):
             raise ValueError('须由原任在原址交接原案')
-        finish(game,row,case,'withdraw','withdrawn','原任撤回原案；承诺与已耗款物保留履历。','player');return
+        finish(game,row,case,'withdraw','withdrawn','原任已撤案，承诺和支出仍可在履历中查阅。','player');return
     if not politics.enabled():raise ValueError('修罗DLC停用，仅可交接原案')
     case=petitions.find(row,identity,game.player.age)
     central=case['status']=='submitted' and case['kind'] in {'budget','tenure'}
@@ -212,7 +212,7 @@ def advance(game,row):
     book['last_tick']=now
     for case in list(petitions.book(row).get('active',[])):
         if now>=case['deadline']:
-            finish(game,row,case,'expire','expired','原案逾期归档，未自动付钱、续任或虚构交付。',case['actor'])
+            finish(game,row,case,'expire','expired','案件已逾期归档，待审事项到此终止。',case['actor'])
         elif case['kind']=='performance':
             job=agendas.record(game,row['id']).get('job')
             if not job or job['id']!=case['evidence']['target']:

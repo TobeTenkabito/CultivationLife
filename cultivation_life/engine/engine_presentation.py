@@ -74,7 +74,8 @@ def prepare_view(deps: ViewPreparationDependencies, game: GameState) -> dict[str
     player_data = public_player(game.player)
     from ..system.combat_loadout import player_attributes
     player_data["attribute_setup"] = player_attributes(game)
-    from ..system.trait_study import options, source_name
+    from ..system.trait_study import options, refinable_sources, source_name
+    player_data["refinable_sources"] = list(refinable_sources(game.player))
     player_data["trait_study"] = options(game, game.player)
     player_data["artifact_source_names"] = {s: source_name(game, game.player, s) for trait in player_data["traits"]
                                             for s in trait["sources"] if s.startswith("artifact:")}

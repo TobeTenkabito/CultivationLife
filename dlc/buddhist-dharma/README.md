@@ -1,6 +1,6 @@
 # 诸法无我：众生为镜 v1.2.1
 
-当前扩展版本 **1.2.3**，随本体 **3.18.0** 维护；仅支持存档结构13。实际版本与启用配置见[manifest.json](manifest.json)。
+扩展版本 **1.2.3**。启用设置见 [manifest.json](manifest.json)，存档沿用本体结构 13。
 
 独立佛修玩法包，无其他 DLC 依赖。人界、灵界及四个三级界面均可使用弘法、香火、愿力与加持。沿用侧栏「佛 / 弘法」和「愿力」，Windows 与 Android 共用规则。
 
@@ -44,4 +44,4 @@
 
 ## alpha.5 人物素材
 
-本包新增男女主角、男女通用 NPC 各一套，静态头像／立绘／缩略、36关键姿态和28组动作。资源和注册表均在本包 assets/visual，关闭包后不提供文件；无新玩法状态。配套本体 3.0.0-alpha.5，详见 [历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/alpha5-release.md)。
+本包新增男女主角、男女通用 NPC 各一套，静态头像／立绘／缩略、36关键姿态和28组动作。资源和注册表均在本包 assets/visual，关闭包后不提供文件；无新玩法状态。配套本体 3.0.0-alpha.5，详见 [发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/alpha5-release.md)。

@@ -269,6 +269,21 @@
         bg.drawImage(terrace,0,sourceHorizon,terrace.width,terrace.height-sourceHorizon,0,horizon,s.width,s.height-horizon);
       }else bg.drawImage(terrace,0,0,s.width,s.height);
     }
+    // Paint the sky before actors, domain layers and spell effects.
+    const moonlit=document.documentElement.dataset.pixelTheme==='dark';
+    if(moonlit){
+      bg.fillStyle='#0a225a7d';
+      bg.fillRect(0,0,s.width,s.height);
+    }
+    if(!s.multi&&!plan.battlefield){
+      const radius=Math.round(s.height*.092);
+      const cx=Math.round(s.width*.7),cy=Math.round(s.height*.18);
+      bg.fillStyle=moonlit?'#e1f8ffed':'#da5d40cd';
+      for(let y=-radius;y<=radius;y++){
+        const half=Math.round(Math.sqrt(radius*radius-y*y));
+        bg.fillRect(cx-half,cy+y,half*2,1);
+      }
+    }
     const ground=context(s.stage);
     if(state.domain){ground.fillStyle='#06192248';ground.fillRect(0,0,s.width,s.height);}
     for(const condition of plan.conditions){

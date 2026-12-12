@@ -42,15 +42,16 @@ def available_sources(game, owner):
     else:
         books = levels(owner)
         items = {read(owner, "combat_artifact_id")}
-        items.update(row.get("artifact_origin_id") or row["id"] for row in read(owner, "family_traits", {}).get("equipment", []) if row.get("id"))
+        from .npc_gear import family_equipment
+        items.update(row.get("artifact_origin_id") or row["id"] for row in family_equipment(owner) if row.get("id"))
 
     record = state(owner)
     result = {book: MASTERY[book] for book, level in books.items()
               if level == 9 and book in MASTERY and book not in record.get("mastery", {})}
     for book, level in books.items():
-        if (owner is game.player or book.startswith("NPC1T_")) and book not in record.get("mastery", {}) and book not in MASTERY:
+        if book not in record.get("mastery", {}) and book not in MASTERY:
             recipe = source_trait("technique", book)
-            if recipe and level >= recipe.threshold:
+            if recipe and level >= recipe.threshold and (owner is game.player or resolve(game, book)):
                 result[book] = recipe.key
     for item in sorted(items.intersection(ARTIFACT_TRAITS)):
         result["artifact:" + item] = ARTIFACT_TRAITS[item]
@@ -71,6 +72,23 @@ def options(game, owner):
         rows.append(dict(id=source, source=name, name=definition(key)[0], rarity=definition(key)[1],
                          effect=recipe.description if recipe else EFFECTS[key], allowed=allowed, replaces=replaced))
     return rows
+
+
+def refinable_sources(owner):
+    record = state(owner)
+    owned = record.get("owned", {})
+    return {source: key for source, key in record.get("mastery", {}).items()
+            if source not in owned.get(key, ()) and (key not in BODY_TRAITS or has_body(owner))}
+
+
+def refine(owner, source):
+    if not isinstance(source, str):
+        raise ValueError("重炼来源编号无效")
+    key = state(owner).get("mastery", {}).get(source)
+    if key in BODY_TRAITS and not has_body(owner):
+        raise ValueError("凝成此特质需要实际肉身")
+    if source not in refinable_sources(owner) or not mastery(owner, source):
+        raise ValueError("该来源未大成、已经凝成或与当前特质冲突")
 
 
 def study(game, owner, source):

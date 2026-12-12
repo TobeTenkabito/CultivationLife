@@ -111,10 +111,10 @@ def perform_guide(engine, game, action, expected, target_id=None):
         gain = info['practice_gain']
         if gain:
             engine._add_opportunity(p, gain)
-        summary = f'你试行一周天，获得 {gain} 点机缘。此次入门练习不推进岁月，也不自动突破。' if gain else '你观察运气方式；当前角色只演示操作，不改变修为或资质。'
+        summary = f'你运气一周天，获得 {gain} 点机缘。年份和境界保持原样。' if gain else '运气演示结束。你的修为和资质保持原样。'
     elif action == 'guide_treasure' and step == 'treasure':
         art = lesson_art(game)
-        summary = '探幽寻宝现为副本入口：探寻后入口固定，入境不耗岁月，退出后须间隔一个完整行动单位。此次引导只认识入口。'
+        summary = '你已找到“探幽寻宝”。正式探寻后，入口位置固定。入境不耗岁月，撤离后须等一个完整行动单位才能再次进入。'
         if art:
             state['guide_art'] = art.id
     elif action == 'guide_equip' and step == 'equip':
@@ -131,7 +131,7 @@ def perform_guide(engine, game, action, expected, target_id=None):
         from .tutorial_mentorship import mentor_action
         state['step'] = 6
         mentor_action(engine, game, {'guide_meet':'offer_mentor','guide_accept':'accept_mentor','guide_decline':'decline_mentor'}[action])
-        summary = f'你遇到{MENTOR["realm_label"]}的{MENTOR["name"]}，请在事件中亲自作出选择。' if action == 'guide_meet' else (f'{MENTOR["name"]}已收你为徒。' if action == 'guide_accept' else '你谢过师缘，日后仍可另寻师承。')
+        summary = f'你遇到{MENTOR["realm_label"]}的{MENTOR["name"]}，可在事件中选择拜师或谢绝。' if action == 'guide_meet' else (f'{MENTOR["name"]}已收你为徒。' if action == 'guide_accept' else '你谢过师缘，日后仍可另寻师承。')
     elif action == 'guide_join' and step == 'join':
         if target_id not in {s['id'] for s in info['admissions']}:
             raise ValueError('这座宗门当前不能通过教学引荐加入')

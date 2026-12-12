@@ -114,6 +114,8 @@ def _realign(game, world, guest, race):
     previous = minutes(game, world, guest['allegiance'])
     for key in ('places', 'grievances'):
         previous.get(key, {}).pop(identity, None)
+    if previous.get('counter') == identity:
+        previous.pop('counter')
     if guest['active']:
         game.sects[identity].allegiance_race = race
     else:

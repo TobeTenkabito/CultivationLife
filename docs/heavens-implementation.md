@@ -494,7 +494,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 修补守约使用[守约专项](../tests/test_heavens_mirror_pact.py)与[浏览器验收](../tests/browser_heavens_mirror_pact.py)：
 
-- **844 项相关回归全部通过**，日志 `build/heavens-pact-regression.log`；**486 项无 DLC 诸天测试通过**，日志 `build/heavens-pact-no-dlc.log`。两组均包含最终 31 项守约专项；相关范围为诸天、空间、世界迁移、人物交往／拘禁、内容、公共时间、模块依赖及 Debug 能力，不是全仓测试。
+- **844 项相关测试通过**，日志 `build/heavens-pact-regression.log`；**486 项无 DLC 诸天测试通过**，日志 `build/heavens-pact-no-dlc.log`。两组均包含最终 31 项守约专项；相关范围为诸天、空间、世界迁移、人物交往／拘禁、内容、公共时间、模块依赖及 Debug 能力。
 - 新增 31 项专项，包含真实三年与独立空间年度、零额外施法、唯一安装阵材及原记录、原核心保留、解除后真实两次战斗及镜储守恒、最后一年事件延迟交付与零补时续办、中途／最终年取消、死亡、任务历史截断后保留约定、旧档纯查询、关闭新生成、提交重试、三种保存失败和损坏状态拒绝。
 - 真 HTTP／Chromium 完成修补预览与取消、响应丢失后重试、取得原规律记录、退出后只读查约、重载与场内明确解除；守约时核心页只显示保留状态和查看约定的入口；解除预览可取消，解除后机关页禁用破解／隔断并保留强攻。六主题 × 1440／393 像素无横向溢出，无 JavaScript 错误，已检查实际桌面与手机截图；报告见 `build/heavens-pact-browser/`。
 - 原镜律三种解法、领取、重试及重访浏览器复验通过，日志 `build/heavens-pact-original-browser.log`；原独立导航、键盘切页、过时响应与本地征兆复验通过，日志 `build/heavens-pact-navigation-browser.log`。模块检查 **374 模块、2128 依赖边，无环、无违规**。未重跑全仓测试、完整 500 年性能对照、Android 原生容器或发行包验收。
@@ -503,7 +503,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 托管护持使用[护持专项](../tests/test_heavens_upkeep.py)与[浏览器验收](../tests/browser_heavens_upkeep.py)：
 
-- **813 项相关回归全部通过**，日志 `build/heavens-upkeep-regression.log`；**455 项无 DLC 诸天测试全部通过**，日志 `build/heavens-upkeep-no-dlc.log`。相关回归覆盖诸天、空间、世界迁移、人物交往／拘禁、内容、公共时间、模块依赖及 Debug 能力，不是全仓测试。
+- **813 项相关测试通过**，日志 `build/heavens-upkeep-regression.log`；**455 项无 DLC 诸天测试全部通过**，日志 `build/heavens-upkeep-no-dlc.log`。相关回归覆盖诸天、空间、世界迁移、人物交往／拘禁、内容、公共时间、模块依赖及 Debug 能力。
 - **36 项护持专项通过**，日志 `build/heavens-upkeep-focused.log`。覆盖四界真实外界年度完成、不新增人物、唯一阵材、按进度扣款、远程取消退款、同周期名额、空间冻结与客观到期、死亡、重复年度与命令、坏档拒绝、部署及完整行动保存失败回滚，以及四设施同年各自推进。
 - 真 HTTP／Chromium 完成四界实际部署、纯读预览取消、保存重载、普通休息推动完成及终止退款；轮回界设施另从镜律空间内查看并远程终止。六主题 × 1440／393 像素无横向溢出、无 JavaScript 错误，已检查实际桌面与手机截图；报告见 `build/heavens-upkeep-browser/`。
 - 原六主题独立导航、键盘切页、过时响应保护与本地征兆浏览器复验通过，日志 `build/heavens-upkeep-navigation-browser.log`。模块检查 **374 模块、2128 依赖边，无环、无违规**。本轮不代表全仓测试、完整 500 年性能对照、Android 原生容器或发行包验收。
@@ -512,7 +512,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 独立镜律发现使用[发现专项](../tests/test_heavens_mirror_discovery.py)与[浏览器验收](../tests/browser_heavens_mirror_discovery.py)：
 
-- **776 项相关回归通过**，日志 `build/heavens-mirror-discovery-regression.log`；**418 项无 DLC 诸天测试通过**，日志 `build/heavens-mirror-discovery-no-dlc.log`。覆盖诸天、空间、世界迁移、人物交往／拘禁、公共年度、内容、依赖及 Debug 能力，不是全仓测试。
+- **776 项相关回归通过**，日志 `build/heavens-mirror-discovery-regression.log`；**418 项无 DLC 诸天测试通过**，日志 `build/heavens-mirror-discovery-no-dlc.log`。覆盖诸天、空间、世界迁移、人物交往／拘禁、公共年度、内容、依赖及 Debug 能力。
 - 上述大回归使用新增专项初版 31 项；随后补严“未入场且未会面不能标为已知”的坏档检查，并将只在地面会面后的界面标签修正为“已知入口”。最终发现专项 **32 项**与镜律同勘、机关及原自主行为组成 **118 项重点回归**，默认与无 DLC 环境均通过，日志 `build/heavens-mirror-discovery-final.log`、`build/heavens-mirror-discovery-final-no-dlc.log`。包含四个最高界面远方玩家不提供容量、一次候选扫描、旧 RNG 不变、知情过滤、两种时钟、首次容量与重访／重试、旧档、死亡、关闭生成及生成／入场保存失败回滚。
 - 真 HTTP／Chromium 完成居民先发现并入场、玩家实际相遇、原交往界面改善关系、笔记交换、真实返乡、两年破解与唯一阵材领取；另验证地面会面后独立入口页的容量说明、切页与取消预览不写档。六主题 × 1440／393 像素无横向溢出、无 JavaScript 错误，已检查实际桌面与手机截图；报告见 `build/heavens-mirror-discovery-browser/`。
 - 原镜律三种解法、响应丢失重试与重访浏览器复验通过，日志 `build/heavens-mirror-discovery-original-browser.log`。模块检查 **373 模块、2123 依赖边，无环、无违规**；文档与差异检查通过。未重跑全仓测试、完整 500 年性能对照、Android 原生容器或发行包验收。
@@ -521,7 +521,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 双异象增量使用[镜律同勘专项](../tests/test_heavens_mirror_survey.py)与[镜律同勘浏览器验收](../tests/browser_heavens_mirror_survey.py)：
 
-- **745 项相关回归通过**，覆盖诸天、独立空间、世界迁移、人物交往与拘禁、公共时间、内容、模块依赖及 Debug 能力；日志 `build/heavens-mirror-survey-regression.log`，不是全仓测试。
+- **745 项相关回归通过**，覆盖诸天、独立空间、世界迁移、人物交往与拘禁、公共时间、内容、模块依赖及 Debug 能力；日志 `build/heavens-mirror-survey-regression.log`。
 - **387 项无 DLC 诸天测试通过**，日志 `build/heavens-mirror-survey-no-dlc.log`。新增 **24 项镜律同勘专项**覆盖真实身份与双时钟、目的地选择、未会面隐藏、交情限制、早退、死亡、受控续行、关闭生成、笔记不能跨异象替代、法力与唯一材料归属、旧自主记录保留、命令去重、保存失败回滚与坏档拒载。
 - 真 HTTP／Chromium 完成“既有镜律入口 → 居民自主到访 → 实际会面 → 原有人际交往 → 笔记交换 → 真实返乡 → 试探与两年破解”。六主题 × 1440／393 像素无横向溢出、无 JavaScript 错误；导航及预览不写档，刷新后笔记仍保留。已检查桌面和移动端截图，报告与图片见 `build/heavens-mirror-survey-browser/`。
 - 原镜律三种解法、响应丢失重试与重访，原因果遗址自主探访，以及独立导航／键盘／过时响应保护均通过浏览器复验，日志分别为 `build/heavens-mirror-survey-{original,ruins,navigation}-browser.log`。机关页与同勘页分别渲染，内外层面板 ID 与无障碍引用独立。
@@ -531,7 +531,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 自主探访使用[自主行为专项](../tests/test_heavens_autonomy.py)与[浏览器验收](../tests/browser_heavens_autonomy.py)：
 
-- **717 项相关回归通过**，覆盖诸天、独立空间、世界迁移、人物交往与拘禁、公共时间、内容、依赖及 Debug 能力；日志 `build/heavens-autonomy-regression.log`。**359 项无 DLC 诸天测试通过**，日志 `build/heavens-autonomy-no-dlc.log`；不是全仓测试。
+- **717 项相关回归通过**，覆盖诸天、独立空间、世界迁移、人物交往与拘禁、公共时间、内容、依赖及 Debug 能力；日志 `build/heavens-autonomy-regression.log`。**359 项无 DLC 诸天测试通过**，日志 `build/heavens-autonomy-no-dlc.log`。
 - 上述大回归之后补齐自主出发资格失效后的占用释放，并新增原目录居民经正式加载后仍保持同一身份与空间的验证。默认环境与无 DLC 环境的自主探访＋旧邀约专项各 **53 项通过**，包含 **29 项自主探访测试**；日志 `build/heavens-autonomy-final.log`、`build/heavens-autonomy-final-no-dlc.log`。覆盖稳定窗口、旧 RNG 不变、无候选与失败不重抽、空间／早期中断门禁、实际接触、好感权限、生死与占用、旧邀约兼容、坏档及保存失败回滚。保存失败用例进一步确认失败发生在自主决策之后，两种环境均定向复验通过。
 - 真 HTTP／Chromium 完成“未接触行程隐藏 → 入场相遇 → 跳往原有交往页并真实改善关系 → 交换笔记 → 原路退出 → 三年读取唯一阵材”。六主题 × 1440／393 像素无横向溢出或 JavaScript 错误；导航与预览不写档，刷新后知识仍保留。已检查截图，报告与图片见 `build/heavens-autonomy-browser/`。
 - 旧邀约流程与独立导航／键盘／过时响应保护浏览器回归通过，日志 `build/heavens-autonomy-{survey,navigation}-browser.log`。模块检查 **373 模块、2118 依赖边，无环、无违规**；文档检查通过。未重新执行全仓测试、完整 500 年性能对照、Android 原生容器或发行包验收。
@@ -550,7 +550,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 居民迁居使用[迁居专项](../tests/test_heavens_migration.py)及[迁居浏览器验收](../tests/browser_heavens_migration.py)：
 
-- **625 项相关回归通过**，日志 `build/heavens-migration-regression.log`；覆盖诸天、世界迁移、NPC 交往与拘禁、公共时间、战争名册、内容、依赖和 Debug 能力，不是全仓测试。新增 **30 项迁居专项**包括四界真实居民通行／安置、普通人物与原访学者身份区分、目的地交往、名额与人物占用、路线许可、当地安置不依赖已关闭通道、取消退款、被俘续行、真实寿尽先于抵达／安置、独立空间冻结、关闭生成、同年／命令去重、坏档拒载和登记／抵达保存失败回滚。
+- **625 项相关回归通过**，日志 `build/heavens-migration-regression.log`；覆盖诸天、世界迁移、NPC 交往与拘禁、公共时间、战争名册、内容、依赖和 Debug 能力。新增 **30 项迁居专项**包括四界真实居民通行／安置、普通人物与原访学者身份区分、目的地交往、名额与人物占用、路线许可、当地安置不依赖已关闭通道、取消退款、被俘续行、真实寿尽先于抵达／安置、独立空间冻结、关闭生成、同年／命令去重、坏档拒载和登记／抵达保存失败回滚。
 - **310 项无 DLC 诸天测试通过**，日志 `build/heavens-migration-no-dlc.log`。新迁居、原回访、运材、个人访学及异象均不依赖 DLC。
 - 真 HTTP／Chromium 完成四条居民迁居路线，包含从出发地办理、玩家留在接引地办理，以及在实际安置地点通过正式人物交往入口交流。重载后从“行程 → 迁居”目录恢复详情；六主题 × 1440／393 像素无横向溢出或 JavaScript 错误，导航纯读不写档。已检查截图，报告与图片见 `build/heavens-migration-browser/`。
 - 原独立导航／键盘／过时响应保护浏览器复验通过，日志 `build/heavens-migration-navigation-browser.log`。模块依赖检查 **370 模块、2098 依赖边，无环、无违规**；文档检查通过。未重跑全仓测试、完整 500 年性能对照或 Android 原生容器，未重建发行包。
@@ -559,7 +559,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 本轮运材使用[运材专项](../tests/test_heavens_freight.py)及[运材浏览器验收](../tests/browser_heavens_freight.py)：
 
-- **595 项相关回归通过**，包含诸天、世界迁移、NPC 交往与拘禁、公共时间、战争名册、内容、依赖和 Debug 能力，日志 `build/heavens-freight-regression.log`；不是全仓测试。新增 **26 项运材专项**覆盖四界真实人货往返、项目经费与报酬守恒、取消托存及原实例取回、人物占用、被俘续行、真实寿尽先于交货、路线关闭、独立空间冻结、关闭生成、重复年回调／命令、坏档拒载及登记／交货保存失败回滚。
+- **595 项相关回归通过**，包含诸天、世界迁移、NPC 交往与拘禁、公共时间、战争名册、内容、依赖和 Debug 能力，日志 `build/heavens-freight-regression.log`。新增 **26 项运材专项**覆盖四界真实人货往返、项目经费与报酬守恒、取消托存及原实例取回、人物占用、被俘续行、真实寿尽先于交货、路线关闭、独立空间冻结、关闭生成、重复年回调／命令、坏档拒载及登记／交货保存失败回滚。
 - **280 项无 DLC 诸天测试通过**，日志 `build/heavens-freight-no-dlc.log`。原回访、运材、个人访学、低阶征兆及两个异象均由本体提供。
 - 初轮发现新动作遗漏回执白名单，已修复；随后 20 项通过、1 项去重测试错误地在年度中间调用完整存档序列化失败，改为比较内存事实。上述 595 项及 280 项是这些修复和新增边界测试后的结果。
 - 真 HTTP／Chromium 完成四条路线的委托、真实交货、原人返乡及领取报酬；重载后由“行程 → 货运”目录恢复。六主题 × 1440／393 像素无横向溢出或 JavaScript 错误，导航纯读不写档。报告与截图见 `build/heavens-freight-browser/`，已检查截图。原同道四界回访及导航／键盘／过时响应保护浏览器复验通过，日志 `build/heavens-freight-{missions,navigation}-browser.log`。
@@ -569,7 +569,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 本轮 NPC 回访使用[同道专项](../tests/test_heavens_missions.py)及[同道浏览器验收](../tests/browser_heavens_missions.py)：
 
-- **589 项相关回归通过**，包括诸天、空间、跨界计划、NPC 交往与拘禁、公共时间、战争名册、内容和 Debug 能力，日志 `build/heavens-missions-regression.log`；不是全仓测试。新增同道专项当时为 30 项，覆盖四界原人物往返、正常成长、项目资金守恒、提前返乡、被俘释放、寿尽先于抵达、路线暂停、通道互斥、独立空间冻结、重复提交、重复年回调和保存失败回滚。
+- **589 项相关回归通过**，包括诸天、空间、跨界计划、NPC 交往与拘禁、公共时间、战争名册、内容和 Debug 能力，日志 `build/heavens-missions-regression.log`。新增同道专项当时为 30 项，覆盖四界原人物往返、正常成长、项目资金守恒、提前返乡、被俘释放、寿尽先于抵达、路线暂停、通道互斥、独立空间冻结、重复提交、重复年回调和保存失败回滚。
 - **250 项无 DLC 诸天测试通过**，日志 `build/heavens-missions-no-dlc.log`。NPC 回访、个人访学与两个异象均由本体提供。
 - NPC 年度纪要日期对齐后，NPC 回访／M1／四界联系 **85 项定向测试通过**，日志 `build/heavens-missions-final.log`。最后另补路线来源、目的地、模式和命名研究人员许可的四项异常输入测试，同道专项最终 **34 项通过**，记录见 `build/heavens-missions-contract-final.log`。
 - 真 HTTP／Chromium 完成四位合作人物的实际往返，在接待地点通过正式 `npc-contact` 入口增进交往；重载后由“行程 → 同道”目录恢复详情。六主题 × 1440／393 像素无横向溢出或 JavaScript 错误，切页与预览不写档。截图与报告见 `build/heavens-missions-browser/`，已检查实际截图。
@@ -589,7 +589,7 @@ E1＋E2 的额外收益为合法普通修炼原收益的 10%，累计上限 2% B
 
 本地征兆与导航重构使用[征兆专项](../tests/test_heavens_omens.py)及[导航浏览器验收](../tests/browser_heavens_navigation.py)：
 
-- **412 项相关回归全部通过**，包含新增 **35 项征兆专项**，日志 `build/heavens-omens-regression.log`。覆盖真实境界概率、完整百年窗口、无候选／满容量不抽、冷却、消退、未见不可求证、知识持久化、低阶入场阻止、事件暂停、死亡不发认识、回执重试与保存失败回滚；这不是全仓测试。
+- **412 项相关测试通过**，包含新增 **35 项征兆专项**，日志 `build/heavens-omens-regression.log`。覆盖真实境界概率、完整百年窗口、无候选／满容量不抽、冷却、消退、未见不可求证、知识持久化、低阶入场阻止、事件暂停、死亡不发认识、回执重试与保存失败回滚；这不是全仓测试。
 - **193 项无 DLC 诸天测试全部通过**，日志 `build/heavens-omens-no-dlc.log`。四界、两个异象及新增本地征兆均不依赖 DLC。
 - 六主题 × 1440／393 像素下，验证四个独立页面、当前对象详情、键盘切页、过时查询响应隔离、刷新恢复、纯导航不写档及移动端工具栏避让；无 JavaScript 错误或横向溢出。截图、报告见 `build/heavens-navigation-browser/`。
 - 原 M1 的响应丢失重试／修订过期恢复、四界各地体察与合作后续、镜律三种解法、遗址读取／替换／真实强攻／归还／抹迹均已适配新导航并通过真实 HTTP 浏览器流程。日志为 `build/heavens-navigation-{m1,worlds,mirror,ruins}-browser.log`。遗址归还、继续调查和后续战斗流程另外使用 393 像素窄屏实际点击。

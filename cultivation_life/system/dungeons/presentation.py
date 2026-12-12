@@ -5,7 +5,9 @@ from ...content_registry import source_trait_note
 from ...cultivation_coordinates import rank_for
 from .generation import config
 from .runtime import require_actor
-from .people import power, opposition, team_reason
+from .people import available, power, opposition, team_reason
+from ...relationship_records import find_person
+from ..npc_concealment import concealed_power, concealed_rank
 
 QUALITY_NAMES={'ordinary':'普通','rare':'稀有','epic':'史诗','legendary':'传奇'}
 STATES={'contact':'请求同行','invited':'已发来邀请','joined':'同行中','left':'已离队',
@@ -36,10 +38,32 @@ def public_logs(rows,site=None):
     return result
 
 
+def _observed_strength(game, site, role):
+    """Keep private encounter decisions separate from the player's comparison bars."""
+    if not available(game, site, role):
+        return None
+    owner = find_person(game, role['npc_id']) if role['npc_id'] else None
+    if owner:
+        from ..npc_strength import power as npc_power
+        realm, layer = owner.realm_index, owner.layer
+        strength = npc_power(copy.copy(owner))
+    else:
+        realm, layer = role['realm'], role['layer']
+        strength = power(game, role)
+        owner = dict(id=role['id'], name=role['name'], realm_index=realm, layer=layer)
+    shown = concealed_rank(owner)
+    if shown and game.player.divine_sense_rank < rank_for(realm, layer):
+        realm, layer = shown
+        strength = concealed_power(owner, shown, strength)
+    return realm, layer, strength
+
+
 def person(game,site,role):
     clues=role['clues']; seen=len(clues);observed=role['ledger'].get('observed',{})
-    ratio=power(game,role)/max(1,combat_power(game.player))
-    gap=rank_for(role['realm'],role['layer'])-rank_for(game.player.realm_index,game.player.layer)
+    observation = _observed_strength(game, site, role)
+    realm, layer, strength = observation or (0, 1, 0)
+    ratio=strength/max(1,combat_power(game.player))
+    gap=rank_for(realm,layer)-rank_for(game.player.realm_index,game.player.layer)
     # Behaviour observations are deliberately not the solver's intention/desire.
     # A bar without sufficient evidence is unknown, never an exact hidden score.
     bars=[dict(label='境界差距',value=gap,min=min(-36,gap),max=max(36,gap),display=f'{gap:+d}阶',source='接触时所显修为'),
@@ -75,24 +99,28 @@ def person(game,site,role):
             min=0,max=100,display=f"{e['low']}–{e['high']} / 100" if e else '尚无针对此物的线索',
             source=f"第 {e['step']} 处：{e['text']}" if e else '未观察到相关行为'))
     contract=site.get('expedition',{}).get('contracts',{}).get(role['id'])
-    can_trade=bool(site.get('expedition') and role['id'] in site['party'] and not site['pending'])
-    support=[r for r in opposition(game,site,role) if r['known']]
+    if not observation:
+        for bar in bars[:2]:
+            bar.update(value=None, display='未探明', source='此人已不在场')
+    can_trade=bool(observation and site.get('expedition') and role['id'] in site['party'] and not site['pending'])
+    support = [observation] if observation else []
+    if observation:
+        support.extend(_observed_strength(game, site, r) for r in opposition(game,site,role)[1:] if r['known'])
     from .encounters import can_slay
-    from ...relationship_records import find_person
     from ..npc_trait_view import known_profile
-    owner = find_person(game, role['npc_id']) if role.get('npc_id') else None
+    owner = find_person(game, role['npc_id']) if observation and role.get('npc_id') else None
     profile = known_profile(game, owner)
     return dict(id=role['id'],name=role['name'],sect=role['sect_name'],
         traits=profile['traits'],known_profile=profile,
-        realm=REALMS[role['realm']]+f" {role['layer']} 层",status=STATES[role['state']],state=role['state'],
+        realm=f"{REALMS[realm]} {layer} 层" if observation else '修为未明',status=STATES[role['state']],state=role['state'],
         story=role['story'],clues=copy.deepcopy(clues[-5:]),bars=bars,treasure_bars=treasure_bars,
-        comparison=dict(rank=rank_for(role['realm'],role['layer']),power=round(power(game,role))),
-        squad=dict(count=len(support),power=round(sum(power(game,r) for r in support)),
-            rank=max((rank_for(r['realm'],r['layer']) for r in support),default=rank_for(role['realm'],role['layer']))) if len(support)>1 else None,
+        comparison=dict(rank=rank_for(realm,layer),power=round(strength)) if observation else None,
+        squad=dict(count=len(support),power=round(sum(s[2] for s in support)),
+            rank=max(rank_for(r,l) for r,l,_ in support)) if len(support)>1 else None,
         representative=bool(role['ledger'].get('representative')),
         contract=copy.deepcopy(contract),can_trade=can_trade,can_slay=can_slay(game,site,role),
         can_deliver=can_trade and any(i.quantity>0 and 'dungeon_restorative' in i.tags for i in game.player.inventory),
-        exposed=role['revealed'],can_pact=role['id'] in site['party'] and role['id'] not in site['agreements'] and not site['pending'])
+        exposed=role['revealed'],can_pact=bool(observation and role['id'] in site['party'] and role['id'] not in site['agreements'] and not site['pending']))
 
 
 def public(game,maps):

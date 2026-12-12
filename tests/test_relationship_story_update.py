@@ -97,7 +97,12 @@ class RelationshipStoryUpdateTests(unittest.TestCase):
         ranking = result["spirit_ranking"]
         self.assertTrue(ranking["available"])
         self.assertEqual(len(ranking["entries"]), 20)
-        self.assertGreaterEqual(sum(entry["realm_index"] == 8 for entry in ranking["entries"]), 17)
+        game = self.engine.store.load(result["id"])
+        game.player.divine_sense_rank = 99
+        revealed = self.engine.present(game)["spirit_ranking"]
+        self.assertEqual([r["id"] for r in ranking["entries"]], [r["id"] for r in revealed["entries"]])
+        self.assertEqual(ranking["player_rank"], revealed["player_rank"])
+        self.assertGreaterEqual(sum(entry["realm_index"] == 8 for entry in revealed["entries"]), 17)
         self.assertIsInstance(ranking["player_rank"], int)
         self.assertEqual(sum(entry["is_player"] for entry in ranking["entries"]), int(ranking["on_board"]))
 

@@ -5,7 +5,7 @@ from ...system.intrigue.custody import is_imprisoned
 from ...system.npc_social import social_hint
 from ...spatial_people import contact_blocked
 from ...system.npc_contacts import availability, relation_kind
-from ...system.npc_whereabouts import letter_reason
+from ...system.npc_whereabouts import bounty_eligible, cached_person, letter_reason
 from ...system.npc_promises import projection as promise_projection
 from typing import Any
 from ...content_registry import (
@@ -69,32 +69,36 @@ def _public_family(deps: FactionViewDependencies, game: GameState) -> dict[str, 
 
 
 def _public_governance(deps: FactionViewDependencies, game: GameState) -> dict[str, Any]:
+    from ...person_assignments import assignment_index
+    assigned = assignment_index(game)
     candidates: dict[str, dict[str, Any]] = {}
+
+    def include(npc, source):
+        if npc.id in candidates or not bounty_eligible(game, npc, assignments=assigned):
+            return
+        seen = deps._npc_cultivation_perception(game, copy.copy(npc))
+        candidates[npc.id] = dict(id=npc.id, name=npc.name, realm_name=seen["realm_name"],
+                                  source=source, combat_power=round(seen["display_power"], 1))
+
     for npc in [*game.world_npcs.values(), *game.notable_npcs.values()]:
-        if npc.alive and npc.world == game.player.world:
-            candidates[npc.id] = {
-                "id":npc.id,"name":npc.name,"realm_name":deps._npc_realm_name(npc),
-                "source":"固定人物" if npc.id in game.world_npcs else "留名人物",
-                "combat_power":round(deps._npc_power(npc),1),
-            }
+        include(npc, "固定人物" if npc.id in game.world_npcs else "留名人物")
     for row in game.encounter_npc_cache:
-        raw = row.get("npc", {})
-        if raw.get("alive", True) and raw.get("world") == game.player.world:
-            npc = SectNpc.from_dict(raw)
-            candidates[npc.id] = {
-                "id":npc.id,"name":npc.name,"realm_name":deps._npc_realm_name(npc),
-                "source":"路人缓存池", "combat_power":round(deps._npc_power(npc) if npc.loadout_version or
-                                                       "combat_power" not in row else float(row["combat_power"]), 1),
-            }
+        npc = cached_person(game, row)
+        if npc is not None:
+            include(npc, "曾经偶遇")
     race_voice = deps._has_race_voice(game)
     sect_voice = deps._has_sect_voice(game)
     family_voice = deps._has_family_voice(game)
     authorities = deps._available_bounty_authorities(game)
+    bounties = copy.deepcopy(game.player_bounties)
+    for order in bounties:
+        if order.get("status") == "active":
+            order["target_power"] = candidates.get(order.get("target_id"), {}).get("combat_power")
     return {
         "race_voice":race_voice,"sect_voice":sect_voice,"family_voice":family_voice,
         "can_issue_bounty":bool(authorities), "bounty_authorities":authorities,
         "bounty_candidates":sorted(candidates.values(),key=lambda row:(-row["combat_power"],row["name"])),
-        "bounties":copy.deepcopy(game.player_bounties),
+        "bounties":bounties,
         "diplomacy_statuses":{
             "war":"宣战","alliance":"结盟","truce":"停战","neutral":"恢复中立","vassal":"确立依附",
         },

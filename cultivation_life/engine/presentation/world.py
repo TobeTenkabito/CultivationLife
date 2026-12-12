@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from ...race_diplomacy import relations_for
 
-from ...npc_custody import is_free
 from ...system.intrigue.custody import is_imprisoned
 
 from ...system.monster_identity import identity
@@ -11,7 +10,7 @@ from ...system.path_modifiers import modifier
 from ...system.npc_social import social_hint
 from ...spatial_people import contact_blocked
 from ...system.npc_contacts import availability, relation_kind
-from ...system.npc_whereabouts import letter_reason
+from ...system.npc_whereabouts import cached_person, letter_reason
 from ...system.race_faction_directory import local_sects
 from ...system import race_council
 from ...system.npc_promises import projection as promise_projection
@@ -48,9 +47,8 @@ def _public_world_npcs(deps: WorldViewDependencies, game: GameState) -> list[dic
         if npc and npc.world == game.player.world:
             world_people.setdefault(npc.id, npc)
     for cached in game.encounter_npc_cache:
-        saved = cached.get("npc")
-        if isinstance(saved, dict):
-            npc = SectNpc.from_dict(saved)
+        npc = cached_person(game, cached)
+        if npc is not None:
             world_people.setdefault(npc.id, npc)
     from ...spatial_people import people, instance_of
     if game.player.world in {'lost', 'rift'}:
@@ -182,64 +180,25 @@ def _public_spirit_ranking(deps: WorldViewDependencies, game: GameState) -> dict
     ranking_world = game.player.world
     if not deps._world_supports(ranking_world, "ranking"):
         return {"available": False, "entries": [], "player_rank": None}
-    rows: list[dict[str, Any]] = []
-    npcs = [
-        *game.world_npcs.values(),
-        *game.notable_npcs.values(),
-        *(npc for sect in game.sects.values() if sect.world == ranking_world for npc in sect.npcs),
-    ]
-    seen_ids: set[str] = set()
-    for npc in npcs:
-        if not npc.alive or npc.world != ranking_world or npc.id in seen_ids:
-            continue
-        seen_ids.add(npc.id)
-        rows.append({
-            "id": npc.id, "name": npc.name, "title": npc.title,
-            "realm_index": npc.realm_index, "layer": npc.layer,
-            "realm_name": deps._npc_realm_name(npc), "race": npc.race,
-            "race_name": RACE_DEFINITIONS.get(npc.race, {"name": npc.race})["name"],
-            "combat_power": deps._npc_power(npc), "is_player": False,
-        })
-    companion = game.player.dao_companion
-    if companion and is_free(companion) and companion.get("world") == ranking_world and companion.get("id") not in seen_ids:
-        rows.append({
-            "id": companion["id"], "name": companion["name"], "title": "玩家道侣",
-            "realm_index": int(companion["realm_index"]), "layer": int(companion["layer"]),
-            "realm_name": str(companion.get("realm_name", "修为未明")), "race": companion.get("race", "human"),
-            "race_name": RACE_DEFINITIONS.get(companion.get("race", "human"), {"name": "种族未明"})["name"],
-            "combat_power": deps._relationship_combat_power(companion), "is_player": False,
-        })
-        seen_ids.add(str(companion["id"]))
-    for friend in game.player.dao_friends:
-        if not is_free(friend) or friend.get("world") != ranking_world or friend.get("id") in seen_ids:
-            continue
-        seen_ids.add(str(friend["id"]))
-        shell = SectNpc(
-            str(friend["id"]), str(friend.get("name", "无名道友")), "玩家道友",
-            int(friend.get("realm_index", 0)), int(friend.get("layer", 1)),
-            int(friend.get("age", 1)), friend.get("lifespan"),
-        )
-        rows.append({
-            "id": friend["id"], "name": friend.get("name", "无名道友"), "title": "玩家道友",
-            "realm_index": int(friend.get("realm_index", 0)), "layer": int(friend.get("layer", 1)),
-            "realm_name": deps._npc_realm_name(shell), "race": friend.get("race", "human"),
-            "race_name": RACE_DEFINITIONS.get(friend.get("race", "human"), {"name": "种族未明"})["name"],
-            "combat_power": deps._relationship_combat_power(friend), "is_player": False,
-        })
-    player_shell = SectNpc(
-        "player", game.player.name, "", game.player.realm_index, game.player.layer,
-        current_body_age(game.player), game.player.lifespan,
-    )
-    rows.append({
-        "id": f"player:{game.id}", "name": game.player.name, "title": "玩家",
-        "realm_index": game.player.realm_index, "layer": game.player.layer,
-        "realm_name": deps._npc_realm_name(player_shell), "race": game.player.race,
-        "race_name": RACE_DEFINITIONS.get(game.player.race, {"name": game.player.race})["name"],
-        "combat_power": deps._player_intrinsic_combat_power(game.player), "is_player": True,
-    })
-    rows.sort(key=lambda entry: (-entry["combat_power"], -entry["realm_index"], -entry["layer"], entry["name"]))
-    player_rank = next(index for index, entry in enumerate(rows, 1) if entry["is_player"])
-    entries = [{**entry, "rank": index} for index, entry in enumerate(rows[:20], 1)]
+    from ..world.ranking import contenders
+    ranked = sorted(contenders(deps, game, ranking_world), key=lambda row: row[0])
+    player_rank = next(i for i, (_, person, _) in enumerate(ranked, 1) if person is game.player)
+    entries = []
+    for index, (key, person, title) in enumerate(ranked[:20], 1):
+        player = person is game.player
+        if player:
+            shell = SectNpc("player", person.name, "", person.realm_index, person.layer,
+                            current_body_age(person), person.lifespan)
+            shown = dict(realm_index=person.realm_index, layer=person.layer, realm_name=deps._npc_realm_name(shell))
+        else:
+            shown = deps._npc_cultivation_perception(game, copy.copy(person))
+        entries.append(dict(
+            id=f"player:{game.id}" if player else person.id, name=person.name, title=title, rank=index,
+            realm_index=shown["realm_index"], layer=shown["layer"], realm_name=shown["realm_name"],
+            race=person.race, race_name=RACE_DEFINITIONS.get(person.race, {"name": person.race})["name"],
+            combat_power=shown["display_power"] if shown.get("concealed") and not shown["revealed"] else -key[0],
+            is_player=player,
+        ))
     world_name = WORLD_SYSTEMS["world_names"].get(ranking_world, ranking_world)
     return {
         "available": True, "entries": entries, "player_rank": player_rank, "on_board": player_rank <= 20,
@@ -319,7 +278,8 @@ def _public_race_system(deps: WorldViewDependencies, game: GameState) -> dict[st
             "recent_events": recent_events,
             "supported_factions": supported_factions,
             "council": {"recent": record.get('recent', []), "expires": record.get('awarded', -10) + 10,
-                        "counter": record.get('counter') if race_council.ready(record, 'amend', game.player.age) else None,
+                        "counter": record.get('counter') if race_council.ready(record, 'amend', game.player.age)
+                                   and directory.get(record.get('counter'), {}).get('allegiance') == race_id else None,
                         "next": {m: race_council.next_session(record, m) for m in race_council.MOTIONS}},
         }
     alliances = []

@@ -372,8 +372,8 @@ def _player_intrinsic_combat_power(deps: DemonicCombatDependencies, player: Play
     return round(combat_power(player) + deps._puppet_intrinsic_contribution(player), 1)
 
 
-def _player_battle_power(deps: DemonicCombatDependencies, game: GameState) -> float:
-    companions = [entry["combat_power"] for entry in deps._public_party(game)]
+def _player_battle_power(deps: DemonicCombatDependencies, game: GameState, *, party=None) -> float:
+    companions = [entry["combat_power"] for entry in (deps._public_party(game) if party is None else party)]
     members = sorted([*companions, *deps._living_puppet_party_powers(game.player, game)], reverse=True)
     return party_combat_power(deps._player_intrinsic_combat_power(game.player), members)
 

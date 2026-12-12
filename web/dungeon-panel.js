@@ -138,11 +138,12 @@
       heading.append(scene.querySelector('h3'),retreat);
       scene.prepend(heading);scene.append(actions);left.append(scene);
       const team=box('同行名册');teamPane=team;team.classList.add('dungeon-team');
-      if(session.people.length){
+      const comparable=session.people.filter(p=>p.comparison);
+      if(comparable.length){
         const compare=el('details',undefined,'dungeon-compare'),a=el('select'),b=el('select'),values=el('div');compare.append(el('summary','双方交锋对照'));
 
         a.setAttribute('aria-label','对照一方');b.setAttribute('aria-label','对照另一方');
-        const choices=[{id:'player',name:'你',comparison:session.player_comparison},...session.people,
+        const choices=[{id:'player',name:'你',comparison:session.player_comparison},...comparable,
           ...session.people.filter(p=>p.squad).map(p=>({id:'squad:'+p.id,name:p.name+'一方（已见 '+p.squad.count+' 人）',comparison:p.squad}))];
         [a,b].forEach(select=>choices.forEach(p=>{const o=el('option',p.name);o.value=p.id;select.append(o);}));b.selectedIndex=1;
         function drawComparison(){const x=choices.find(p=>p.id===a.value),y=choices.find(p=>p.id===b.value);values.replaceChildren();const gap=x.comparison.rank-y.comparison.rank,ratio=x.comparison.power/Math.max(1,y.comparison.power);values.append(metric({label:'显露境界差距',value:gap,min:Math.min(-36,gap),max:Math.max(36,gap),display:`${gap>=0?'+':''}${gap} 阶`,source:`${x.name} 对 ${y.name}`}),metric({label:'战力估计',value:Math.round(ratio*100),min:0,max:Math.max(200,Math.round(ratio*100)),display:`约 ${(ratio<.1?ratio.toPrecision(2):ratio.toFixed(1))} 倍`,source:'来自交锋表现与外显气息'}));

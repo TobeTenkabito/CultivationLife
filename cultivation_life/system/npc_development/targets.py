@@ -8,11 +8,12 @@ from ..combat.actor_state import read, _write
 from ..cultivation_guard import cultivation_blocked
 from ...cultivation_coordinates import rank_for
 from ..spatial_capabilities import site_key
+from ..npc_concealment import concealed_rank
 
 
 def unrevealed(game,target):
     person=target.person if target.person is not None else target.owner
-    return bool(target.kind=='npc' and read(person,'concealed_realm_index') is not None
+    return bool(target.kind=='npc' and concealed_rank(person) is not None
                 and game.player.divine_sense_rank<rank_for(read(person,'realm_index',0),read(person,'layer',1)))
 
 def location(game,target):

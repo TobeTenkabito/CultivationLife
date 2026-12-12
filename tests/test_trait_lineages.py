@@ -143,6 +143,27 @@ def test_npc_only_uses_actual_equipment_and_contacts():
         service.configure_trait(game, "npc", npc.id, "study", "artifact:green_bamboo_sword")
 
 
+@pytest.mark.parametrize("as_dict", [False, True])
+def test_wandering_soul_cannot_reforge_body_traits(as_dict):
+    player = game_with_player().player
+    source = "light:kan"
+    assert traits.mastery(player, source)
+    traits.wash(player, "fish_scales")
+    player.spirit_state = {"mode": "wandering"}
+    owner = vars(player) if as_dict else player
+    before = copy.deepcopy(player.trait_state)
+    assert source not in trait_study.refinable_sources(owner)
+    with pytest.raises(ValueError, match="肉身"):
+        trait_study.refine(owner, source)
+    assert player.trait_state == before
+    player.spirit_state.clear()
+    assert source in trait_study.refinable_sources(owner)
+    trait_study.refine(owner, source)
+    assert traits.active(owner)["fish_scales"] == [source]
+    with pytest.raises(ValueError):
+        trait_study.refine(owner, source)
+
+
 def test_old_mastery_claim_conflicts_and_stale_inventory_are_rechecked():
     game = game_with_player()
     p = game.player
@@ -171,6 +192,7 @@ def test_old_mastery_claim_conflicts_and_stale_inventory_are_rechecked():
 
 
 def test_concealment_also_applies_before_first_roster_visit():
+    from cultivation_life.system.npc_development import presentation
     from cultivation_life.system.npc_trait_view import visible_traits
     game = game_with_player()
     game.player.location_id = "local"
@@ -181,6 +203,8 @@ def test_concealment_also_applies_before_first_roster_visit():
     game.player.divine_sense_rank = 0
     assert visible_traits(game, npc) is None
     assert npc.concealed_realm_index is None
+    row, = presentation.public(game)["targets"]
+    assert "realm_name" not in row and not row["quotes"] and not row["portrait"]
     with pytest.raises(ValueError, match="尚未探明"):
         service.configure_trait(game, "npc", npc.id, "study", "artifact:soul_lamp")
     assert not traits.active(npc)
@@ -206,6 +230,10 @@ def test_npc_trait_visibility_follows_current_person_across_views(tmp_path):
         rows = [next(row for row in group if row["id"] == npc.id) for group in
                 (data["world_npcs"], data["player"]["disciples"], data["family"]["offspring"],
                  data["mentorship"]["disciples"])]
+        if npc.world == game.player.world:
+            candidate = next(r for r in data["governance"]["bounty_candidates"] if r["id"] == npc.id)
+            assert candidate["realm_name"] == rows[0]["realm_name"]
+            assert candidate["combat_power"] == pytest.approx(rows[0]["combat_power"], abs=.1)
         for row in [*rows, rows[-1]["portrait"]]:
             assert row.get("traits") == expected
             assert "trait_state" not in row

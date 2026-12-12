@@ -18,7 +18,7 @@ def blocked_reason(game):
     if game.pending_event or game.active_trial or p.imprisonment or p.ghost_captor or (game.guixu_state.get('player_session') or {}).get('trapped'):
         return '请先处理眼前的事件、试炼或困境，再赴师缘。'
     if has_living_master(p):
-        return '你已有在世的师父；本课不会替换现有师承。'
+        return '你已有师父，本步保留原有师承。'
     if max(p.realm_index, int((p.sealed_cultivation or {}).get('realm_index', 0))) >= MENTOR['realm_index']:
         return '这份结丹师缘留给尚未结丹的新手；你仍可阅读这一课。'
     if WORLD_SYSTEMS['world_profiles'].get(p.world, {}).get('tier', 1) != 1:

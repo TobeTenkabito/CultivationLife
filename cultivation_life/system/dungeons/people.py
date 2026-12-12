@@ -16,15 +16,21 @@ def team_reason(game,role):
     return '' if close_realms(game.player.realm_index,realm) else '同行修士的修为须与你相差至多一个大境界'
 
 
+def _present(game, npc, world, location, *, assignments=None):
+    from ...npc_custody import is_free
+    from ...spatial_people import accessible
+    from ...person_assignments import research_assignment
+    return bool(npc and is_free(npc) and not npc.custody
+                and (npc.world, npc.location_id) == (world, location)
+                and npc.id not in game.intrigue_state.get('npc_prisons', {})
+                and not (research_assignment(game, npc.id) if assignments is None else assignments.get(npc.id))
+                and accessible(game, npc, assignments=assignments))
+
+
 def available(game, site, role):
     if not role['npc_id']:
         return True
-    from ...npc_custody import is_free
-    from ...person_assignments import deployment_assignment, research_assignment
-    npc = find_person(game, role['npc_id'])
-    return bool(npc and npc.alive and is_free(npc)
-                and (npc.world, npc.location_id) == (site['world'], site['location_id'])
-                and not deployment_assignment(game, npc.id) and not research_assignment(game, npc.id))
+    return _present(game, find_person(game, role['npc_id']), site['world'], site['location_id'])
 
 
 def materialize(game, site, role):
@@ -72,8 +78,10 @@ def gratitude(game,role,amount):
 
 
 def candidates(game):
-    from ...person_assignments import require_unassigned
-    from ...npc_custody import is_free
+    if game.dungeon_state.get('active'):
+        return []
+    from ...person_assignments import assignment_index
+    assignments = assignment_index(game)
     # Only people already encountered and actually here can receive a local offer.
     people={**game.relationship_npcs, **game.notable_npcs, **game.world_npcs}
     for sect in game.sects.values():
@@ -81,10 +89,9 @@ def candidates(game):
     if game.family:people.update({n.id:n for n in game.family.npcs})
     result=[]
     for npc in people.values():
-        if not npc.encountered_player or not is_free(npc) or not npc.alive or (npc.world,npc.location_id)!=(game.player.world,game.player.location_id):continue
+        if not npc.encountered_player or not _present(game, npc, game.player.world, game.player.location_id,
+                                                    assignments=assignments):continue
         if not close_realms(game.player.realm_index,npc.realm_index):continue
-        try:require_unassigned(game,npc.id)
-        except ValueError:continue
         result.append(npc)
     return result
 

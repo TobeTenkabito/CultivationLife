@@ -33,5 +33,5 @@ def expand(config):
 
 
 def relic_items():
-    return [dict(id=f'landscape_{s[0]}',name=s[-1],description=f'在{s[1]}的「{s[4]}」中取得的独有纪念物。没有主动或被动属性，不是炼器材料。每处地点每人生最多取得一件；转赠、出售或遗失不补发。',tags=['quest','landscape_keepsake'])
+    return [dict(id=f'landscape_{s[0]}',name=s[-1],description=f'在{s[1]}的「{s[4]}」中取得的独有纪念物。仅供收藏。每处地点一生可得一件，转赠、出售或遗失后无法补领。',tags=['quest','landscape_keepsake'])
             for rows in SCENERY_SEEDS.values() for s in rows if s[-1]]

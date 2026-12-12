@@ -39,3 +39,9 @@
 }
 :root[data-visual=pixel] body .navigation-shortcuts button[data-dlc]{padding-top:15px}
 :root[data-visual=pixel] body button[data-dlc]::before{content:none}
+:root[data-visual=pixel] body .building-row button.building-command[data-dlc]{
+  flex-direction:column;gap:2px;padding:4px 2px!important;min-width:34px;
+}
+:root[data-visual=pixel] body .building-row button.building-command[data-dlc]::after{
+  margin:0;padding:0 2px;font-size:8px;
+}

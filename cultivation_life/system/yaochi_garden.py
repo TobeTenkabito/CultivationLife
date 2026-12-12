@@ -149,7 +149,7 @@ def command(deps,game,action,target,amount):
             market=local_market(game);take(row,o['item'],o['quantity'])
             market['commodities'][o['item']]['stock']+=o['quantity'];reprice(game,market,market['commodities'][o['item']])
             transfer_value(game,o['wallet'],payer(row),o['total'],'瑶池收到仙圃原仓库实货后结款');row['income']+=o['total']
-            order_close(game,row,True);summary='原库存实交，货款进入仙圃经营账户；不重复发整份劳务功勋。'
+            order_close(game,row,True);summary='货物已交付，货款已存入仙圃经营账户。'
         elif action=='garden_cancel_order':
             if not l.get('order'):raise ValueError('没有待交合同')
             l['deposit']=max(0,l['deposit']-40);order_close(game,row);summary='未履约合同交接，扣除最多40保证功勋，未付货款退原府库。'

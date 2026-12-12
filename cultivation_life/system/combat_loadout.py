@@ -10,7 +10,7 @@ from ..content_registry import ITEM_CATALOG, TECHNIQUE_CATALOG, source_trait
 from .combat.contracts import CapabilitySource, Intervention
 from .combat.npc_lifecycle import read
 from .cultivation_ranks import npc_golden_light
-from .npc_gear import equipped_artifact
+from .npc_gear import combat_artifacts, equipped_artifact
 
 
 BODY_WARDS = _content_definition(__name__, "BODY_WARDS")
@@ -90,8 +90,7 @@ def project_loadout(game, owner, source=None, *, player=False, tianji_artifacts=
             technique = resolve(game, read(owner, 'main_technique_id'))
             techniques = [technique] if (technique and read(owner, 'main_technique_level', 0) >= 1
                                          and technique.active_in(read(owner, 'world'))) else []
-        artifact = equipped_artifact(owner)
-        artifacts = [artifact] if artifact else []
+        artifacts = combat_artifacts(owner)
         ward = 2 if npc_golden_light(owner) else 1
         resistance = 0.0
         artifacts.extend(tianji_artifacts)
@@ -197,14 +196,13 @@ def npc_attribute_sources(attackers, defenders, sources):
         if npc.id in sources:
             continue
         book = TECHNIQUE_CATALOG.get(npc.main_technique_id)
-        artifact = equipped_artifact(npc)
+        artifacts = combat_artifacts(npc)
         books = [book] if book and book.active_in(npc.world) else []
         if npc.loadout_version:
             from .npc_possessions import fighting_books
             books = list(fighting_books(npc))
-        if books or artifact or active(npc):
-            projection = project_attributes(npc, books,
-                                            [artifact] if artifact else [])
+        if books or artifacts or active(npc):
+            projection = project_attributes(npc, books, artifacts)
             if projection["ward"] or projection["traits"] or has_attack_engraving(projection):
                 from ..trait_mechanics import combat_rules as trait_rules
                 sources[npc.id] = CapabilitySource(attributes=projection, trait_rules=trait_rules(projection["traits"]),

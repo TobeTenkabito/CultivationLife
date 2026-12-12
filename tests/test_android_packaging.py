@@ -23,6 +23,21 @@ def test_android_css_preserves_local_color_cascade():
         assert 'color-mix(' not in compile_css(source.read_text(encoding='utf-8'))
 
 
+def test_android_journey_layout_compiles_for_webview_91():
+    def sheet(name):
+        return compile_css((ROOT / 'web/themes' / name).read_text(encoding='utf-8'))
+    home, panels = sheet('journey.css'), sheet('journey-panels.css')
+    assert all(token not in home + panels for token in ('&', '@container', ':has('))
+    assert '#action-card.journey-narrow .action-tabs' in home
+    assert '#action-card.journey-narrow>.tutorial-entry' in home
+    assert '#player-details-content .character-card' in panels
+    assert '#event-card:not(.hidden) #event-choices button' in panels
+    assert '-webkit-mask-image:' in home
+    adapter = (ROOT / 'android/app/src/main/mobile/mobile.js').read_text(encoding='utf-8')
+    for marker in ('journey-narrow','journey-paused','journey-reading','journey-empty'):
+        assert marker in home and marker in adapter
+
+
 def test_android_bundle_contains_complete_desktop_content(tmp_path):
     subprocess.run([sys.executable, str(ROOT/'scripts/prepare_android_assets.py'), str(tmp_path)], check=True)
     archive = tmp_path / 'game-assets.zip'

@@ -578,10 +578,8 @@ def _npc_cultivation_perception(
     else:
         realm_name = f"{concealed_name}（气机有异）" if detected else concealed_name
         shown_realm, shown_layer = concealed_realm, concealed_layer
-        actual_expected = max(1.0, expected_combat_power(npc.realm_index, npc.layer))
-        display_power = deps._npc_power(npc) * (
-            expected_combat_power(concealed_realm, concealed_layer) / actual_expected
-        )
+        from ...system.npc_concealment import concealed_power
+        display_power = concealed_power(npc, concealed, deps._npc_power(npc))
     return {
         "realm_index": shown_realm,
         "layer": shown_layer,

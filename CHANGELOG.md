@@ -1,3 +1,7 @@
+# v3.20.0 松风笺与月下青岚（2026-12-12）
+
+[发行说明](docs/release-3200.md) · 电脑保留左右侧栏，手机沿用底部分类导航。主景可直达舆图和建筑，DLC 入口增加配色与角标。更新人物详情、斗法、行囊、副本和事件页面，修复事件立绘点击和多项人物状态问题，补充游戏百科。Windows 启动器同步至 3.20.0，Android 构建号为 115，沿用存档结构 13。
+
 # v3.19.0 修士行装与同境斗法（2026-12-11）
 
 修士行装随人物保存，法宝转手会改变下次斗法的战力。调整同境对手的主战功法与法宝，优化大量常驻人物时的存读档、回合和页面生成。[发行说明](docs/release-3190.md)
@@ -61,11 +65,11 @@
 - C版式战斗机制区域兼容回合动画和邻域；修复支援预算、退款、延迟效果与NPC配书边界。
 - 62门功法秘术，包含五色凝冰、知天、炼体、四气与五艺经验，保留原资源和成长入口。
 - 补齐Debug／Agent激活报价，强化重复领取、换装、跨界、突破与保存失败校验。
-- 百科同步更新。本体3.10.0、Android版本码104，存档仍仅结构12。详见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-3100.md)。
+- 百科同步更新。本体3.10.0、Android版本码104，存档仍仅结构12。详见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-3100.md)。
 
 # v3.9.0 地方经营与王庭整合（2026-11-12）
 
-本体通用机构经营、联署决策、原款供养分账、轮调及原址交接；修罗DLC1.6.0完成地方经营、派系追责、军权组合、阵位迁署、诸府盟约与战后整合。原建筑内合并入口，新增赤铜总督府立绘，各DLC配色保留。存档仍仅结构12。验证及发行证据见 [历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-390.md)。
+本体通用机构经营、联署决策、原款供养分账、轮调及原址交接；修罗DLC1.6.0完成地方经营、派系追责、军权组合、阵位迁署、诸府盟约与战后整合。原建筑内合并入口，新增赤铜总督府立绘，各DLC配色保留。存档仍仅结构12。验证及发行证据见 [发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-390.md)。
 
 # v3.8.0 王庭与地方军政（2026-11-12）
 
@@ -74,27 +78,27 @@
 - 修复联合守备漏算第七名之后的原修士，以及战败连带召回未参战异地驻军；军队不能以人数绕过高阶修士规则。
 - 调兵地图服务恢复使用时读取的装配方式，避免缓存旧对象并恢复独立回调兼容。
 - 复用原王庭／建筑入口和两套像素主题，各DLC配色分别保留。
-- Android版本码102，存档仍仅结构12。全仓与双端发行证据见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-380.md)。
+- Android版本码102，存档仍仅结构12。全仓与双端发行证据见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-380.md)。
 
 # v3.7.0 机构经营与瑶池西望1.1（2026-11-09）
 
 - 本体新增真实需求提案、有限预算、驻任委派、年度履约与交接；宗门与家族复用原府库和建筑，关闭DLC仍可使用。
 - 瑶池西望升级1.1.0：驻庙经营、七曜施政提案、原机构仙圃竞租、分期供货、散仙契约、获奖待遇及仙府后续。
 - 原人物、工料、托管款和普通地区年度唯一结算，处理重复年度、失效机构、逾期合同和竞租交接；经营UI嵌入已有页面，保留各DLC配色。
-- 本体3.7.0、Android版本码101，仅结构12。详见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-370.md)。
+- 本体3.7.0、Android版本码101，仅结构12。详见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-370.md)。
 
 # v3.6.1 仙途与建筑布局（2026-11-09）
 
 - 土地庙、分庙营建、仙圃经营与功德修缮接入当地原建筑交互，不增加建筑侧栏按钮。
 - 仅新增左侧仙途（仙籍、专修）与右侧仙府（访古、紫气主线）；仙会仍归瑶池，诸司事务仍归天庭。
 - 新增土地庙完好与遗址透明立绘，场景、建筑详情及庙务页统一选图；佛寺保留原等级对应图。
-- 保留十二个 DLC 独立配色、原事件与结算限制；本体 3.6.1，Android 版本码 100，存档结构 12。见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-361.md)。
+- 保留十二个 DLC 独立配色、原事件与结算限制；本体 3.6.1，Android 版本码 100，存档结构 12。见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-361.md)。
 
 # v3.6.0 瑶池西望（2026-11-08）
 
 - 瑶池西望 DLC 1.0.0 正式版本，收录专修、庙域、诸司监察、仙圃仙会、访古与七曜议政八条玩法，并补齐四章主线、三途交接、私人修缮承兑与清修讲席。
 - 各 DLC 按钮使用各自配色，瑶池西望采用紫金；统一 DLC 标识与深浅主题禁用态，常用导航继承归属与颜色。
-- 本体3.6.0，Android版本码99，仅支持存档结构12。范围和未完成内容见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-360.md)。
+- 本体3.6.0，Android版本码99，仅支持存档结构12。范围和未完成内容见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-360.md)。
 
 # v3.5.5 景中问法（2026-11-07）
 
@@ -111,7 +115,7 @@
 - 16个重复适配收敛为6个具名工厂，保持参数省略、显式None、调用时取值与原结算顺序。
 - 15个面板共用3种DOM构建函数，保留各自空值、文字转义与class/id语义，无额外脚本请求或运行时转发层。
 - 清理31处退役主题选择器、无效旧布局控件及教程备用定位，保留双像素主题。
-- 本体3.5.4，Android版本码97，存档仍仅结构12。验收范围见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-354.md)。
+- 本体3.5.4，Android版本码97，存档仍仅结构12。验收范围见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-354.md)。
 
 # v3.5.3 师门薪火（2026-11-05）
 
@@ -125,14 +129,14 @@
 - 高阶修为每轮一层，补齐元力转化、肉身精修、功法研修与邻域选择／切换；沿原人物和实际肉身结算。
 - 傀儡能源按一至十二阶与耐久统一供能，九阶起为仙级；支持替换及保留卸下能源，战斗设置可关闭玩家垫付。
 - 补齐天人、龙、夜叉、灵木、蛇、乐伎、鸟七形态立绘与63个动作姿态；人形机关、男女炼尸与受禁人物保留原形象与动作接入。
-- Android版本码95，仅支持结构12。相关回归和双端验收范围见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-352.md)。
+- Android版本码95，仅支持结构12。相关回归和双端验收范围见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-352.md)。
 
 # v3.5.1 上境问津（2026-11-04）
 
 - 著经立道DLC规范为「著经立道：薪火相传」。
 - 六大道途男女新增12套原风格立绘及头像，少年新门人补2套；保持原身份、素材归属与四肢完整。
 - 新手教程增加仙界、修罗界、轮回界、幽冥界分步引导，按实际道途DLC加载区分规则。
-- Android版本码94，仍仅结构12；相关领域与双端验收见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-351.md)。
+- Android版本码94，仍仅结构12；相关领域与双端验收见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-351.md)。
 
 # 浮生问道更新日志
 
@@ -141,14 +145,14 @@
 - 仅保留山海图志、沧海夜色两个像素主题；移除旧四主题及“启用新版界面”开关，旧缓存与旧请求不能恢复文字布局。
 - 发行五色神光、五蕴、妖躯五蜕、鬼躯五法，含独立培养、专属材料立绘、战报与共用因果防循环。
 - 八部各自2／4／7级权能、培养说明与魔域战前预案实装；保留承压修复及前轮平衡，不追加调参。
-- 存档采用结构12，结构1–11明确拒绝，不迁移、不覆盖。Android版本码93；相关回归及最终双端验收范围见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-350.md)。
+- 存档采用结构12，结构1–11明确拒绝，不迁移、不覆盖。Android版本码93；相关回归及最终双端验收范围见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-350.md)。
 
 ## v3.4.0「百炼仙锋」（2026-11-02）
 
 - 本命法宝实际温养至少37次后，可消耗三铸神魔铁×1将非仙伤害进阶为仙；保留原等级和战力。
 - 四个三级界面新增独立仙器培养页，随道途DLC显示魔器等名称；五品至一品依次消耗四种新材料，品阶不直接增加战力。
 - 美化材料架、器物品阶印、五阶进度和进阶操作区，兼容手机横竖屏及文字／像素主题；四种材料按现有图集统一像素风格绘制。
-- 保留装备实例、附物、任务与成就类型识别、解绑和拍卖托管；百科补齐规则。沿用结构11，Android版本码92，验收范围见[历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-340.md)。
+- 保留装备实例、附物、任务与成就类型识别、解绑和拍卖托管；百科补齐规则。沿用结构11，Android版本码92，验收范围见[发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/release-340.md)。
 
 ## v3.3.3（2026-11-01）
 
@@ -258,7 +262,7 @@
 
 - 鬼、儒、佛修各新增男女主角及男女通用 NPC，12 套静态形象、108 关键姿态及 84 组动作；佛修女性采用有发世俗裙装，鬼修女主采用暗红魂灯稿。
 - 三包独立注册与加载，主角详情、NPC 人物卡及战报按真实身份匹配；支持由敌方和随行者触发加载，不新增存档字段或改变结算。
-- 百鬼夜行 3.10.0、圣人之道 1.6.0、诸法无我 1.2.0；Android code 78，验收范围见 [历史：发行说明](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/alpha5-release.md)。
+- 百鬼夜行 3.10.0、圣人之道 1.6.0、诸法无我 1.2.0；Android code 78，验收范围见 [发行记录](https://github.com/TobeTenkabito/CultivationLife/blob/290c75b7bd5fc39c5bce5a9087d5774558bd45b4/docs/alpha5-release.md)。
 
 ## 3.0.0-alpha.4（2026-10-24）
 

@@ -74,6 +74,29 @@ class WorldStateUpdateTests(unittest.TestCase):
         ranking = self.engine._public_spirit_ranking(spirit_game)
         self.assertEqual(ranking["entries"][0]["id"], npc_id)
 
+    def test_ranking_promotes_by_actual_power_and_masks_concealed_members(self):
+        from cultivation_life.models import SectNpc
+        created = self.engine.create_game("天榜", "none", "dao", 703, preset_id="mahayana")
+        game = self.engine.store.load(created["id"])
+        game.player.divine_sense_rank = 0
+        candidate = SectNpc("visitor", "客卿", "", 2, 1, 30, 180, world="spirit",
+                            combat_factor=10**12, concealed_realm_index=1, concealed_layer=1)
+        power = self.engine._npc_power(candidate)
+        self.assertTrue(self.engine._would_enter_spirit_ranking(game, candidate, power))
+        game.notable_npcs[candidate.id] = candidate
+        ranking = self.engine._public_spirit_ranking(game)
+        top = ranking["entries"][0]
+        self.assertEqual(top["id"], candidate.id)
+        self.assertEqual(top["realm_index"], 1)
+        self.assertLess(top["combat_power"], power)
+        game.player.divine_sense_rank = 99
+        revealed = self.engine._public_spirit_ranking(game)
+        self.assertEqual(revealed["entries"][0]["combat_power"], power)
+        self.assertEqual(revealed["entries"][0]["realm_index"], 2)
+        self.assertEqual(revealed["player_rank"], ranking["player_rank"])
+        weak = SectNpc("weak", "散修", "", 8, 9, 18000, None, world="spirit")
+        self.assertFalse(self.engine._would_enter_spirit_ranking(game, weak, 1))
+
     def test_companion_has_combat_power_can_join_party_and_can_enter_ranking(self):
         created = self.engine.create_game("并肩问道", "none", "dao", 704, preset_id="mahayana")
         game = self.engine.store.load(created["id"])

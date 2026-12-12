@@ -2014,7 +2014,7 @@ function renderWars(system) {
   $('#war-status').textContent = strategicCount||independentCount ? `战争 ${strategicCount} · 独立战役 ${independentCount}` : '当前无战事';
   if (!system.wars?.length) {
     if(system.strategic?.wars?.length)return;
-    list.innerHTML = '<p class="empty">尚无战争记录。外交宣战通过后，真正的征伐会在这里展开。</p>';
+    list.innerHTML = '<p class="empty">暂无战事。宣战通过后，可在这里查看战况。</p>';
     return;
   }
   system.wars.forEach(war => {
@@ -2888,7 +2888,7 @@ function requestMapTravel(destination) {
     window.PixelHome?.closeDrawer();
     return mutate(`/api/games/${id}/map-travel`,{destination});
   };
-  if(location.travel_status==='lethal')openGameConfirm({title:'强行前往凶地',body:`${location.warning}。此行不是低概率冒险：一旦完成旅途并抵达目的地，角色必定死亡。`,confirmText:'仍然前往',onConfirm:travel});
+  if(location.travel_status==='lethal')openGameConfirm({title:'强行前往凶地',body:`${location.warning}。抵达目的地时，角色必定死亡。`,confirmText:'仍然前往',onConfirm:travel});
   else travel();
 }
 
@@ -3694,8 +3694,7 @@ function renderPersonalTraits(p, data) {
     button(row,'洗去',()=>{if(window.confirm('洗去「'+t.name+'」？'+(t.sources.includes('先天')?'先天来源无法重抽。':'功法大成可重炼，法宝来源须再次持有参悟。'))) post('wash',t.id);});
     host.append(row);
   }
-  for (const [source,key] of Object.entries(p.trait_state?.mastery || {})) {
-    if (p.trait_state.owned?.[key]?.includes(source)) continue;
+  for (const source of p.refinable_sources || []) {
     const name=sourceName(source);
     button(host,'重炼 · '+name,()=>post('refine',source));
   }

@@ -1,10 +1,10 @@
-/* Optional C composition: move original controls, project only already-public data. */
+/* Both palettes use the same controls, public location and equipped appearance. */
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), root = document.documentElement;
   const stage = $('.theme-play-area'), action = $('#action-card'), hud = $('#player-hud');
   const scene = document.createElement('section');
-  scene.id = 'pixel-home'; scene.hidden = true; scene.setAttribute('aria-label', '山海图志');
+  scene.id = 'pixel-home'; scene.hidden = true; scene.setAttribute('aria-label', '地域与建筑');
   scene.innerHTML = `<figure class="pixel-scene"><div class="pixel-landscape"><img class="pixel-background" alt="" hidden></div>
     <figcaption><span id="pixel-place-summary"></span><button type="button" id="pixel-open-map">行程与势力 <span aria-hidden="true">↗</span></button></figcaption></figure>
     <aside class="pixel-local"><header><small id="pixel-world"></small><h3 id="pixel-place-name">一隅山河</h3><p id="pixel-place-tags"></p></header>
@@ -14,11 +14,46 @@
   stage.insertBefore(scene, action);
   const workbench=document.createElement('div');workbench.className='pixel-workbench';
   scene.append(workbench);workbench.append(scene.querySelector('.pixel-local'));
-  const eventPanels=['event-card','prison-card'].map(id=>{const node=$('#'+id),anchor=document.createComment(id+' original position');node.before(anchor);return {node,anchor};});
+  const dashboard = document.createElement('div');
+  dashboard.className = 'journey-home';
+  const vista = document.createElement('section');
+  vista.className = 'journey-vista';
+  vista.innerHTML = `<div class="journey-sky" aria-hidden="true"><i></i>
+    <svg viewBox="0 0 130 60"><path d="M10 22q8-3 14 5 3-11 15-14M53 34q9-2 14 3 4-8 11-9M66 10q7-1 9 3 4-6 10-6M97 25q6-2 10 2 2-5 8-5M30 41q5-1 8 2 2-4 5-4"/></svg></div>
+    <div class="journey-title"><small></small><h2></h2></div>
+    <img class="journey-figure" alt="" hidden>
+    <div class="journey-links"><button type="button" data-place-view="terrain">舆图</button><button type="button" data-place-view="buildings">建筑</button></div>`;
+  const fullFigure = vista.querySelector('img');
+  const journal = stage.querySelector('.journal-area');
+  stage.insertBefore(dashboard,scene);
+  dashboard.append(vista,hud,action,journal);
+  const back = document.createElement('button');
+  back.type = 'button'; back.textContent = '返回修行 ↑'; back.className = 'journey-back';
+  scene.querySelector('figcaption').prepend(back);
+  back.onclick = () => {
+    dashboard.scrollIntoView({block:'start'});
+    $('.action-tabs [aria-selected=true]')?.focus({preventScroll:true});
+  };
+  vista.querySelector('.journey-links').onclick = async event => {
+    const mode = event.target.closest('button')?.dataset.placeView;
+    if (!mode) return;
+    if (drawerMode && !drawer.open) {
+      if (toggle.disabled) return;
+      await openDrawer();
+      if (!drawer.open) return;
+    }
+    const control = scene.querySelector('[data-home-map-mode="'+mode+'"]');
+    control?.click();
+    const destination = mode === 'buildings' ? $('#pixel-buildings') : (control || scene);
+    destination.tabIndex = destination.matches('button') ? 0 : -1;
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView({block:mode === 'buildings' ? 'center' : 'start'});
+  };
+  for (const id of ['event-card','prison-card']) dashboard.before($('#'+id));
   const drawer = document.createElement('dialog');
   drawer.id = 'pixel-scenery-drawer'; drawer.className = 'appearance-dialog pixel-drawer';
   drawer.setAttribute('aria-labelledby','pixel-drawer-title');
-  drawer.innerHTML = '<header class="pixel-drawer-heading"><div><small>山海图志</small><h2 id="pixel-drawer-title">此地绘景</h2></div><button type="button" aria-label="收起绘景" title="收起绘景"></button></header><div class="pixel-drawer-content"></div>';
+  drawer.innerHTML = '<header class="pixel-drawer-heading"><div><small>地域与建筑</small><h2 id="pixel-drawer-title">此地绘景</h2></div><button type="button" aria-label="收起绘景" title="收起绘景"></button></header><div class="pixel-drawer-content"></div>';
   drawer.querySelector('button').append(VisualAssets.icon('close'));
   drawer.querySelector('button').onclick = () => drawer.close();
   document.body.append(drawer);
@@ -43,7 +78,8 @@
   visual.append(figure);
   const characterHead = detailsContent.querySelector('.character-head');
   const characterRealm = detailsContent.querySelector('.realm');
-  characterHead.before(summary); summary.append(characterHead,characterRealm,visual);
+  detailsContent.querySelector('#profile-nav').before(summary);
+  summary.append(characterHead,characterRealm,visual);
   const figureContext = figureCanvas.getContext('2d');
   let figureIdentity = null, figureRevision = 0;
   let current = null, revision = 0, drawerMode = false, layoutFrame = null;
@@ -74,7 +110,7 @@
   }
   new MutationObserver(updateFigure).observe(details,{attributes:true,attributeFilter:['open']});
   function placement() {
-    if(active())stage.prepend(hud);
+    if(hud.parentNode !== dashboard) vista.after(hud);
     drawerMode = active() && (matchMedia('(max-width:900px)').matches || window.GameNavigation?.isCompact());
     root.dataset.pixelDrawer = String(!!drawerMode);
     toggle.hidden = !drawerMode || !current;
@@ -82,15 +118,12 @@
     if (drawerMode) {
       const host = drawer.querySelector('.pixel-drawer-content');
       if (scene.parentNode !== host) host.append(scene);
-      if(action.parentNode!==stage)hud.after(action);
-      for(const {node}of eventPanels)stage.insertBefore(node,action);
     } else {
       if (drawer.open) drawer.close();
-      if (active()) hud.after(scene);
-      if(active()) {workbench.append(action);for(const {node}of eventPanels)stage.insertBefore(node,scene);}
-      else {if(action.parentNode!==stage)stage.insertBefore(action,$('.journal-area'));for(const {node,anchor}of eventPanels)anchor.after(node);}
+      if (scene.parentNode !== stage) dashboard.after(scene);
     }
-    const cinematic=$('#event-cinematic');if(active()&&cinematic)hud.after(cinematic);
+    const cinematic=$('#event-cinematic');
+    if(cinematic && cinematic.nextElementSibling!==$('#event-card')) $('#event-card').before(cinematic);
   }
   function arrange() {
     scene.hidden = !active();
@@ -101,7 +134,7 @@
     $('.primary-actions').prepend($('#cultivation-core'));
     for (const name of ['rest', 'befriend_neighbors']) $('.primary-actions').append($(`[data-action=${name}]`));
     document.querySelectorAll('.primary-actions .action-cta').forEach(node => node.textContent = '›');
-    $('.theme-signature span').textContent = '山海图志';
+    $('.theme-signature span').textContent = root.dataset.pixelTheme==='dark'?'月下青岚':'松风笺';
     if (current) update();
   }
   function fillList(node, rows, create) {
@@ -138,6 +171,16 @@
   }
   async function update() {
     const p = current.player;
+    const location = p.location_name || p.world_name || '所在未明';
+    const heading = vista.querySelector('h2');
+    heading.textContent = location;
+    heading.classList.toggle('long-place', location.length>4);
+    vista.querySelector('small').textContent = [p.world_name, p.path_name].filter(Boolean).join('　·　');
+    const terrain = ({demon:'fire',true_demon:'fire',hell:'ruins',monster_realm:'grove',
+      nether:'shadow',phantom_underworld:'shadow',reincarnation:'water',asura:'fort',
+      spirit:'water',celestial:'frost'})[p.world] || 'mountain';
+    stage.style.setProperty('--place-paint', 'url("/assets/dungeon/'+terrain+'.jpg")');
+    stage.dataset.realmArt = terrain;
     $('#pixel-place-summary').textContent = `第 ${p.world_age ?? p.age} 年 · ${p.path_name || ''}`;
     const qi = p.qi_environment?.display || [];
     fillList($('#pixel-qi'), qi, row => {
@@ -151,6 +194,17 @@
     const mapButton = $('[data-panel-target=map]');
     $('#pixel-open-map').disabled = !mapButton || mapButton.disabled;
     const identity = VisualAssets.actor(p);
+    if (fullFigure.dataset.actor !== (identity || '')) {
+      fullFigure.hidden = true;
+      fullFigure.removeAttribute('src');
+      fullFigure.dataset.actor = identity || '';
+      if (identity) VisualAssets.load(identity+'.figure').then(bitmap => {
+        if (bitmap && fullFigure.dataset.actor === identity) {
+          fullFigure.src = bitmap.src;
+          fullFigure.hidden = false;
+        }
+      });
+    }
     const showArt = !drawerMode || drawer.open;
     const assetKey = `${active()}:${mapKey}:${identity}:${showArt}`;
     // Avoid reloading/clearing images on each normal game response.
@@ -171,7 +225,13 @@
     if (ticket !== revision || !active()) return;
     if (head) {portrait.src = head.src; portrait.hidden = portraitFrame.hidden = false;}
   }
-  toggle.onclick = () => {if (!active() || !drawerMode || !current) return; drawer.showModal(); toggle.setAttribute('aria-expanded','true'); update();};
+  function openDrawer() {
+    if (!active() || !drawerMode || !current) return;
+    drawer.showModal();
+    toggle.setAttribute('aria-expanded','true');
+    return update();
+  }
+  toggle.onclick = openDrawer;
   drawer.addEventListener('close', () => toggle.setAttribute('aria-expanded','false'));
   drawer.addEventListener('click', event => {if (event.target !== drawer) return; const r = drawer.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) drawer.close();});
   $('#pixel-open-map').onclick = () => {if (drawer.open) drawer.close(); const button = $('[data-panel-target=map]'); if (button && !button.disabled){button.click();window.MapDirectory?.openTerritory('influence',browsing);}};

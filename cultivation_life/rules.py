@@ -523,10 +523,18 @@ def breakthrough_opportunity_required(player: Player) -> int:
     return breakthrough_cost(player, upper_cultivation=(player.world == 'celestial' or asura_active(player)))
 
 
+def resonant_relic(items):
+    """Use the same priority for inventory items and family gift records."""
+    from .combat_attributes import read
+    relics = (item for item in items if 'dungeon_relic' in read(item, 'tags', ()))
+    return max(relics, key=lambda item: (
+        read(item, 'combat_bonus', read(item, 'power', 0)), read(item, 'hp_bonus', 0),
+        read(item, 'mp_bonus', 0), read(item, 'id')), default=None)
+
+
 def passive_inventory(player: Player):
     """Ordinary item rules are unchanged; expedition relics share one resonance."""
-    relics=[i for i in player.inventory if i.quantity>0 and 'dungeon_relic' in i.tags]
-    selected=max(relics,key=lambda i:(i.combat_bonus,i.hp_bonus,i.mp_bonus,i.id),default=None)
+    selected = resonant_relic(i for i in player.inventory if i.quantity > 0)
     return [i for i in player.inventory if 'dungeon_relic' not in i.tags]+([selected] if selected else [])
 
 

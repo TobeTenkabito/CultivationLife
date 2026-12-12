@@ -132,7 +132,7 @@
       ]
     },
     {
-      "id":"EVT_DEMON_CORPSE_MOON_004","version":1,"title":"尸瘟破封","body":"真正的尸瘟早已沿地下阴脉爬出玄棺，化作一头没有五官的疫尸。它故意引各宗破棺，只等燕沉霜失去压制便吞下她的尸王之躯。疫尸冲出谷底，沿途活人和行尸都开始腐化。",
+      "id":"EVT_DEMON_CORPSE_MOON_004","version":1,"title":"尸瘟破封","body":"尸瘟早已沿地下阴脉爬出玄棺，化作一头没有五官的疫尸。它故意引各宗破棺，只等燕沉霜失去压制便吞下她的尸王之躯。疫尸冲出谷底，沿途活人和行尸都开始腐化。",
       "tags":["story_chain","demon_corpse_moon","manual_only"],"weight":0,
       "choices":[
         {"id":"joint","text":"与燕沉霜及万尸合力镇瘟（敌方总战力 9,500）","effects":[{"type":"attribute_check","checks":[{"stat":"combat_power","op":"gte","value":9500}],"failure_reason":"疫尸吞下你的血肉，尸瘟借此冲出炼尸谷","success_text":"万尸锁住阴脉，你与燕沉霜击碎疫尸毒核。"},{"type":"set_flag","flag":"corpse_moon_plague_slain","if_result":["check_success"]},{"type":"queue_event","event_id":"EVT_DEMON_CORPSE_MOON_005","if_result":["check_success"]}]},

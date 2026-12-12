@@ -89,7 +89,7 @@ def manage_secret_art(
         player.mp = max(0.0, max_mp(player) * max(0.0, min(1.0, mp_ratio)))
         true_name = deps._secret_art_realm_name(player, player.realm_index, player.layer)
         title, result = "解开修为", "cancelled"
-        summary = f"你解除秘法，将真正修为从{suppressed_name}完整复原至{true_name}；神识等级始终未变。"
+        summary = f"你解除秘法，修为从{suppressed_name}恢复至{true_name}，神识等级照旧。"
         guixu_ejection = deps._enforce_guixu_rank_boundary(game, "suppression_released")
         if guixu_ejection:
             summary += guixu_ejection
@@ -158,7 +158,7 @@ def manage_secret_art(
             player.mp = max(0.0, max_mp(player) * max(0.0, min(1.0, mp_ratio)))
             title, result = "压制修为", "activated"
             summary = (
-                f"你将自身修为真正压制至{target_name}；境界属性与条件均按压制后结算，"
+                f"你将修为压制至{target_name}。境界属性和各项门槛按压制后的修为计算，"
                 "但神识等级和神识经验完整保留。"
             )
 

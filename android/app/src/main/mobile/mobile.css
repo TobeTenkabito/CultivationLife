@@ -49,3 +49,8 @@ button:focus-visible{outline-offset:1px}
   .hud-resources{gap:12px}
   .hud-values strong{font-size:20px}
 }
+
+:root[data-visual=pixel] {
+  --journey-face:'Wendao Serif',serif;
+  --journey-script:'Wendao Serif',serif;
+}

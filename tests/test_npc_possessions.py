@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from cultivation_life.content_registry import ACTIONS, FACTION_SYSTEMS, source_trait
+from cultivation_life.content_registry import ACTIONS, FACTION_SYSTEMS, ITEM_CATALOG, source_trait
 from cultivation_life.engine import GameEngine
 from cultivation_life.generators import npc_possessions as recipes
 from cultivation_life.models import SectNpc
@@ -94,6 +94,74 @@ class MeetAgain(random.Random):
         if population and isinstance(population[0], tuple) and isinstance(population[0][0], SectNpc):
             return [next(entry for entry in population if entry[0].id == self.identity)]
         return super().choices(population, *args, **kwargs)
+
+
+def test_reunion_respects_current_stop_party_and_custody(session):
+    engine, game = session
+    game.world_npcs.clear()
+    game.notable_npcs.clear()
+    game.sects.clear()
+    person = SectNpc("traveller", "归舟", "", 2, 1, 26, 150, world=game.player.world,
+                     location_id="elsewhere")
+    game.notable_npcs[person.id] = person
+
+    def meet():
+        return engine._known_npc_encounter_target(game, ACTIONS["spar"]["combat"], MeetAgain(person.id))
+
+    assert meet() is None
+    person.location_id = game.player.location_id
+    game.player.party = [{"id": person.id}]
+    assert meet() is None
+    game.player.party.clear()
+    game.intrigue_state.setdefault("npc_prisons", {})[person.id] = {"id": "prison"}
+    assert meet() is None
+    del game.intrigue_state["npc_prisons"][person.id]
+    assert meet()["npc_id"] == person.id
+
+
+def test_cached_stranger_ages_once_and_cannot_return_after_lifespan(session):
+    engine, game = session
+    npc = SectNpc("old_traveller", "暮舟", "", 1, 1, 88, 90, world=game.player.world,
+                  location_id=game.player.location_id)
+    game.encounter_npc_cache.append(dict(id=npc.id, npc=npc.to_dict(), seen_count=1,
+                                         last_seen_age=game.player.age, combat_power=100))
+    game.player.age += 1
+    engine.store.save(game)
+    for _ in range(2):
+        rows = engine.get_game(game.id)["world_npcs"]
+        assert next(n for n in rows if n["id"] == npc.id)["age"] == 89
+    game.player.age += 1
+    engine.store.save(game)
+    shown = engine.get_game(game.id)
+    assert not any(r["id"] == npc.id for r in shown["world_npcs"] + shown["governance"]["bounty_candidates"])
+    with pytest.raises(ValueError):
+        engine.dungeon_action(game.id, "ask_location", dict(actor_id=npc.id, world=npc.world,
+                                                             expected_age=game.player.age))
+    assert engine._promote_cached_npc(game, npc.id, "重逢") is None
+    assert npc.id not in game.notable_npcs
+
+
+@pytest.mark.parametrize("cached", [False, True])
+def test_loot_uses_only_current_unclaimed_items(session, cached):
+    from cultivation_life.engine.engine_combat_runtime import _settle_combat_kill
+    engine, game = session
+    npc = SectNpc("looted", "南浦", "", 2, 1, 35, 150, treasure_item_id="soul_lamp",
+                  treasure_looted=True, combat_artifact_id="green_bamboo_sword")
+    if cached:
+        game.encounter_npc_cache.append(dict(id=npc.id, npc=npc.to_dict()))
+    else:
+        game.notable_npcs[npc.id] = npc
+    before = {i.id: i.quantity for i in game.player.inventory}
+    victim = dict(npc_id=npc.id, name=npc.name, realm_index=npc.realm_index, treasure_item_id="soul_lamp")
+    with patch.object(engine, "_record_player_combat"):
+        result, report = _settle_combat_kill(engine._dependencies.combat_runtime, game,
+                                             {"kill_karma": False}, None, victim, random.Random(4), "")
+    assert result == "killed"
+    assert ITEM_CATALOG["green_bamboo_sword"].name in report
+    assert ITEM_CATALOG["soul_lamp"].name not in report
+    after = {i.id: i.quantity for i in game.player.inventory}
+    assert after.get("soul_lamp", 0) == before.get("soul_lamp", 0)
+    assert after["green_bamboo_sword"] == before.get("green_bamboo_sword", 0) + 1
 
 
 @pytest.mark.parametrize("residents", [0, 4096])

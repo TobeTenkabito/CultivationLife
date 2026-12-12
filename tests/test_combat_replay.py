@@ -12,6 +12,7 @@ from PIL import Image
 from cultivation_life.combat_visuals import beast_kind, combat_identity, report_visuals
 from cultivation_life.engine import GameEngine
 from cultivation_life.engine import engine_combat_runtime
+from cultivation_life.models import SectNpc
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +30,58 @@ def fight(engine, *, ratio=.9, seed=42):
     rng = random.Random(seed)
     engine._combat(game, target, False, rng)
     return game, target, rng
+
+
+@pytest.mark.parametrize("generated", [False, True])
+def test_sense_changes_estimate_but_never_ally_in_battle(engine, generated):
+    made = engine.create_game("识人", "heavenly", "dao", 1517, preset_id="core")
+    game = engine.store.load(made["id"])
+    ally = SectNpc("hidden_ally", "归帆", "散修", 4, 2, 30, 500, path="demonic",
+                   world=game.player.world, location_id=game.player.location_id,
+                   concealed_realm_index=1, concealed_layer=2, loadout_version=int(generated),
+                   duel_technique_ids=[] if generated else None)
+    game.world_npcs[ally.id] = ally
+    game.player.party = [{"id": ally.id}]
+    engine.store.save(game)
+    estimates, powers, units, replays = [], [], [], []
+    for sense in (0, 99):
+        saved = engine.store.load(game.id)
+        saved.player.divine_sense_rank = sense
+        view = engine.present(saved)
+        assert view["party"][0]["realm_index"] == (4 if sense else 1)
+        estimates.append(view["player"]["battle_power"])
+        powers.append(engine._player_battle_power(saved) - engine._player_intrinsic_combat_power(saved.player))
+        units.append(next(u for u in engine._player_combat_units(saved) if u.id == ally.id))
+        target = dict(target_name="山魈", target_power=20000, target_realm_index=4, combat_type="beast")
+        engine._combat(saved, target, False, random.Random(1517))
+        report = saved.last_combat_report
+        replays.append((next(r for r in report["player_roster"] if r["id"] == ally.id),
+                        next(r for r in report["visual"]["teams"]["hero"] if r["id"] == ally.id)))
+    assert estimates[0] < estimates[1]
+    assert replays[0] == replays[1]
+    assert replays[0][0]["power"] == round(units[0].power, 1)
+    assert units[0] == units[1]
+    assert (units[0].realm_index, units[0].path) == (4, "demonic")
+    assert units[0].power == engine._npc_power(ally)
+    assert powers == pytest.approx([units[0].power / 2] * 2, abs=.1)
+
+
+def test_party_reference_cannot_duplicate_or_recall_deployed_ally(engine):
+    made = engine.create_game("驻防", "heavenly", "dao", 1518, preset_id="core")
+    game = engine.store.load(made["id"])
+    npc = SectNpc("away_ally", "归帆", "散修", 3, 2, 30, 500,
+                  world=game.player.world, location_id=game.player.location_id)
+    game.world_npcs[npc.id] = npc
+    game.player.dao_friends = [dict(id=npc.id, name=npc.name, realm_index=3, layer=2, world=npc.world)]
+    game.player.party = [{"id": npc.id}, {"id": npc.id}]
+    assert [row["id"] for row in engine._public_party(game)] == [npc.id]
+    assert [unit.id for unit in engine._player_combat_units(game)].count(npc.id) == 1
+    unit = dict(person_id=npc.id, phase="outbound")
+    game.economy_v2.setdefault("administrations", {})["test"] = dict(id="test", garrison=dict(units=[unit]))
+    assert not engine._public_party(game)
+    assert npc.id not in {unit.id for unit in engine._player_combat_units(game)}
+    unit["phase"] = "home"
+    assert [row["id"] for row in engine._public_party(game)] == [npc.id]
 
 
 @pytest.mark.parametrize('ratio', [.2, .9, 4])

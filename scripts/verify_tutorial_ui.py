@@ -1,9 +1,10 @@
-"""Click the real highlighted controls through the complete four-theme course."""
+"""Click the real highlighted controls through the complete two-theme course."""
 import sys,tempfile,threading
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from playwright.sync_api import sync_playwright
+from scripts.browser_navigation import set_theme
 from cultivation_life import server
 from cultivation_life.engine import GameEngine
 
@@ -11,7 +12,7 @@ class Quiet(server.Handler):
     def log_message(self,*args):pass
 
 def main():
-    pixel='--pixel' in sys.argv;desktop='--desktop' in sys.argv;short='--short-landscape' in sys.argv
+    desktop='--desktop' in sys.argv;short='--short-landscape' in sys.argv
     with tempfile.TemporaryDirectory(dir=ROOT/'build') as folder:
         server.PERSISTENCE_ROOT=Path(folder);engine=server.ENGINE=GameEngine(ROOT,Path(folder)/'saves')
         httpd=ThreadingHTTPServer(('127.0.0.1',0),Quiet);threading.Thread(target=httpd.serve_forever,daemon=True).start()
@@ -22,15 +23,9 @@ def main():
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto(f'http://127.0.0.1:{httpd.server_port}')
                 page.wait_for_function("configData!==null && !!window.TutorialGuide && typeof document.querySelector('#start-screen [data-tutorial-open]').onclick==='function'")
-                for theme_index,theme in enumerate(('light','dark') if pixel else 'abdf'):
+                for theme_index,theme in enumerate(('light','dark')):
                     page.evaluate('showStart()')
-                    if pixel:
-                        page.locator('#theme-open').click()
-                        page.locator('#theme-dialog [data-pixel-setting]').check()
-                        page.locator(f'[data-theme-picker=dialog] [data-pixel-theme-choice={theme}]').click()
-                        page.locator('[data-close-dialog=theme-dialog]').click()
-                    else:page.evaluate('(t)=>document.querySelector(`[data-theme-picker=start] [data-theme-choice=${t}]`).click()',theme)
-                    page.evaluate('GameThemes.saved')
+                    set_theme(page, theme)
                     if theme_index==0:
                         page.locator('#start-screen [data-tutorial-open]').click()
                         page.wait_for_selector('#tutorial-dialog[open]')
@@ -66,7 +61,7 @@ def main():
                         if page.locator('#guide-next').is_visible():page.locator('#guide-next').click()
                         else:
                             selector=page.evaluate('TutorialSteps[game.tutorial.guide.step].target')
-                            if step=='mentor_choice':selector='[data-guide-choice=guide_decline]' if theme=='b' else '[data-guide-choice=guide_accept]'
+                            if step=='mentor_choice':selector='[data-guide-choice=guide_decline]' if theme=='dark' else '[data-guide-choice=guide_accept]'
                             if step=='join':selector=f'.tutorial-faction-join[data-faction-id="{selected}"]'
                             target=page.locator(selector).filter(visible=True).first
                             assert target.is_enabled(),step
@@ -76,7 +71,7 @@ def main():
                     after=engine.store.load(key)
                     assert after.player.tutorial_state['guide_completed'] and after.player.faction_id
                     assert after.player.faction_id==selected
-                    assert bool(after.player.master)==(theme!='b')
+                    assert bool(after.player.master)==(theme!='dark')
                     assert after.rng_state==before.rng_state
                     page.evaluate('(id)=>loadGame(id)',key)
                     assert not page.locator('.tutorial-tour').is_visible()
@@ -86,5 +81,5 @@ def main():
             print(errors,flush=True)
             raise
         finally:httpd.shutdown()
-    print(f'Tutorial UI passed: {"pixel palettes" if pixel else "four text themes"}, {"754x365 touch landscape" if short else "desktop with responsive relocation" if desktop else "three widths"}, all 32 real steps, deterministic rewards, pause/reload, no elapsed time')
+    print(f'Tutorial UI passed: both pixel palettes, {"754x365 touch landscape" if short else "desktop with responsive relocation" if desktop else "three widths"}, all 32 real steps, deterministic rewards, pause/reload, no elapsed time')
 if __name__=='__main__':main()

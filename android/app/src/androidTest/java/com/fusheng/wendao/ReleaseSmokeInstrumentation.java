@@ -1573,6 +1573,19 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                 String id=(String)async("api('/api/games',{method:'POST',body:JSON.stringify({name:'舆图验收',spirit_root:'heavenly',path:'dao',seed:342,preset_id:'core'})}).then(g=>g.id)");
                 python(assetText("dungeon_release.py")+"\nfrom cultivation_life import server\nprepare_dungeon_player(server.ENGINE,"+JSONObject.quote(id)+")");
                 async("loadGame("+JSONObject.quote(id)+")");
+                for (String theme : new String[]{"dark", "light"}) {
+                    tapSelector("#theme-open");
+                    tapSelector("#theme-dialog [data-pixel-theme-choice="+theme+"]");
+                    tapSelector("[data-close-dialog=theme-dialog]");
+                    waitForJs("document.documentElement.dataset.pixelTheme==='"+theme+"' && "+
+                            "document.querySelector('.journey-figure').naturalWidth>0 && "+
+                            "document.querySelector('.journey-title h2').textContent===game.player.location_name && "+
+                            "['.brand','.journey-home','#action-card'].every(s=>{const n=document.querySelector(s);"+
+                            "return n.clientWidth>0&&n.scrollWidth<=n.clientWidth+1}) && "+
+                            "document.querySelectorAll('.strategy-dock button[data-dlc]').length>0",
+                            "Native journey layout "+theme);
+                }
+                result.putString("journey_scope","theme-switch,live-figure,place,action-width,dlc-labels");
                 tapSelector(".hud-identity");
                 tapSelector("[data-profile-page=combat]");
                 waitForJs("document.querySelector('#profile-damage-total').innerText.includes('点') && document.querySelector('#profile-attributes .attribute-track').getBoundingClientRect().width>0","Native elemental damage and resistance bars");

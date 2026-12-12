@@ -98,7 +98,7 @@ def management(game,row,node):
             choices=[_choice('destroy','拆除或强行摧毁',projects.demolition_reason(game,row))]
         if can_enter(game,row):choices.append(_choice('back','返回建筑'))
     elif node=='destroy':
-        body+='\n\n确认后建筑立即停止使用，不返还工料、不补发物资、不结算人物死亡。城市保留原名遗址。'
+        body+='\n\n确认后，建筑立即停用，已投入的工料无法收回。城中会留下同名遗址。'
         if not projects.owns(game,row):body+='强行破坏须达到城防战力，并消耗最大法力的四分之一。'
         token=projects.quote(game,'rebuild',row)['token']
         choices=[_choice('destroy:'+token,'确认摧毁',projects.demolition_reason(game,row)),_choice('back','返回勘看')]

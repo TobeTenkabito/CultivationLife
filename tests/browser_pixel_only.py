@@ -7,6 +7,41 @@ from playwright.sync_api import sync_playwright
 from cultivation_life import server
 from cultivation_life.engine import GameEngine
 
+def check_journey(page, palette):
+    page.wait_for_function("document.querySelector('.journey-figure').naturalWidth>0")
+    assert page.locator('.journey-title h2').inner_text()==page.evaluate('game.player.location_name')
+    assert page.locator('.journey-figure').get_attribute('data-actor')==page.evaluate('VisualAssets.actor(game.player)')
+    assert page.evaluate("""() => ['.brand','.journey-home','#action-card'].every(selector=>{
+        const node=document.querySelector(selector);
+        return node.scrollWidth<=node.clientWidth+1;
+    }) && document.documentElement.scrollWidth<=innerWidth+1""")
+    hud=page.locator('#player-hud').bounding_box()
+    scene=page.locator('.journey-vista').bounding_box()
+    drawer=page.evaluate("document.documentElement.dataset.pixelDrawer==='true'")
+    if drawer:
+        assert scene['y']+scene['height']<=hud['y']+1
+    else:
+        left=page.locator('.strategy-dock.left-dock').bounding_box()
+        right=page.locator('#strategy-dock').bounding_box()
+        main=page.locator('.journey-home').bounding_box()
+        assert left['x']+left['width']<=main['x'] and main['x']+main['width']<=right['x']
+        assert (hud['x']<scene['x'])==(palette=='dark')
+    for mode in ('buildings','terrain'):
+        page.locator(f'[data-place-view="{mode}"]').click()
+        page.wait_for_selector(f'[data-home-map-mode="{mode}"][aria-pressed=true]')
+        if drawer:
+            page.get_by_role('button',name='收起绘景',exact=True).click()
+        else:
+            page.locator('.journey-back').click()
+    page.locator('.hud-identity').click()
+    page.wait_for_selector('.pixel-details-art canvas')
+    page.locator('[data-profile-page=combat]').click()
+    assert page.locator('.pixel-details-art canvas').is_visible()
+    assert page.locator('.pixel-details-art canvas').get_attribute('data-actor')==page.locator('.journey-figure').get_attribute('data-actor')
+    page.keyboard.press('Escape')
+    page.evaluate('window.scrollTo(0,0)')
+
+
 def main():
     output=ROOT/'build/pixel-only';output.mkdir(exist_ok=True);results=[]
     with tempfile.TemporaryDirectory(prefix='pixel-only-') as d:
@@ -37,6 +72,8 @@ def main():
                             assert page.locator('#theme-dialog [data-pixel-theme-choice]').count()==2
                             page.locator('#theme-dialog [data-dock-label-setting]').set_checked(False)
                             page.evaluate('GameThemes.saved');page.locator('[data-close-dialog=theme-dialog]').click()
+
+                            check_journey(page,palette)
                             page.screenshot(path=str(output/f'{palette}-{width}.png'))
                             page.reload();page.wait_for_function('!!configData&&!busy');page.evaluate('GameThemes.ready')
                             assert page.evaluate('GameThemes.preferences.pixel_theme')==palette

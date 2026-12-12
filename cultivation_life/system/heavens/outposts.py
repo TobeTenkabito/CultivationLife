@@ -149,7 +149,7 @@ def quote(deps, game, action, target_id, options):
         if action in {'outpost_dispatch', 'outpost_supply'}:
             plan = dispatch_plan(deps, game, row, entity, options['person_id'], action == 'outpost_supply')
             costs = {'organization_stones': plan['total']}
-            message = f'原府库实付托管 {plan["total"]} 灵石；集结 {plan["road"]["years"]} 年、跨界 {CROSSING_YEARS} 年。' + ('使者交付后实际返乡。' if action == 'outpost_supply' else f'另装运原府库{terms["grade"]}阶构材6、导灵矿2、储能矿2；抵达后施工10年。')
+            message = f'原府库实付托管 {plan["total"]} 灵石；集结 {plan["road"]["years"]} 年、跨界 {CROSSING_YEARS} 年。' + ('使者交货后返乡。' if action == 'outpost_supply' else f'另装运原府库{terms["grade"]}阶构材6、导灵矿2、储能矿2；抵达后施工10年。')
         elif action in {'outpost_depart', 'outpost_return'}:
             deps.outpost_player_plan(game, row, action == 'outpost_return')
             years = CROSSING_YEARS
@@ -161,7 +161,7 @@ def quote(deps, game, action, target_id, options):
             years = 1
             if game.player.world not in {row['source'], row['destination']}:
                 raise ValueError('须在开拓两端的普通界面推进')
-            message = '只推进实际一年。异界任务仍按所属地区冻结与入界补算，不发普通修炼收益。'
+            message = '等候一年，期间没有修炼收益。异界事务进度将在进入该界时结算。'
         elif action == 'outpost_recall':
             unit = next((u for u in row['units'] if u['person_id'] == options['person_id']), None)
             if not unit or unit['phase'] not in {'gathering', 'outbound', 'stationed'}:
@@ -170,7 +170,7 @@ def quote(deps, game, action, target_id, options):
                 raise ValueError('须在原总部或异界驻地办理召回')
             if not runtime.free(game, deps.resolve_person(game, unit['person_id'])):
                 raise ValueError('原门人受控或已陨落，须先处理实际状态')
-            message = '撤销后续驻守，保留已经发生的时间与费用，原门人沿实际路线返乡。'
+            message = '召回驻守门人。返乡仍需时间和路费，已付费用照计。'
         else:
             require_place(game, row['destination'], ENDPOINTS[row['destination']])
             residents = [u for u in row['units'] if not u['courier'] and runtime.located(deps, game, row, u)]
@@ -290,7 +290,7 @@ def complete(deps, game, task, rng):
     if task['action'] != 'outpost_wait':
         deps.outpost_move_player(game, row, task['action'] == 'outpost_return', rng)
         row['visit']['status'] = 'returned' if task['action'] == 'outpost_return' else 'visiting'
-        runtime.note(game, row, '你已实际完成开拓路线返程。' if task['action'] == 'outpost_return' else '你已实际抵达异界分驻地。')
+        runtime.note(game, row, '你已返回本界。' if task['action'] == 'outpost_return' else '你已抵达异界驻地。')
     task['status'] = 'completed'
 
 
@@ -331,7 +331,7 @@ def project(deps, game):
                     item['stock_rows'] = [dict(name=deps.outpost_item_name(k), quantity=n)
                                           for k, n in row['stock'].items() if n]
                 else:
-                    item['notice'] = '异界详情以最后收到的记录为准；实际抵达当地后核实库存、负责人和建设进度。'
+                    item['notice'] = '此处显示上次收到的消息。抵达驻地后可核实库存、负责人和建设进度。'
                 for unit in row['units']:
                     npc = deps.resolve_person(game, unit['person_id'])
                     name = npc.name if npc else '原门人'

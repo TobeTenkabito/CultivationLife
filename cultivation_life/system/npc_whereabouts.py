@@ -8,6 +8,33 @@ from ..person_assignments import research_assignment
 from .faction_geography import person_site
 
 
+def cached_person(game, entry):
+    """Read elapsed years from the encounter date without advancing the saved snapshot."""
+    from ..models import SectNpc
+    raw = entry.get("npc")
+    if not raw or not is_free(raw) or raw.get("id") != entry.get("id"):
+        return None
+    npc = SectNpc.from_dict(raw)
+    npc.age += max(0, game.player.age - entry.get("last_seen_age", game.player.age))
+    if npc.lifespan is not None and npc.age >= npc.lifespan:
+        return None
+    return npc
+
+
+def cached_contact(game, identity):
+    entry = next((r for r in game.encounter_npc_cache if r.get("id") == identity), None)
+    return cached_person(game, entry) if entry else None
+
+
+def bounty_eligible(game, npc, *, assignments=None):
+    from ..spatial_people import accessible
+    if assignments is None:
+        from ..person_assignments import assignment_index
+        assignments = assignment_index(game)
+    return (is_free(npc) and not npc.custody and npc.id not in game.intrigue_state.get('npc_prisons', {})
+            and npc.id not in assignments and accessible(game, npc, assignments=assignments))
+
+
 def can_roam(game, npc):
     if (not is_free(npc) or npc.custody or npc.faction_id or npc.world in {'lost', 'rift'}
             or npc.id in game.intrigue_state.get('npc_prisons', {})
@@ -96,17 +123,13 @@ def letter_reason(game, npc, blocked, replies=None):
 
 
 def send_reply(game, identity, world, expected_age):
-    from ..models import SectNpc
     from ..relationship_records import find_person
     from ..spatial_people import contact_blocked
     if type(expected_age) not in (int, float) or expected_age != game.player.age or world != game.player.world:
         raise ValueError('这封传书已过时，请重新寄信')
     if not isinstance(identity, str) or not identity:
         raise ValueError('请选择收信人')
-    npc = find_person(game, identity, include_inactive=True)
-    if not npc:
-        raw = next((r['npc'] for r in game.encounter_npc_cache if (r.get('npc') or {}).get('id') == identity), None)
-        npc = SectNpc.from_dict(raw) if raw else None
+    npc = find_person(game, identity, include_inactive=True) or cached_contact(game, identity)
     if not npc:
         raise ValueError('此人已不在已知人物名册中')
     reason = letter_reason(game, npc, contact_blocked(game, npc))

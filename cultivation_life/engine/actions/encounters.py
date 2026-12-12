@@ -18,6 +18,7 @@ from ...rules import (
 )
 from ...runtime import decode_rng, encode_rng, now_iso
 from ...system.npc_system import perceived_power_text
+from ...system.npc_whereabouts import bounty_eligible, cached_contact, cached_person
 from ...spatial_people import accessible
 from ...world_state import encounter_weight, race_pair
 from ...system.possession_system import advance_player_age, current_body_age
@@ -200,13 +201,16 @@ def issue_bounty(deps: EncounterActionDependencies, game_id: str, npc_id: str, a
         raise ValueError("此人已经在你的通缉令上")
     npc = game.world_npcs.get(npc_id) or game.notable_npcs.get(npc_id)
     if not npc:
-        npc = deps._promote_cached_npc(game, npc_id, "被玩家颁布通缉令")
-    if not npc or not npc.alive or npc.world != player.world:
-        raise ValueError("只能通缉当前界面的固定人物或缓存人物")
+        npc = cached_contact(game, npc_id)
+        if npc and bounty_eligible(game, npc):
+            npc = deps._promote_cached_npc(game, npc_id, "被玩家颁布通缉令")
+    if not npc or not bounty_eligible(game, npc):
+        raise ValueError("只能通缉当前界面可查的自由修士")
+    seen = deps._npc_cultivation_perception(game, npc)
     bounty = {
         "id":f"bounty_{player.age}_{len(game.player_bounties)}", "target_id":npc.id,
         "name":npc.name, "world":npc.world, "status":"active", "issued_age":player.age,
-        "attempts":0, "target_power":round(deps._npc_power(npc),1),
+        "attempts":0, "target_power":round(seen["display_power"], 1),
         "authority":authority_row["id"], "issuer_name":authority_row["name"],
     }
     game.player_bounties.append(bounty)
@@ -296,7 +300,7 @@ def _personal_combat_step(deps: EncounterActionDependencies, game: GameState, ac
         event = deps.events_by_id[event_id]
         game.pending_event = deps._instantiate_event(event, game, rng)
         game.pending_event["runtime"] = copy.deepcopy(target)
-        player_power = deps._player_battle_power(game)
+        player_power = deps._player_battle_power(game, displayed=True)
         body = game.pending_event["body"]
         replacements = {
             "{team_size}": str(len(target["members"])),
@@ -358,6 +362,8 @@ def _known_npc_encounter_target(
     player = game.player
     config = WORLD_SYSTEMS["faction_conflict"]
     protected = deps._player_protected_npc_ids(game)
+    protected.update(row.get("id") for row in player.party)
+    protected.update(game.intrigue_state.get("npc_prisons", {}))
     candidates: list[tuple[SectNpc, str | None, bool]] = [
         (npc, None, False) for npc in [*game.world_npcs.values(), *game.notable_npcs.values()]
         if npc.alive and npc.world == player.world and npc.id not in protected
@@ -370,7 +376,9 @@ def _known_npc_encounter_target(
     for cached in game.encounter_npc_cache:
         raw = cached.get("npc", {})
         if raw.get("alive", True) and raw.get("world") == player.world and str(raw.get("id", "")) not in protected:
-            candidates.append((SectNpc.from_dict(raw), None, True))
+            person = cached_person(game, cached)
+            if person is not None:
+                candidates.append((person, None, True))
     known_chance = float(config["world_npc_encounter_chance"])
     if player.faction_id:
         known_chance += float(config["sect_npc_encounter_chance"])
@@ -378,7 +386,17 @@ def _known_npc_encounter_target(
         known_chance += min(0.18, len(game.encounter_npc_cache) * 0.005)
     if not candidates or rng.random() >= known_chance:
         return None
-    candidates = [entry for entry in candidates if entry[0].roster_state == "active" and accessible(game, entry[0])]
+    from ...person_assignments import assignment_index
+    from ...system.faction_geography import faction_site
+    from ...system.spatial_capabilities import site_key
+    assigned = assignment_index(game)
+    here = site_key(game)
+    homes = {sect.id: faction_site(sect, persist=False)["id"] for sect in game.sects.values()
+             if sect.world == player.world and not sect.extinct and sect.world not in {"lost", "rift"}}
+    candidates = [(npc, faction, cached) for npc, faction, cached in candidates
+                  if npc.roster_state == "active" and not npc.custody and npc.id not in assigned
+                  and (npc.location_id or homes.get(faction or npc.faction_id)) == here
+                  and accessible(game, npc, assignments=assigned)]
     if not candidates:
         return None
     weights = [
@@ -392,7 +410,9 @@ def _known_npc_encounter_target(
     if from_cache:
         cached = next(row for row in game.encounter_npc_cache if row.get("id") == npc.id)
         cached["seen_count"] = int(cached.get("seen_count", 1)) + 1
-        npc = deps._promote_cached_npc(game, npc.id, "再度相逢") or npc
+        npc = deps._promote_cached_npc(game, npc.id, "再度相逢")
+        if npc is None:
+            return None
     npc.encountered_player = True
     from ...system.duel_techniques import ensure_npc
     ensure_npc(npc, game=game)

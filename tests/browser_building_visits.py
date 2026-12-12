@@ -1,4 +1,4 @@
-"""Four-theme gazetteer layout and real scenery/industry/temple choices."""
+"""Two-palette gazetteer layout and real scenery/industry/temple choices."""
 import copy
 import json
 import sys
@@ -17,7 +17,7 @@ from cultivation_life.building_rules import config
 from cultivation_life.rules import add_item
 from cultivation_life.system.buddhist.rules import buddhist_config
 from test_economy_enterprises import buy
-from scripts.browser_navigation import navigation_locator
+from scripts.browser_navigation import navigation_locator, set_theme
 from fixtures.city_management_release import prepare_city_management, landscape_management, inspect_city_management
 
 
@@ -103,14 +103,14 @@ def main():
                 with sync_playwright() as pw:
                     browser=pw.chromium.launch()
                     errors=[]
-                    for theme in 'abdf':
+                    for theme in ('light', 'dark'):
                         for width,height in ((1440,960),(393,852)):
                             game,estate=fixture(engine)
                             page=browser.new_page(viewport=dict(width=width,height=height),reduced_motion='reduce')
                             page.on('pageerror',lambda e:errors.append(str(e)))
                             page.goto(f'http://127.0.0.1:{httpd.server_port}');page.wait_for_function('configData&&window.GameThemes')
                             page.evaluate('GameThemes.ready')
-                            page.locator(f'[data-theme-picker=start] [data-theme-choice={theme}]').click()
+                            set_theme(page, theme)
                             page.evaluate('GameThemes.saved')
                             page.evaluate('async id=>loadGame(id)',game.id);open_map(page)
                             overview=page.locator('#map-locations .current .building-overview')
@@ -124,7 +124,7 @@ def main():
                             assert overview.locator('.building-art').first.is_visible()
                             overview.screenshot(path=str(output/f'detail-{theme}-{width}.png'))
                             for button in overview.locator('button').all():
-                                assert button.evaluate('n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1')
+                                assert button.evaluate('n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1'), button.evaluate('n=>[n.outerHTML.slice(0,280),n.scrollWidth,n.clientWidth,n.scrollHeight,n.clientHeight]')
                             assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+1')
                             initial=copy.deepcopy(engine.store.load(game.id).economy_v2)
                             enter(page,'estate:'+estate)
@@ -160,7 +160,7 @@ def main():
                     browser.close()
             finally:httpd.shutdown();httpd.server_close()
     (output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-    print('Building visits UI passed: 4 themes x desktop/mobile, transparent artwork, actual bounded insight, original books and zero-reward exploration')
+    print('Building visits UI passed: 2 palettes x desktop/mobile, transparent artwork, actual bounded insight, original books and zero-reward exploration')
 
 
 if __name__=='__main__':main()

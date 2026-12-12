@@ -187,18 +187,15 @@ def _would_enter_spirit_ranking(deps: EncounterDependencies, game: GameState, np
     ranking_world = npc.world
     if not deps._world_supports(ranking_world, "ranking"):
         return False
-    keys = [
-        (entry.realm_index, entry.layer, deps._npc_power(entry))
-        for entry in [
-            *game.world_npcs.values(), *game.notable_npcs.values(),
-            *(member for sect in game.sects.values() if sect.world == ranking_world for member in sect.npcs),
-        ]
-        if entry.alive and entry.world == ranking_world
-    ]
-    keys.append((game.player.realm_index, game.player.layer, deps._player_intrinsic_combat_power(game.player)))
-    keys.sort(reverse=True)
-    cutoff = keys[19] if len(keys) >= 20 else (-1, -1, -1.0)
-    return (npc.realm_index, npc.layer, power) > cutoff
+    from ..world.ranking import contenders, rank_key
+    candidate = rank_key(npc, power)
+    ahead = 0
+    for key, _, _ in contenders(deps, game, ranking_world):
+        if key <= candidate:
+            ahead += 1
+            if ahead == 20:
+                return False
+    return True
 
 
 def _promote_cached_npc(deps: EncounterDependencies, game: GameState, npc_id: str, reason: str) -> SectNpc | None:
@@ -213,11 +210,10 @@ def _promote_cached_npc(deps: EncounterDependencies, game: GameState, npc_id: st
             instantiate_social(game, npc)
             return npc
         return None
-    entry = next((row for row in game.encounter_npc_cache if row.get("id") == npc_id), None)
-    if not entry:
+    from ...system.npc_whereabouts import cached_contact
+    npc = cached_contact(game, npc_id)
+    if npc is None:
         return None
-    npc = SectNpc.from_dict(entry["npc"])
-    npc.age += max(0, game.player.age - int(entry.get("last_seen_age", game.player.age)))
     game.notable_npcs[npc.id] = npc
     instantiate_social(game, npc)
     game.encounter_npc_cache = [row for row in game.encounter_npc_cache if row.get("id") != npc_id]

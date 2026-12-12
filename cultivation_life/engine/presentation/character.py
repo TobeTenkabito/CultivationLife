@@ -258,40 +258,77 @@ def _relationship_combat_power(deps: CharacterViewDependencies, relation: dict[s
     return round(base + technique_bonus + item_bonus, 1)
 
 
-def _public_party(deps: CharacterViewDependencies, game: GameState) -> list[dict[str, Any]]:
-    result: list[dict[str, Any]] = []
-    from ...system.intrigue.custody import is_imprisoned
+def _party_sources(deps: CharacterViewDependencies, game: GameState):
+    """Resolve eligible allies once, before applying any observer-specific disguise."""
+    from ...relationship_records import find_person
+    from ...spatial_people import accessible
+    seen = set()
     for reference in game.player.party:
-        if is_imprisoned(game, str(reference.get('id', ''))):
+        identity = str(reference.get("id", ""))
+        if not identity or identity in seen or identity in game.intrigue_state.get('npc_prisons', {}):
+            continue
+        seen.add(identity)
+        npc = deps._find_npc(game, identity)
+        # A filtered original (deployed, held or in another instance) must
+        # never re-enter combat through a friendship or spouse record.
+        if npc is None and find_person(game, identity) is not None:
+            continue
+        if npc and (not is_free(npc) or npc.custody or npc.world != game.player.world):
             continue
         companion = game.player.dao_companion
         if companion and companion.get("id") == reference.get("id"):
-            if is_free(companion) and companion.get("world") == game.player.world:
-                perception = deps._relationship_cultivation_perception(game, companion, "道侣")
-                result.append({
-                    "id": companion["id"], "name": companion["name"],
-                    "realm_index": perception["realm_index"], "layer": perception["layer"],
-                    "realm_name": perception["realm_name"],
-                    "combat_power": perception["display_power"] or deps._relationship_combat_power(companion),
-                    "cultivation_concealment": {
-                        key: value for key, value in perception.items()
-                        if key not in {"realm_index", "layer", "realm_name", "display_power"}
-                    } if perception["concealed"] else None,
-                    "affinity": round(float(companion.get("affinity", 0)), 1), "attitude": "道侣",
-                    "can_interact":game.governance_actions.get(f"party_interaction:{companion['id']}") != game.player.age,
-                    "can_cross_spirit":bool(deps._party_crossing_candidate(game, str(companion["id"]))),
-                    "selected_for_crossing":bool(
-                        game.player.joint_spirit_crossing
-                        and str(game.player.joint_spirit_crossing.get("id")) == str(companion["id"])
-                        and not game.player.joint_spirit_crossing.get("declined")
-                    ),
-                })
-            continue
-        npc = deps._find_npc(game, str(reference.get("id", "")))
-        relation = next((entry for entry in [game.player.master, *game.player.dao_friends, *game.player.disciples] if entry and str(entry.get("id")) == str(reference.get("id"))), None)
-        if npc and (not npc.alive or npc.world != game.player.world):
+            if is_free(companion) and accessible(game, companion):
+                yield npc, companion
             continue
         if npc and npc.id not in game.relationship_npcs:
+            yield npc, None
+            continue
+        relation = next((entry for entry in [game.player.master, *game.player.dao_friends, *game.player.disciples]
+                         if entry and str(entry.get("id")) == identity), None)
+        if relation and is_free(relation) and accessible(game, relation):
+            yield npc, relation
+
+
+def _combat_party(deps: CharacterViewDependencies, game: GameState) -> list[dict[str, Any]]:
+    result = []
+    for npc, relation in _party_sources(deps, game):
+        if npc:
+            result.append(dict(id=npc.id, name=npc.name, realm_index=npc.realm_index,
+                               path=npc.path, combat_power=deps._npc_power(npc)))
+        else:
+            strength = relation.get("combat_power")
+            result.append(dict(id=relation["id"], name=relation["name"], realm_index=relation["realm_index"],
+                               path=relation.get("path", "dao"),
+                               combat_power=strength if strength is not None else deps._relationship_combat_power(relation)))
+    return result
+
+
+def _public_party(deps: CharacterViewDependencies, game: GameState) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for npc, relation in _party_sources(deps, game):
+        if relation and relation is game.player.dao_companion:
+            companion = relation
+            perception = deps._relationship_cultivation_perception(game, companion, "道侣")
+            result.append({
+                "id": companion["id"], "name": companion["name"],
+                "realm_index": perception["realm_index"], "layer": perception["layer"],
+                "realm_name": perception["realm_name"],
+                "combat_power": perception["display_power"] or deps._relationship_combat_power(companion),
+                "cultivation_concealment": {
+                    key: value for key, value in perception.items()
+                    if key not in {"realm_index", "layer", "realm_name", "display_power"}
+                } if perception["concealed"] else None,
+                "affinity": round(float(companion.get("affinity", 0)), 1), "attitude": "道侣",
+                "can_interact":game.governance_actions.get(f"party_interaction:{companion['id']}") != game.player.age,
+                "can_cross_spirit":bool(deps._party_crossing_candidate(game, str(companion["id"]))),
+                "selected_for_crossing":bool(
+                    game.player.joint_spirit_crossing
+                    and str(game.player.joint_spirit_crossing.get("id")) == str(companion["id"])
+                    and not game.player.joint_spirit_crossing.get("declined")
+                ),
+            })
+            continue
+        if relation is None:
             perception = deps._npc_cultivation_perception(game, npc)
             row = {
                 "id": npc.id, "name": npc.name,
@@ -304,7 +341,7 @@ def _public_party(deps: CharacterViewDependencies, game: GameState) -> list[dict
                 } if perception["concealed"] else None,
                 "affinity": round(npc.affinity or 0, 1), "attitude": attitude_label(npc.affinity or 0, 0),
             }
-        elif relation and is_free(relation) and relation.get("world") == game.player.world:
+        else:
             perception = deps._relationship_cultivation_perception(game, relation)
             row = {
                 "id":str(relation["id"]), "name":str(relation["name"]),
@@ -318,8 +355,6 @@ def _public_party(deps: CharacterViewDependencies, game: GameState) -> list[dict
                 "affinity":round(float(relation.get("affinity",0)),1),
                 "attitude":attitude_label(float(relation.get("affinity",0)),0),
             }
-        else:
-            continue
         row["can_interact"] = game.governance_actions.get(f"party_interaction:{row['id']}") != game.player.age
         row["can_cross_spirit"] = bool(deps._party_crossing_candidate(game, row["id"]))
         row["selected_for_crossing"] = any(str(entry.get("id")) == row["id"] for entry in game.player.joint_friend_crossing)

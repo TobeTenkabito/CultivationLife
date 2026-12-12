@@ -173,6 +173,43 @@ def test_living_player_founder_and_absent_living_kin_block_extinction(engine):
     game.family_state['membership']={'kin':False};n=family.npcs[0];n.alive=True;n.world='spirit';n.family_traits['kin']=True
     resolve_line(game,family);assert 'line_successor' not in family.heritage
 
+@pytest.mark.parametrize("main", ["TECH_METAL_SCRIPTURE", "TECH_BAOPU_CANON"])
+def test_member_mastery_at_ninth_level_persists_without_regrant(engine, main):
+    from cultivation_life import traits
+    game, entity = game_at(engine)
+    book = "TECH_METAL_SCRIPTURE"
+    state = ensure(entity)
+    state["books"] = [book]
+    npc = entity.npcs[0]
+    npc.path, npc.realm_index, npc.spirit_root = "dao", 4, "supreme_metal"
+    npc.main_technique_id, npc.main_technique_level = main, 8
+    npc.technique_levels.update({book: 8, main: 8})
+    npc.trait_state = {}
+    npc.family_traits.pop("heritage_study", None)
+    purse = f"study:sect:{entity.id}"
+    account(game, purse)
+    transfer_value(game, "background:human", purse, 48 * 128, "门人研习津贴")
+    for year in range(23, 1023, 10):
+        game.player.age = year
+        state["research_year"] = year // 10
+        advance_member(game, entity, npc)
+        if npc.technique_levels[book] == 9:
+            break
+    assert npc.technique_levels[book] == 9
+    assert npc.main_technique_id == main
+    trait = traits.MASTERY[book]
+    assert traits.active(npc)[trait] == [book]
+    game = GameState.from_dict(game.to_dict())
+    entity = game.sects[entity.id]
+    npc = entity.npcs[0]
+    assert traits.active(npc)[trait] == [book]
+    traits.wash(npc, trait)
+    for _ in range(12):
+        game.player.age += 10
+        advance_member(game, entity, npc)
+    assert trait not in traits.active(npc)
+
+
 def test_npc_free_study_upgrade_donation_are_funded_and_idempotent(engine):
     game,entity=game_at(engine);state=ensure(entity);state['books']=['TECH_HUMAN_HERITAGE_1']
     npc=entity.npcs[0];npc.path='dao';npc.realm_index=4;npc.main_technique_id='TECH_HUMAN_HERITAGE_2'

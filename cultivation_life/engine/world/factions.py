@@ -153,7 +153,7 @@ def _dissolve_player_sect(deps: FactionDependencies, game: GameState, sect: Sect
         game.player.faction_reward_preference = None
     game.history.append(HistoryRecord(
         "SYS_PLAYER_SECT_DISSOLVED",1,game.player.age,"山门解散",sect.id,"dissolved",
-        f"{sect.name}因{reason}而解散；幸存门人散入天下，并未凭空陨落。",
+        f"{sect.name}因{reason}解散，幸存门人各奔东西。",
         {"sect_id":sect.id,"pressure":sect.pressure},
         ["system","faction","player_faction","extinction","world_news",f"world:{sect.world}"],
     ))

@@ -55,6 +55,7 @@ def bind_choices(engine: GameEngine) -> ChoiceDependencies:
 
 def bind_encounters(engine: GameEngine) -> EncounterDependencies:
     return EncounterDependencies(
+        _relationship_combat_power=lambda relation: engine._relationship_combat_power(relation),
         _add_enemy_party=lambda *args, **kwargs: engine._add_enemy_party(*args, **kwargs),
         _condition=lambda *args, **kwargs: engine._condition(*args, **kwargs),
         _encounter_person_name=lambda *args, **kwargs: engine._encounter_person_name(*args, **kwargs),
