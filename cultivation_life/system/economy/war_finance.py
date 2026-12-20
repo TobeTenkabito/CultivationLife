@@ -26,17 +26,31 @@ def reparations(game, war, winner, loser, amount):
     return paid
 
 
-def supplies(game, maps, war, loser, receive):
+def supplies(game, maps, war, loser, receive, *, receiver=None):
     source = war_account(game, war['kind'], loser, war['world'])
-    if not receive or game.player.world != war['world']:
-        return []
+    from . import depot
     from ..faction_geography import war_site
-    location = war_site(maps, war)['id']
+    # A defeated organization pays for delivery at the recipient's actual site.
+    stock = None
+    if receive and game.player.world == war['world']:
+        location = war_site(maps, war)['id']
+    elif receiver and not receiver.extinct and receiver.world == war['world']:
+        stock = depot.ensure(game, receiver)
+        location = stock['location']
+    else:
+        return []
     ensure_regional_market(game, maps, war['world'], location)
     market = game.economy_v2['markets'][f'{war["world"]}:{location}']
     supplied = []
     from ...content_registry import ITEM_CATALOG
     for item, row in market['commodities'].items():
+        if item not in ITEM_CATALOG or not {'pill', 'equipment', 'artifact', 'weapon'}.intersection(ITEM_CATALOG[item].tags):
+            continue
+        if stock is not None:
+            if depot.occupied(stock) >= 10000:
+                break
+            if 'item:' + item not in depot.catalog(war['world']):
+                continue
         if row['stock'] < 1:
             continue
         bill = quote(row, 'buy', 1)
@@ -46,8 +60,14 @@ def supplies(game, maps, war, loser, receive):
         transfer_value(game, f'market:{market["id"]}', f'operator:{market["id"]}', bill['fee'], '和约资材采购手续费')
         row['stock'] -= 1
         reprice(game, market, row)
-        add_item(game.player, item)
+        if stock is None:
+            add_item(game.player, item)
+        else:
+            key = 'item:' + item
+            stock['stock'][key] = stock['stock'].get(key, 0) + 1
         supplied.append(ITEM_CATALOG[item].name)
         if len(supplied) == 3:
             break
+    if stock is not None and supplied:
+        depot.record(stock, game, '和约交付物资：' + '、'.join(supplied))
     return supplied

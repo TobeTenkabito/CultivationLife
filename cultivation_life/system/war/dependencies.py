@@ -187,6 +187,7 @@ class WarPeaceDependencies:
 
 @dataclass(frozen=True, slots=True)
 class WarActionsDependencies:
+    _generate_ai_peace_offer: Callable[..., Any]
     _append_war_log: Callable[..., Any]
     _available_warriors: Callable[..., Any]
     _call_war_allies: Callable[..., Any]
@@ -199,14 +200,12 @@ class WarActionsDependencies:
     _npc_faction_id: Callable[..., Any]
     _npc_power: Callable[..., Any]
     _npc_realm_name: Callable[..., Any]
-    _participant_side: Callable[..., Any]
     _player_has_war_voice: Callable[..., Any]
     _player_war_side: Callable[..., Any]
     _resolve_field_attack: Callable[..., Any]
     _resolve_player_war_round: Callable[..., Any]
     _war_formation_contexts: Callable[..., Any]
     _war_formation_text: Callable[..., Any]
-    _war_player_identity: Callable[..., Any]
     _war_rules: Callable[..., Any]
     _war_side_name: Callable[..., Any]
     _wear_war_guard_arrays: Callable[..., Any]
@@ -231,13 +230,13 @@ class WarActionsDependencies:
 
 @dataclass(frozen=True, slots=True)
 class WarPresentationDependencies:
+    _available_warriors: Callable[..., Any]
     _get_maps: Callable[[], MapPort]
     _allied_powers: Callable[..., Any]
     _ensure_war_shape: Callable[..., Any]
     _find_npc: Callable[..., Any]
     _npc_power: Callable[..., Any]
     _npc_realm_name: Callable[..., Any]
-    _participant_side: Callable[..., Any]
     _player_has_war_voice: Callable[..., Any]
     _player_war_side: Callable[..., Any]
     _war_formation_contexts: Callable[..., Any]

@@ -43,8 +43,8 @@ def main():
                         form.locator('select').first.select_option('stones')
                         for width, height in [(1440, 960), (393, 852), (852, 393)]:
                             page.set_viewport_size(dict(width=width, height=height))
-                            for theme in 'abdf':
-                                page.evaluate('v=>document.documentElement.dataset.theme=v', theme)
+                            for theme in ('light', 'dark'):
+                                page.evaluate('v=>document.documentElement.dataset.pixelTheme=v', theme)
                                 assert form.evaluate('(n)=>n.scrollWidth<=n.clientWidth+1')
                         # Another page opened an original event after this form rendered.
                         fresh = engine._load(g.id)
@@ -86,6 +86,8 @@ def main():
                         g.player.realm_index, g.player.layer = 1, 1
                         engine.store.save(g)
                         page.evaluate('async id=>loadGame(id)', g.id)
+                        if not page.locator('#war-card').is_visible():
+                            navigation_locator(page, '[data-panel-target=war]').click()
                         root = page.locator('#strategic-war-panel')
                         root.get_by_role('tab', name='战役', exact=True).click()
                         root.locator(f'[data-campaign-id="{child["id"]}"]').click()
@@ -93,7 +95,7 @@ def main():
                         assert '敌方军需未侦明' in root.locator('.strategy-army-defender').inner_text()
                         assert '军需可支撑' in root.locator('.strategy-army-attacker').inner_text()
                         assert not errors, errors
-                        print('War presence UI passed: 12 form layouts; stale peace 400 without payment/retry; original reward; legal peace payment; ordinary-member enemy supply hidden', flush=True)
+                        print('War presence UI passed: 6 form layouts; stale peace 400 without payment/retry; original reward; legal peace payment; ordinary-member enemy supply hidden', flush=True)
                     finally: browser.close()
             finally: http.shutdown(); http.server_close(); thread.join(timeout=2)
 

@@ -3334,7 +3334,7 @@ class GameEngine:
 
     def _resolve_player_war_round(
         self, game: GameState, war: dict[str, Any], side: str, rng: random.Random,
-    ) -> None:
+    ) -> bool:
         return war_combat._resolve_player_war_round(self._dependencies.war.combat, game, war, side, rng)
 
     def _resolve_war_vanguard(self, game: GameState, pending: dict[str, Any], mode: str, rng: random.Random) -> tuple[str, str]:
@@ -3373,8 +3373,8 @@ class GameEngine:
                   third_party_id: str = "", third_status: str = "neutral", concede: bool = False) -> dict[str, Any]:
         return war_peace.war_peace(self._dependencies.war.peace, game_id, war_id, term, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, concede=concede)
 
-    def war_action(self, game_id: str, war_id: str, action: str, *, ally_id: str = "") -> dict[str, Any]:
-        return war_actions.war_action(self._dependencies.war.actions, game_id, war_id, action, ally_id=ally_id)
+    def war_action(self, game_id: str, war_id: str, action: str, *, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
+        return war_actions.war_action(self._dependencies.war.actions, game_id, war_id, action, ally_id=ally_id, offer_revision=offer_revision)
 
     def _maybe_map_war_encounter(self, game, rng):
         return war_actions._maybe_map_war_encounter(self._dependencies.war.actions, game, rng)

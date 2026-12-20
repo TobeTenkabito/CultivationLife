@@ -280,8 +280,8 @@ def test_completed_history_is_bounded_before_save_not_only_next_declaration(engi
     assert GameState.from_dict(g.to_dict())
 
 
-def test_legacy_decisive_case_preserves_actual_demand_and_settles_once(api):
-    e,post=api;g,_=scenario(e)
+def legacy_case(e):
+    g,_=scenario(e)
     org=materialize(bind(e),g,'spirit','woodborn',random.Random(8))
     child=e._start_war(g,'sect','taixuan',org.id,initiated_by_player=True)
     child.update(kind='race',attacker_id='human',defender_id='woodborn',status='peace_ready',winner='defender',war_score=-30.,battles=3)
@@ -292,6 +292,12 @@ def test_legacy_decisive_case_preserves_actual_demand_and_settles_once(api):
     del relations_for(g)['human|woodborn']
     child['peace_offer']=e._generate_ai_peace_offer(g,child,'defender')
     victim=next(d['target_id'] for d in child['peace_offer']['demands'] if d['term']=='execute')
+    return g,child,victim
+
+
+def test_legacy_decisive_case_preserves_actual_demand_and_settles_once(api):
+    e,post=api
+    g,child,victim=legacy_case(e)
     e.store.save(g);snapshot(e,g.id)
     shown=e.get_game(g.id)['war_system']['strategic']
     assert shown['legacy_wars'][0]['terms']

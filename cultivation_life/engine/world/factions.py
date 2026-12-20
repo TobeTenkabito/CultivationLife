@@ -386,7 +386,10 @@ def _sect_finance_notices(deps: FactionDependencies, game, sect, rng):
         for war in game.wars:
             if war.get('status') not in {'active','peace_ready'} or sect.id not in participant_ids(war):continue
             if war.get('strategic_war_id'):
-                if sect.id not in war.get('withdrawn_orgs',[]):recall(game,war,sect)
+                if sect.id not in war.get('withdrawn_orgs', []) and recall(game, war, sect):
+                    from ...system.strategic_war.settlement import receipt
+                    parent = next(row for row in game.strategic_war_state['wars'] if row['id'] == war['strategic_war_id'])
+                    receipt(game, parent, war)
             else:
                 for side in ('attacker','defender'):
                     ids=[identity for identity in war.get('roster',{}).get(side,[]) if war.get('roster_owner',{}).get(identity)==sect.id]
@@ -612,7 +615,7 @@ def _random_sect_diplomacy_event(deps: FactionDependencies, game: GameState, rng
     if new_status=='war':
         from ...system.war.occupancy import busy
         from ...system.war.policy import strategic_conflicts
-        if busy(game,first,managed_only=True) or busy(game,second,managed_only=True) or strategic_conflicts(game,first.id,second.id):
+        if busy(game,first) or busy(game,second) or strategic_conflicts(game,first.id,second.id):
             return
     deps._set_diplomatic_relation(game, relation, new_status, first.id, second.id, "sect", affinity)
     summary = f"{first.name}与{second.name}{action}，宗门关系转为{RELATION_LABELS[new_status]}（好感 {affinity:.0f}）。"

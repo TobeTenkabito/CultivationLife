@@ -1,0 +1,249 @@
+"""Reproduce invalid postwar states through the actual war panel on new saves."""
+
+from pathlib import Path
+import sys
+import tempfile
+import threading
+from http.server import ThreadingHTTPServer
+from unittest.mock import patch
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tests')]
+from cultivation_life import server
+from cultivation_life.engine import GameEngine
+from cultivation_life.content_registry import WORLD_SYSTEMS
+from cultivation_life.system.war import logistics
+from cultivation_life.system.economy.ledger import transfer_value, balance
+from scripts.browser_navigation import navigation_locator, click_control
+from test_war_settlement_regressions import setup_war
+from test_strategic_war import legacy_case
+
+
+def check(e, http, p):
+    browser = p.chromium.launch(args=['--disable-gpu'])
+    page = browser.new_context(viewport=dict(width=1440, height=960), reduced_motion='reduce').new_page()
+    confirmations = []
+
+    def dialog(d):
+        if '让步处死本方' in d.message:
+            confirmations.append(d.message)
+            if len(confirmations) == 1:
+                d.dismiss()
+                return
+        d.accept()
+
+    page.on('dialog', dialog)
+    page.goto(f'http://127.0.0.1:{http.server_port}')
+    page.wait_for_function('!!configData')
+
+    def show(g):
+        e.store.save(g)
+        page.evaluate('async id=>loadGame(id)', g.id)
+        page.wait_for_function('id=>!busy&&game.id===id', arg=g.id)
+        if not page.locator('#war-card').is_visible():
+            navigation_locator(page, '[data-panel-target=war]').click()
+
+    def submit(label, endpoint='war-action'):
+        with page.expect_response(lambda r: r.url.endswith('/' + endpoint)) as resp:
+            click_control(page.locator('#war-list').get_by_role('button', name=label, exact=True))
+        page.wait_for_function('!busy')
+        print(label, resp.value.status, flush=True)
+        return resp.value.status
+
+    g, w = setup_war(e)
+    w.update(battles=2, war_score=-40.)
+    show(g)
+    page.locator('.war-peace-form select').first.select_option('white_peace')
+    other = page.context.new_page()
+    other.on('dialog', lambda d: d.accept())
+    other.goto(page.url)
+    other.wait_for_function('!!configData')
+    other.evaluate('async id=>loadGame(id)', g.id)
+    other.wait_for_function('id=>!busy&&game.id===id', arg=g.id)
+    if not other.locator('#war-card').is_visible():
+        navigation_locator(other, '[data-panel-target=war]').click()
+    with other.expect_response(lambda r: r.url.endswith('/war-action')) as resp:
+        click_control(other.locator('#war-list').get_by_role('button', name='主动撤退', exact=True))
+    assert resp.value.status == 200
+    other.wait_for_function('!busy')
+    other.close()
+    before = e.store._path(g.id).read_bytes()
+    assert submit('以战果提出条件', 'war-peace') == 400
+    assert e.store._path(g.id).read_bytes() == before
+    page.wait_for_function("!busy && game.war_system.wars[0].status==='peace_ready'")
+    assert not page.locator('.war-peace-form').count()
+    page.keyboard.press('Escape')
+    g = e.store.load(g.id)
+    victim = g.wars[0]['peace_offer']['demands'][0]['target_id']
+    npc = e._find_npc(g, victim)
+    npc.alive = False
+    npc.death_reason = '寿终'
+    show(g)
+    assert submit('接受战败和约') == 200
+    page.locator('.war-peace-offer').get_by_text('和约已更新', exact=False).wait_for()
+    new = e.store.load(g.id).wars[0]
+    assert new['status'] == 'peace_ready' and new['peace_offer']['revision'] == 1
+    assert all(d['target_id'] != victim for d in new['peace_offer']['demands'])
+    assert submit('接受战败和约') == 200
+    ended = e.store.load(g.id).wars[0]
+    assert ended['status'] == 'ended' and ended['peace_terms'] == new['peace_offer']['demands']
+    g, w = setup_war(e)
+    w['morale'] = dict(attacker=1.0, defender=1.0)
+    for s in ('attacker', 'defender'):
+        for key in [logistics.wallet(w, s), 'organization:sect:' + w[s + '_id']]:
+            transfer_value(g, key, 'background:human', balance(g, key), '测试双边断供')
+        w['logistics']['sides'][s]['items'].clear()
+    show(g)
+    assert submit('跳过先锋，命主力会战') == 200
+    assert e.store.load(g.id).wars[0]['winner'] is None
+    assert not page.locator('.war-peace-form select').count()
+    assert submit('双方相持，签订白和', 'war-peace') == 200
+    w = e.store.load(g.id).wars[0]
+    assert w['status'] == 'ended' and w['winner'] is None and w['peace_term'] == 'white_peace'
+    assert not page.locator('body.busy').count()
+    g, w = setup_war(e)
+    e._war_relation(g, 'sect', 'tianjian', 'puti').update(status='alliance', affinity=100.)
+    wallet = logistics.wallet(w, 'attacker')
+    transfer_value(g, 'background:human', wallet, 1000000, '验收军费')
+    w.update(battles=2, war_score=45.)
+    escaped = w['roster']['defender'][0]
+    w['escaped']['defender'].append(escaped)
+    show(g)
+    page.locator('.war-ally-form select').first.select_option('puti')
+    assert submit('发送参战邀请') == 200
+    card = page.locator('.war-strategy').filter(has=page.locator('[data-war-strategy=scout]'))
+    quote = card.text_content()
+    before = balance(e.store.load(g.id), wallet)
+    assert submit('侦察敌情') == 200
+    assert f"灵石 {before - balance(e.store.load(g.id), wallet)}；" in quote
+    assert page.locator('[data-war-strategy=scout]').first.is_disabled()
+    page.locator('.war-peace-form select').first.select_option('execute')
+    target = page.locator('.war-peace-form .conditional-target')
+    assert not target.locator(f'option[value="{escaped}"]').count()
+    victim = target.input_value()
+    assert victim and submit('以战果提出条件', 'war-peace') == 200
+    saved = e.store.load(g.id)
+    assert e._find_npc(saved, escaped).alive and not e._find_npc(saved, victim).alive
+
+    g, w = setup_war(e)
+    for side in ('attacker', 'defender'):
+        w['morale'][side] = 1.
+        w['logistics']['sides'][side]['items'].clear()
+        for key in [logistics.wallet(w, side), 'organization:sect:' + w[side + '_id']]:
+            transfer_value(g, key, 'background:human', balance(g, key), '断供')
+    show(g)
+    assert submit('先锋出阵') == 200
+    with page.expect_response(lambda r: r.url.endswith('/choice')) as choice:
+        click_control(page.locator('#event-choices button').filter(has_text='率队出阵').first)
+    assert choice.value.status == 200
+    page.wait_for_function('!busy && !game.pending_event')
+    if not page.locator('#war-card').is_visible():
+        navigation_locator(page, '[data-panel-target=war]').click()
+    assert submit('双方相持，签订白和', 'war-peace') == 200
+    assert not page.locator('body.busy').count()
+
+    g, w, victim = legacy_case(e)
+    w['controller'] = 'player'
+    show(g)
+    assert not page.get_by_role('button', name='接受战败和约').count()
+    legacy = page.locator('.strategy-legacy').filter(has_text='旧族战待接续')
+    legacy.locator('summary').click()
+    assert e._find_npc(g, victim).name in legacy.inner_text()
+    stale = e.store.load(g.id)
+    e._find_npc(stale, victim).alive = False
+    e.store.save(stale)
+    with patch.object(e, '_vote_probability', return_value=1.):
+        for revision in (0, 1):
+            with page.expect_response(lambda r: r.url.endswith('/strategic-war')) as response:
+                click_control(legacy.get_by_role('button', name='表决结清原案'))
+            assert response.value.status == 200
+            assert response.value.request.post_data_json['offer_revision'] == revision
+            page.wait_for_function('!busy')
+            saved = e.store.load(g.id)
+            if revision == 0:
+                assert saved.wars[0]['status'] == 'peace_ready'
+                replacement = saved.wars[0]['peace_offer']['demands'][0]['target_id']
+                target = e._find_npc(saved, replacement)
+                assert target.alive and target.name in legacy.inner_text()
+                assert '原案条款已更新' in legacy.inner_text()
+            else:
+                assert saved.wars[0]['status'] == 'ended' and not e._find_npc(saved, replacement).alive
+                assert not legacy.count() and not page.locator('body.busy').count()
+    print('旧族战复核与重新表决通过', flush=True)
+    g, w = setup_war(e, False)
+    g.player.realm_index = 4
+    show(g)
+    panel = page.locator('#war-list')
+    assert not panel.get_by_role('button', name='跳过先锋，命主力会战').count()
+    assert panel.get_by_role('button', name='亲自参加第 1 场会战').is_enabled()
+    assert '下一次外交行动' in panel.inner_text()
+
+    g, w = setup_war(e)
+    show(g)
+    assert submit('先锋出阵') == 200
+    stale = e.store.load(g.id)
+    ids = stale.pending_event['runtime']['enemy_ids']
+    for key in ids:
+        npc = e._find_npc(stale, key)
+        npc.alive, npc.death_reason = False, '寿终'
+    e.store.save(stale)
+    page.evaluate('async id=>loadGame(id)', g.id)
+    page.wait_for_function('!busy && !!game.pending_event')
+    with page.expect_response(lambda r: r.url.endswith('/choice')) as choice:
+        click_control(page.locator('#event-choices button').filter(has_text='率队出阵').first)
+    assert choice.value.status == 200
+    page.wait_for_function('!busy && !game.pending_event')
+    saved = e.store.load(g.id)
+    assert saved.wars[0]['logistics'] == stale.wars[0]['logistics']
+    assert not saved.wars[0]['preliminary_resolved'] and not page.locator('body.busy').count()
+    if not page.locator('#war-card').is_visible():
+        navigation_locator(page, '[data-panel-target=war]').click()
+    assert submit('先锋出阵') == 200
+    assert not set(ids).intersection(e.store.load(g.id).pending_event['runtime']['enemy_ids'])
+
+    g, w = setup_war(e)
+    w.update(battles=2, war_score=31.)
+    show(g)
+    page.locator('.war-peace-form select').first.select_option('execute')
+    enemy = page.locator('.conditional-target').input_value()
+    own = page.locator('.conditional-concession-target')
+    concede = panel.get_by_role('button', name='出卖本方利益求和')
+    assert own.is_visible() and not own.input_value() and concede.is_disabled()
+    candidates = e._available_warriors(g, w, 'attacker')
+    selected = candidates[-1]
+    own.select_option(selected.id)
+    before = e.store._path(g.id).read_bytes()
+    click_control(concede)
+    assert selected.name in confirmations[0] and e.store._path(g.id).read_bytes() == before
+    assert submit('出卖本方利益求和', 'war-peace') == 200
+    saved = e.store.load(g.id)
+    assert confirmations == [confirmations[0]] * 2
+    assert e._find_npc(saved, enemy).alive
+    assert [n.id for n in candidates if not e._find_npc(saved, n.id).alive] == [selected.id]
+    print('指挥权交接、过期先锋重选与让步点名通过', flush=True)
+    browser.close()
+
+
+def main():
+    with tempfile.TemporaryDirectory() as path, patch.dict(WORLD_SYSTEMS['intrigue_dlc'], enabled=False):
+        e = GameEngine(ROOT, Path(path) / 'saves')
+
+        class Handler(server.Handler):
+            def log_message(self, *args):
+                pass
+
+        with patch.object(server, 'ENGINE', e), patch.object(server, 'PERSISTENCE_ROOT', Path(path)):
+            with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as http:
+                t = threading.Thread(target=http.serve_forever, daemon=True)
+                t.start()
+                try:
+                    with sync_playwright() as p:
+                        check(e, http, p)
+                finally:
+                    http.shutdown()
+                    t.join()
+
+
+if __name__ == '__main__':
+    main()

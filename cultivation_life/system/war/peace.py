@@ -2,17 +2,14 @@ from __future__ import annotations
 from typing import Any
 from ...models import GameState
 from ...models import HistoryRecord
-from ...content_registry import ITEM_CATALOG
-from ...content_registry import MARKET_GOODS
+from .policy import third_parties
 from ...world_state import RELATION_LABELS
 from ...content_registry import WORLD_SYSTEMS
-from ...rules import add_item
 from ..faction_geography import can_enter_faction
 import copy
 from ..semantic_events import emit
 from ...runtime import encode_rng
 from ...runtime import now_iso
-from ...rules import remove_item
 from .dependencies import WarPeaceDependencies
 
 
@@ -114,6 +111,22 @@ def _conclude_war_bundle(deps: WarPeaceDependencies, game: GameState, war: dict[
     return "；".join(details)
 
 
+def _validate_third_party(game, war, third_party_id, third_status):
+    if not isinstance(third_party_id, str) or third_party_id not in {row['id'] for row in third_parties(game, war)}:
+        raise ValueError("请选择同界存续且未参战的第三方势力")
+    if not isinstance(third_status, str) or third_status not in RELATION_LABELS or third_status == "war":
+        raise ValueError("和约不能代替宣战或设置未知关系")
+
+
+def _execution_target(deps, game, war, loser, loser_id, target_id):
+    if not target_id:
+        raise ValueError("请明确选择要处死的修士")
+    for npc in deps._available_warriors(game, war, loser, loser_id):
+        if npc.id == target_id:
+            return npc
+    raise ValueError("指定处死的修士不属于战败方参战名册")
+
+
 def _conclude_war(deps: WarPeaceDependencies, game: GameState, war: dict[str, Any], term: str, beneficiary: str, *, automatic: bool = False,
                   target_id: str = "", target_power_id: str = "", third_party_id: str = "",
                   third_status: str = "neutral", finalize: bool = True) -> str:
@@ -132,10 +145,7 @@ def _conclude_war(deps: WarPeaceDependencies, game: GameState, war: dict[str, An
         from ..territory.peace import apply as territorial_peace
         detail=territorial_peace(game,deps.maps,war['world'],loser_id,term,target_id)
     elif term == "execute":
-        candidates = deps._available_warriors(game, war, loser, loser_id)
-        victim = deps._find_npc(game, target_id) if target_id else (candidates[0] if candidates else None)
-        if not victim or victim not in candidates:
-            raise ValueError("指定处死的修士不属于战败方参战名册")
+        victim = _execution_target(deps, game, war, loser, loser_id, target_id)
         victim.alive = False
         victim.death_reason = "战败和约指定处死"
         if not automatic and deps._player_war_side(game, war) == beneficiary:
@@ -148,8 +158,7 @@ def _conclude_war(deps: WarPeaceDependencies, game: GameState, war: dict[str, An
         relation.update(status="vassal", affinity=45.0, since_age=game.player.age, overlord=winner_id, subject=loser_id)
         detail = f"{loser_name}成为{winner_name}的附庸"
     elif term == "change_relation":
-        if not third_party_id or third_party_id in {winner_id, loser_id}:
-            raise ValueError("必须指定第三方势力")
+        _validate_third_party(game, war, third_party_id, third_status)
         third = deps._war_relation(game, war["kind"], loser_id, third_party_id)
         deps._set_diplomatic_relation(game, third, third_status, loser_id, third_party_id, war["kind"], 65 if third_status == "alliance" else 0)
         detail = f"{loser_name}被迫对第三方改为{RELATION_LABELS.get(third_status, third_status)}"
@@ -160,17 +169,10 @@ def _conclude_war(deps: WarPeaceDependencies, game: GameState, war: dict[str, An
         detail = f"{loser_name}向{winner_name}上供灵石 {amount}"
     elif term == "supplies":
         own_id = deps._war_player_identity(game, war)
-        supplied: list[str] = []
-        if own_id == winner_id:
-            from ..economy.war_finance import supplies
-            supplied = supplies(game, deps.maps, war, loser_id, True)
-        elif own_id == loser_id:
-            for item in list(game.player.inventory):
-                if len(supplied) >= 3:
-                    break
-                if item.id != "spirit_stone" and remove_item(game.player, item.id):
-                    supplied.append(item.name)
-        detail = f"{loser_name}缴纳丹药与装备" + (f"（{'、'.join(supplied)}）" if supplied else "")
+        from ..economy.war_finance import supplies
+        receiver = deps._war_sect(game, winner_id) if war['kind'] == 'sect' and own_id != winner_id else None
+        supplied = supplies(game, deps.maps, war, loser_id, own_id == winner_id, receiver=receiver)
+        detail = f"{loser_name}缴纳丹药与装备" + (f"（{'、'.join(supplied)}）" if supplied else "（无可交付物资）")
     elif term == 'economic_rights':
         from ..economy.war_assets import transfer
         detail = transfer(game, deps.maps, war, winner_id, loser_id, strict=True)
@@ -243,7 +245,7 @@ def _conclude_war(deps: WarPeaceDependencies, game: GameState, war: dict[str, An
             if cross_relation.get("status") not in {"alliance", "vassal"}:
                 cross_relation.update(status="truce", affinity=max(-20.0, float(cross_relation.get("affinity", -40))), since_age=game.player.age)
                 cross_relation["truce_until_unit"] = truce_until
-    text = ("厌战迫使双方签订无条件和平；" if automatic else f"双方签订和约；") + detail + f"，停战 {int(deps._war_rules().get('truce_units', 5))} 个行动单位。"
+    text = ("双方签订无条件和平；" if term == "white_peace" else "双方签订和约；") + detail + f"，停战 {int(deps._war_rules().get('truce_units', 5))} 个行动单位。"
     deps._append_war_log(game, war, "战争结束", text)
     game.history.append(HistoryRecord(
         "SYS_WAR_PEACE", 1, game.player.age, "战争和约", term, "ended", text,
@@ -264,15 +266,21 @@ def war_peace(deps: WarPeaceDependencies, game_id: str, war_id: str, term: str, 
         raise ValueError("当前没有可供和谈的战争")
     if war.get('outpost_id'):
         raise ValueError('驻地和约须通过诸天开拓原军令入口办理')
+    if war.get('kind') == 'race':
+        raise ValueError('旧族战待接续，请先在战争统筹页处理原案')
     if war.get("controller") != "player" or not deps._player_has_war_voice(game, war):
         raise ValueError("你没有代表势力签署和约的权力")
     if war.get("strategic_war_id"):
         raise ValueError("组织战役不能单独代表整个种族签约，请使用战争统筹页")
+    if war["status"] == "peace_ready" and not war.get("winner") and term != "white_peace":
+        raise ValueError("双方相持，只能无条件停战")
     if term not in deps.WAR_TERM_DEFS:
         raise ValueError("未知战争条款")
     if int(war.get("battles", 0)) < 2 and war.get("status") != "peace_ready" and term != "white_peace":
         raise ValueError("至少经历两场战事后才能提出有条件和谈")
     player_side = deps._player_war_side(game, war)
+    if war["status"] == "peace_ready" and war.get("winner") and player_side != war["winner"]:
+        raise ValueError("本方已战败，请刷新后核对并接受敌方和约")
     beneficiary = ("defender" if player_side == "attacker" else "attacker") if concede else player_side
     if not beneficiary:
         raise ValueError("请由参战方提出议和")
@@ -287,6 +295,10 @@ def war_peace(deps: WarPeaceDependencies, game_id: str, war_id: str, term: str, 
         cost = int(round(cost * float(deps._war_rules().get("ally_term_cost_multiplier", 1.25))))
     if not concede and term != "white_peace" and effective_score < cost:
         raise ValueError(f"当前战争分数 {effective_score:.0f}，不足以提出该条款（需要 {cost}）")
+    if term == 'change_relation':
+        _validate_third_party(game, war, third_party_id, third_status)
+    if term == 'execute':
+        _execution_target(deps, game, war, loser, selected_power, target_id)
     if term == 'economic_rights':
         from ..economy.war_assets import eligible
         if not eligible(game, war, war[f'{beneficiary}_id'], selected_power):

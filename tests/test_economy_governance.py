@@ -19,7 +19,9 @@ def war_fixture(engine, game):
     relation = engine._war_relation(game, 'sect', 'tianjian', 'wanmo')
     engine._set_diplomatic_relation(game, relation, 'war', 'tianjian', 'wanmo', 'sect', -75)
     war = game.wars[-1]
-    war.update(war_score=100, battles=2, controller='player', status='peace_ready')
+    war.update(war_score=100, battles=2, controller='player')
+    war['morale']['defender'] = 0.
+    assert engine._finish_war_by_morale(game, war) and war['winner'] == 'attacker'
     engine.store.save(game)
     return war
 

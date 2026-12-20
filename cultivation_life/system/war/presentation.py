@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Any
 from ...models import GameState
-from ...content_registry import RACE_DEFINITIONS
+from .policy import third_parties
 import copy
 from ..territory.rules import enabled as territory_enabled
 from .dependencies import WarPresentationDependencies
@@ -14,7 +14,9 @@ def _public_war_system(deps: WarPresentationDependencies, game: GameState) -> di
         war for war in game.wars
         if not war.get('strategic_war_id') and not war.get('outpost_id') and (game.debug_world_news or war.get("world") == game.player.world)
     ]
-    for war in reversed(visible_wars[-20:]):
+    ongoing = [w for w in visible_wars if w['status'] != 'ended']
+    history = [w for w in visible_wars if w['status'] == 'ended']
+    for war in [*reversed(ongoing), *reversed(history[-20:])]:
         deps._ensure_war_shape(game, war)
         public = copy.deepcopy(war)
         public.pop("logistics", None)
@@ -23,16 +25,19 @@ def _public_war_system(deps: WarPresentationDependencies, game: GameState) -> di
         public["player_side"] = deps._player_war_side(game, war)
         from .logistics import public as public_logistics, action_quotes
         public["supplies"] = public_logistics(game, war, public["player_side"])
-        public["supply_actions"] = action_quotes(game, war, public["player_side"])
         public["action_blocked"] = blocked
-        public["player_controls"] = not blocked and war.get("status") in {"active", "peace_ready"} and deps._player_has_war_voice(game, war)
-        if war.get('kind') == 'race' and war.get('status') in {'active','peace_ready'}:
-            public['player_controls'] = False
+        has_voice = bool(war.get("kind") != "race" and public["player_side"]
+                         and war.get("status") in {"active", "peace_ready"} and deps._player_has_war_voice(game, war))
+        public["player_controls"] = not blocked and has_voice and war.get("controller") == "player"
+        public["awaiting_command"] = (has_voice and war.get("controller") == "ai"
+                                      and war["status"] == "active" and min(war["morale"].values()) > 0)
+        can_order = public["player_controls"] and war["status"] == "active"
+        public["supply_actions"] = action_quotes(game, war, public["player_side"]) if can_order else []
         public["can_participate"] = bool(
             war.get("kind") != 'race' and war.get("status") == "active" and public["player_side"]
             and not blocked
         )
-        public["can_negotiate"] = not blocked and war.get("status") in {"active", "peace_ready"} and (int(war.get("battles", 0)) >= 2 or war.get("status") == "peace_ready")
+        public["can_negotiate"] = public["player_controls"] and (int(war.get("battles", 0)) >= 2 or war.get("status") == "peace_ready")
         public["coalitions"] = {
             side: [{**row, "name": deps._war_side_name(game, war["kind"], row["id"])}
                    for row in war["coalitions"][side]]
@@ -41,7 +46,7 @@ def _public_war_system(deps: WarPresentationDependencies, game: GameState) -> di
         cooldown = int(deps._war_rules().get("ally_call_cooldown_units", 3))
         player_side = public["player_side"]
         callable_allies: list[dict[str, Any]] = []
-        if player_side:
+        if can_order:
             for row in deps._allied_powers(game, war, player_side):
                 prior = war["called_allies"].get(f"{player_side}:{row['id']}")
                 if prior and (prior.get("accepted") or game.diplomacy_unit - int(prior.get("unit", 0)) < cooldown):
@@ -74,19 +79,12 @@ def _public_war_system(deps: WarPresentationDependencies, game: GameState) -> di
                 float(public["power_summary"][formation_side]["composite"])
                 * float(context["modifier"]), 1,
             )
-        if war["kind"] == "race":
-            public["third_parties"] = [
-                {"id": race_id, "name": row["name"]} for race_id, row in RACE_DEFINITIONS.items()
-                if war["world"] in row.get("worlds", []) and not deps._participant_side(war, race_id)
-            ]
-        else:
-            public["third_parties"] = [
-                {"id": sect.id, "name": sect.name} for sect in game.sects.values()
-                if not sect.extinct and sect.world == war["world"] and not deps._participant_side(war, sect.id)
-            ]
+        public["third_parties"] = third_parties(game, war)
+        eligible = {npc.id for side in ("attacker", "defender")
+                    for npc in deps._available_warriors(game, war, side)} if public['can_negotiate'] else set()
         public["roster"] = {
             side: [{"id": npc.id, "name": npc.name, "realm_name": deps._npc_realm_name(npc),
-                    "combat_power": round(deps._npc_power(npc), 1), "alive": npc.alive,
+                    "combat_power": round(deps._npc_power(npc), 1), "alive": npc.alive, "can_execute": npc.id in eligible,
                     "escaped": npc.id in set(war.get("escaped", {}).get(side, [])), "wounds": npc.wounds,
                     "owner_id": war["roster_owner"].get(npc.id, war[f"{side}_id"]),
                     "owner_name": deps._war_side_name(game, war["kind"], war["roster_owner"].get(npc.id, war[f"{side}_id"]))}

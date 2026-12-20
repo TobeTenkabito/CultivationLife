@@ -85,6 +85,15 @@ def validate_local_councils(state):
 
 
 def validate_dispatches(child):
+    if 'combat_orgs' in child or 'last_combat_round' in child:
+        orgs = child.get('combat_orgs')
+        last = child.get('last_combat_round')
+        participants = {r['id'] for side in ('attacker', 'defender') for r in child['coalitions'][side]}
+        if (not isinstance(orgs, list) or not 1 <= len(orgs) <= 12
+                or any(not isinstance(org, str) or org not in participants for org in orgs)
+                or len(set(orgs)) != len(orgs) or type(last) is not int
+                or not 0 <= last <= child['logistics']['round']):
+            raise ValueError('战役实际交锋记录无效')
     rows=child.get('reinforcements',[])
     if not isinstance(rows,list) or len(rows)>10:
         raise ValueError('战役增援超出容量')
@@ -146,6 +155,14 @@ def validate_peace(w):
                     or any(not isinstance(effect.get(k),dict) or effect[k].get('kind') not in {'sect','family'}
                            or not isinstance(effect[k].get('id'),str) for k in ('payer','receiver'))):
                 raise ValueError('和约目标归属无效')
+            if effect['term'] == 'economic_rights':
+                groups = (effect.get('fleets', []), effect.get('released', []))
+                if any(not isinstance(group, list) or any(not isinstance(k, str) or not k for k in group)
+                       for group in groups):
+                    raise ValueError('和约商队编号无效')
+                ids = groups[0] + groups[1]
+                if len(ids) != len(set(ids)):
+                    raise ValueError('和约商队重复分配')
         if field=='peace_proposal' and (p.get('status') not in {'pending','accepted','rejected','expired'}
                 or type(p.get('expires')) is not int or p['expires']<p['age']):
             raise ValueError('和谈提案期限无效')

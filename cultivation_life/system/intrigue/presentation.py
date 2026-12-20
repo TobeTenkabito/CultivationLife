@@ -6,6 +6,7 @@ from ...models import GameState, SectNpc
 from ..npc_system import attitude_label
 from .dependencies import IntriguePresentationDependencies
 from .custody import imprisonment_error
+from ..war.policy import can_intervene
 
 
 def _intrigue_public_member(deps: IntriguePresentationDependencies, game: GameState, npc: SectNpc, record: dict[str, Any]) -> dict[str, Any]:
@@ -205,7 +206,7 @@ def _public_intrigue_system(deps: IntriguePresentationDependencies, game: GameSt
             ),
             "war_targets": [
                 {"id": str(war.get("id", "")), "name": f"{war.get('attacker_id')} 对 {war.get('defender_id')}"}
-                for war in game.wars if war.get("status") in {"active", "peace_ready"}
+                for war in game.wars if can_intervene(game, war, kind, faction_id)
             ],
             "disciple_recruitment": (
                 deps._public_intrigue_recruitment(game, faction_id, record)

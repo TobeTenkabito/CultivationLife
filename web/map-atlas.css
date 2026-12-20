@@ -1,4 +1,6 @@
 .map-atlas{margin:12px 0 20px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper)}
+/* Map locations stack the campaign, travel and building sections. */
+.map-atlas .atlas-detail{display:block}
 .atlas-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px;border-bottom:1px solid var(--line)}
 .atlas-toolbar strong{margin-right:auto}.atlas-toolbar select{max-width:200px}.atlas-toolbar button{min-width:40px}
 .atlas-view-tabs,.atlas-display-tabs{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}

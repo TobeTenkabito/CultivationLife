@@ -2,14 +2,14 @@ from __future__ import annotations
 from typing import Any
 import copy
 from . import logistics
+from .combat import finish_empty_field, opponent_power
 from ...runtime import encode_rng
 from ...runtime import now_iso
-from ..npc_system import npc_team_combat_power
 from ..faction_geography import war_site
 from .dependencies import WarActionsDependencies
 
 
-def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: str, *, ally_id: str = "") -> dict[str, Any]:
+def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: str, *, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
     from .occupancy import require_ordinary_entry
     require_ordinary_entry(deps.store, game_id, war_id)
     game = copy.deepcopy(deps._load(game_id))
@@ -29,7 +29,7 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
         raise ValueError("你尚未取得本势力的战争指挥权")
     if war.get("strategic_war_id"):
         raise ValueError("此战役按日历执行，请通过战争统筹页下达组织命令")
-    if war.get("kind") == "race" and action != "accept_ai_peace":
+    if war.get("kind") == "race":
         raise ValueError("旧族战待接续，请先在战争统筹页处理原案")
     rng = deps.decode_rng(game.seed, game.rng_state)
     if action in {'deploy_half','deploy_all'}:
@@ -62,7 +62,16 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
         offer = war.get("peace_offer")
         if war.get("status") != "peace_ready" or not offer or offer.get("recipient_side") != side:
             raise ValueError("当前没有需要接受的敌方和约")
-        deps._conclude_war_bundle(game, war, offer["demands"], offer["proposer_side"], automatic=True)
+        if type(offer_revision) is not int or offer_revision != offer.get("revision", 0):
+            raise ValueError("敌方和约已经变更，请刷新后核对新条件")
+        # Reprice before applying any term. A stale click must never execute a replacement target.
+        updated = deps._generate_ai_peace_offer(game, war, offer["proposer_side"])
+        if updated["demands"] != offer["demands"]:
+            updated["revision"] = offer_revision + 1
+            war["peace_offer"] = updated
+            deps._append_war_log(game, war, "敌方和约已更新", "原和约条件已变化，本次未签约，请核对新条件后确认。")
+        else:
+            deps._conclude_war_bundle(game, war, offer["demands"], offer["proposer_side"], automatic=True)
     elif action == "conquest":
         if war.get("status") != "active":
             raise ValueError("战场胜负已定，无法再派先锋出阵")
@@ -78,13 +87,7 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
             return deps.present(game)
         team_size = min(len(candidates), rng.randint(1, 3))
         opponents = rng.sample(candidates[:min(12, len(candidates))], team_size)
-        # Player-involved vanguard combat resolves the strongest enemy
-        # formation through the detailed bilateral broadcaster.  Keep the
-        # base team power raw here so that the same array is not counted a
-        # second time by the off-screen abstraction multiplier.
-        required = npc_team_combat_power(deps._npc_power(npc) for npc in opponents)
-        if enemy == "defender":
-            required *= 1 + float(deps._war_rules().get("defender_power_bonus", 0.10))
+        required = opponent_power(deps, opponents, enemy)
         event = deps._instantiate_event(deps.events_by_id["EVT_WAR_VANGUARD_001"], game, rng)
         event["body"] = event["body"].replace("{attacker}", deps._war_side_name(game, war["kind"], war["attacker_id"])).replace("{defender}", deps._war_side_name(game, war["kind"], war["defender_id"]))
         event["body"] += f" 敌方先锋为{'、'.join(npc.name for npc in opponents)}，队伍战力约 {required:.0f}。"
@@ -93,22 +96,8 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
     elif action == "round":
         if war.get("status") != "active":
             raise ValueError("战场胜负已定，只能进行和谈")
-        if not war.get("preliminary_resolved"):
-            war["preliminary_resolved"] = True
-            war["vanguard_skipped"] = True
-            deps._append_war_log(game, war, "放弃先锋战", "你没有亲自参加先锋遭遇，直接命双方主力推进会战；本场不获得先锋士气修正。")
-        logistics.begin_round(game, deps.maps, war, rng, side)
-        contexts = deps._war_formation_contexts(game, war)
-        lines = [deps._war_formation_text(contexts)]
-        lines.append(deps._resolve_field_attack(game, war, "attacker", rng, contexts))
-        if not deps._finish_war_by_morale(game, war):
-            lines.append(deps._resolve_field_attack(game, war, "defender", rng, contexts))
-        war["battles"] = int(war.get("battles", 0)) + 1
-        deps._wear_war_guard_arrays(game, war)
-        war["exhaustion"]["attacker"] = min(100.0, float(war["exhaustion"]["attacker"]) + 7.0)
-        war["exhaustion"]["defender"] = min(100.0, float(war["exhaustion"]["defender"]) + 7.0)
-        deps._finish_war_by_morale(game, war)
-        deps._append_war_log(game, war, f"第{war['battles']}场会战", " ".join(lines))
+        if not finish_empty_field(deps, game, war):
+            _command_round(deps, game, war, side, rng)
     elif action == "retreat":
         if war.get("status") != "active":
             raise ValueError("战场胜负已经确定")
@@ -121,6 +110,27 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
     game.updated_at = now_iso()
     deps.store.save(game)
     return deps.present(game)
+
+
+def _command_round(deps, game, war, side, rng):
+    if not war.get("preliminary_resolved"):
+        war["preliminary_resolved"] = True
+        war["vanguard_skipped"] = True
+        deps._append_war_log(game, war, "放弃先锋战", "你没有亲自参加先锋遭遇，直接命双方主力推进会战；本场不获得先锋士气修正。")
+    logistics.begin_round(game, deps.maps, war, rng, side)
+    if deps._finish_war_by_morale(game, war):
+        return
+    contexts = deps._war_formation_contexts(game, war)
+    lines = [deps._war_formation_text(contexts)]
+    lines.append(deps._resolve_field_attack(game, war, "attacker", rng, contexts))
+    if not deps._finish_war_by_morale(game, war):
+        lines.append(deps._resolve_field_attack(game, war, "defender", rng, contexts))
+    war["battles"] = int(war.get("battles", 0)) + 1
+    deps._wear_war_guard_arrays(game, war)
+    war["exhaustion"]["attacker"] = min(100.0, float(war["exhaustion"]["attacker"]) + 7.0)
+    war["exhaustion"]["defender"] = min(100.0, float(war["exhaustion"]["defender"]) + 7.0)
+    deps._finish_war_by_morale(game, war)
+    deps._append_war_log(game, war, f"第{war['battles']}场会战", " ".join(lines))
 
 
 def _maybe_map_war_encounter(deps: WarActionsDependencies, game, rng):
@@ -138,7 +148,7 @@ def _maybe_map_war_encounter(deps: WarActionsDependencies, game, rng):
         return False
     war = rng.choice(fronts)
     deps._ensure_war_shape(game, war)
-    own = deps._participant_side(war, deps._war_player_identity(game, war))
+    own = deps._player_war_side(game, war)
     sides = ["defender" if own == "attacker" else "attacker"] if own else ["attacker", "defender"]
     candidates = [npc for side in sides for npc in deps._available_warriors(game, war, side)]
     if not candidates:

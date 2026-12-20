@@ -191,7 +191,11 @@ def strategy(game,maps,war,side,action,rng,*,participating_player_side=None):
         probability=min(.85,max(.2,.5+.2*(own-other)/max(1,own+other)))
         success=rng.random()<probability
         if action=='scout':
-            if success:book['intel'][side]=dict(value=supply.total(game,war,enemy),round=turn,need=need(game,war,enemy),base=book['sides'][enemy]['location'],turns=supply.turns(game,war,enemy))
+            if success:
+                snapshot = current_roster(game, war, [enemy])
+                book['intel'][side] = dict(value=supply.total(game,snapshot,enemy), round=turn,
+                    need=need(game,snapshot,enemy), base=book['sides'][enemy]['location'],
+                    turns=supply.turns(game,snapshot,enemy))
             message='侦察成功，获得敌方军需快照。' if success else '侦察失败，敌方军需仍不明。'
         elif action=='forage':
             amount=supply.raid(game,war,side,need(game,war,side)) if success else 0
@@ -228,7 +232,20 @@ def begin_round(game,maps,war,rng,player_side=None,*,participating_player_side=N
     book['round']+=1
 
 
+def current_roster(game, war, sides):
+    """Use live counts for quotes without changing the last battle's saved budget."""
+    book=war.get('logistics')
+    if not book or war.get('status')!='active':
+        return war
+    rows=dict(book['sides'])
+    for side in sides:
+        groups=requirements.refresh(game,war,side,persist=False)
+        rows[side]=dict(rows[side],realm_groups={str(k):n for k,n in groups.items()})
+    return dict(war,logistics=dict(book,sides=rows))
+
+
 def public(game,war,player_side):
+    war=current_roster(game,war,[player_side] if player_side else SIDES)
     book=war.get('logistics');result={}
     for side in SIDES:
         row=(book or {}).get('sides',{}).get(side,{})
@@ -247,7 +264,7 @@ def public(game,war,player_side):
             base=label(row.get('world'),row.get('location')) if visible else None,
             loss=min(.7,.02+row.get('distance',0)*.003+(.2 if row.get('cross_realm') else 0)) if visible else None,
             items=[dict(id=k,name=ITEM_CATALOG[k].name if k in ITEM_CATALOG else k,quantity=n,value=round(supply.price(game,row,k)*n)) for k,n in row.get('items',{}).items() if n] if visible else [],
-            need=need(game,war,side) if visible else None,
+            need=required if visible else None,
             coverage=row.get('coverage',1) if visible else None,
             realm_groups=dict(row.get('realm_groups', {})) if visible else {},
             purchased=row.get('purchased',0) if visible else None,destroyed=row.get('destroyed',0) if visible else None,
@@ -257,6 +274,7 @@ def public(game,war,player_side):
 
 def action_quotes(game,war,side):
     if not side:return []
+    war=current_roster(game,war,[side])
     book=war.get('logistics',{});required=need(game,war,side)
     cash=balance(game,wallet(war,side)) if book else 0
     rows=[]
@@ -274,6 +292,14 @@ def action_quotes(game,war,side):
     return rows
 
 
+def return_recalled_items(game, war, side):
+    cargo=war.get('cargo_journeys',{}).get(side,{})
+    items=cargo.get('recalled_items',{})
+    if cargo.get('phase')=='home' and any(items.values()):
+        owners=[e for e in entities(game,war,side) if e.id==war[f'{side}_id']]
+        supply.deliver_items(game,war['world'],cargo['origin'],items,owners)
+
+
 def refund(game,war):
     if war.get('outpost_id'):
         return  # Its original army must actually return before frontier refund.
@@ -286,8 +312,9 @@ def refund(game,war):
             if all(c['phase']=='home' for c in paths):
                 row['location']=row['return_location']
         supply.return_items(game,war,side,pool)
-        if war.get('strategic_war_id'):
-            pool=[e for e in pool if contributions.get(e.id,0)>0]
+        pool = [e for e in pool if contributions.get(e.id, 0) > 0]
+        if 'recalled_items' in war.get('cargo_journeys',{}).get(side,{}):
+            pool = [e for e in pool if e.id != war[f'{side}_id']]
         total=sum(contributions.get(e.id,0) for e in pool)
         for i,entity in enumerate(pool):
             amount=remaining if i==len(pool)-1 else min(remaining,int(opening*contributions.get(entity.id,0)/max(1,total)))

@@ -28,13 +28,12 @@ def _war_relation(deps: WarStateDependencies, game: GameState, kind: str, first:
 
 
 def _active_war(deps: WarStateDependencies, game: GameState, kind: str, first: str, second: str) -> dict[str, Any] | None:
-    sides = {first, second}
     for war in game.wars:
         if war.get("status") not in {"active", "peace_ready"} or war.get("kind") != kind:
             continue
         deps._ensure_war_shape(game, war)
-        participants = {row["id"] for side in ("attacker", "defender") for row in war["coalitions"][side]}
-        if sides.issubset(participants):
+        sides = {row["id"]: side for side, rows in war["coalitions"].items() for row in rows}
+        if first in sides and second in sides and sides[first] != sides[second]:
             return war
     return None
 
@@ -57,6 +56,8 @@ def _war_side_name(deps: WarStateDependencies, game: GameState, kind: str, side_
 
 def _war_side_members(deps: WarStateDependencies, game: GameState, kind: str, side_id: str, world: str) -> list[SectNpc]:
     from ...person_assignments import research_assignment
+    from .occupancy import assigned_people
+    assigned = assigned_people(game)
     if kind == "sect":
         sect = deps._war_sect(game, side_id)
         people = deps._sect_members(game, sect) if sect and not sect.extinct else []
@@ -66,7 +67,7 @@ def _war_side_members(deps: WarStateDependencies, game: GameState, kind: str, si
     unique = {
         npc.id: npc for npc in people
         if npc.alive and npc.world == world and not deps._intrigue_is_imprisoned(game, npc.id)
-        and not research_assignment(game, npc.id)
+        and npc.id not in assigned and not research_assignment(game, npc.id)
     }
     return sorted(unique.values(), key=deps._npc_power, reverse=True)[:int(deps._war_rules().get("roster_cap", 24))]
 
@@ -186,7 +187,7 @@ def _ensure_wars(deps: WarStateDependencies, game: GameState) -> bool:
                 continue
             first, second = key.split("|") if "|" in key else key.split(":")
             from .occupancy import organization, busy
-            if any((org:=organization(game,i)) and busy(game,org,managed_only=True) for i in (first,second)):
+            if any((org:=organization(game,i)) and busy(game,org) for i in (first,second)):
                 continue
             if not deps._active_war(game, kind, first, second) and system_war_allowed(game, kind, first, second):
                 deps._start_war(game, kind, first, second, prepare_supplies=False)

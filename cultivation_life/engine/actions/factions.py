@@ -218,7 +218,7 @@ def propose_sect_diplomacy(deps: FactionActionDependencies, game_id: str, target
     deps._ensure_sect_relations(game)
     key = race_pair(own.id, target.id)
     relation = game.sect_relations.setdefault(key, {"affinity":0.0,"status":"neutral","since_age":player.age})
-    if relation.get("status") == "war" and status != "war":
+    if status != "war" and (relation.get("status") == "war" or deps._active_war(game, "sect", own.id, target.id)):
         raise ValueError("战争已经进入征伐阶段，请在战争窗口依据战果进行和谈")
     threshold = deps._governance_threshold(own.world)
     voters = [npc for npc in own.npcs if npc.alive and npc.world == own.world and npc.realm_index >= threshold]

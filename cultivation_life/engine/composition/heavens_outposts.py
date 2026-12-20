@@ -157,10 +157,18 @@ def bind_outposts(engine, ports):
         from ...system.war import logistics
         from ...system.war.requirements import deployed_people
         before = war['war_score']
+        if not deployed_people(game, war, 'defender', arrived_only=True):
+            war['morale']['defender'] = 0.
+            engine._finish_war_by_morale(game, war)
+            engine._append_war_log(game, war, '守军离场', '守军已无人在场，本轮未交锋，不计会战胜场。')
+            return
         if personal:
-            engine._resolve_player_war_round(game, war, 'attacker', rng)
+            fought = engine._resolve_player_war_round(game, war, 'attacker', rng)
         else:
             logistics.begin_round(game, engine.maps, war, rng, 'attacker')
+            if engine._finish_war_by_morale(game, war):
+                return
+            fought = True
             contexts = engine._war_formation_contexts(game, war)
             lines = [engine._resolve_field_attack(game, war, 'attacker', rng, contexts)]
             if not engine._finish_war_by_morale(game, war):
@@ -169,7 +177,7 @@ def bind_outposts(engine, ports):
             engine._wear_war_guard_arrays(game, war)
             engine._finish_war_by_morale(game, war)
             engine._append_war_log(game, war, '驻地部众会战', ' '.join(lines))
-        if war['war_score'] > before:
+        if fought and war['war_score'] > before:
             war['frontier']['victory_battles'] += 1
         # The ordinary one-sided empty-roster result is a real rout, not a
         # second battle. Preserve the underlying morale/scoring settlement.

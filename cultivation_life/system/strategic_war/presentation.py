@@ -38,8 +38,8 @@ def public(deps, game):
                 for participant in child['coalitions'][side]:
                     people=[j for j in child['journeys'][side] if child['roster_owner'].get(j['person_id'])==participant['id']]
                     from ...npc_custody import is_free
-                    living=[j for j in people if (n:=deps.find_person(game,j['person_id'])) and is_free(n) and not deps.imprisoned(game,n.id)]
-                    phase='lost' if not living else 'returning' if any(j['phase']=='returning' for j in living) else 'marching' if any(j['phase']=='outbound' for j in living) else 'home' if all(j['phase'] in {'home','lost'} for j in living) else 'engaged'
+                    living=[j for j in people if j['phase'] != 'lost' and (n:=deps.find_person(game,j['person_id'])) and is_free(n) and not deps.imprisoned(game,n.id)]
+                    phase='lost' if not living else 'returning' if any(j['phase']=='returning' for j in living) else 'marching' if any(j['phase']=='outbound' for j in living) else 'home' if all(j['phase']=='home' for j in living) else 'engaged'
                     coalitions[side].append(dict(id=participant['id'],name=names.get(participant['id'],'原组织'),phase=phase,
                                                 count=len(living),remaining=max((j['remaining'] for j in living if j['phase'] in {'outbound','returning'}),default=0),
                                                 willingness=next((c['willingness'] for c in commitments if c['id']==participant['id']),70)))
@@ -125,10 +125,17 @@ def public(deps, game):
     for w in game.wars:
         if w.get('kind')!='race' or w.get('world')!=game.player.world or w.get('status') not in {'active','peace_ready'}:
             continue
-        demands=(w.get('peace_offer') or deps.peace_preview(game,w,w['winner']))['demands'] if w.get('status')=='peace_ready' else []
+        offer=(w.get('peace_offer') or deps.peace_preview(game,w,w.get('winner'))) if w.get('status')=='peace_ready' else {}
+        terms=[]
+        for demand in offer.get('demands',[]):
+            label=demand['label']
+            if demand['term']=='execute':
+                target=deps.find_person(game,demand.get('target_id',''))
+                label+=f"（{target.name if target and target.alive else '目标已失效'}）"
+            terms.append(label)
         legacy_wars.append(dict(id=w['id'],status=w['status'],battles=w.get('battles',0),
             name=f"{RACE_DEFINITIONS.get(w['attacker_id'],{}).get('name',w['attacker_id'])} / {RACE_DEFINITIONS.get(w['defender_id'],{}).get('name',w['defender_id'])}",
-            terms=[d['label'] for d in demands] or ['未定胜负，原案白和'],
+            terms=terms or ['未定胜负，原案白和'],offer_revision=offer.get('revision',0),
             vote=game.strategic_war_state.get('legacy_votes',{}).get(w['id']),
             allowed=bool(not blocked and deps.has_race_voice(game) and game.player.allegiance_race in {w['attacker_id'],w['defender_id']}
                          and game.player.age-game.strategic_war_state.get('legacy_votes',{}).get(w['id'],{}).get('age',-1000)>=10)))

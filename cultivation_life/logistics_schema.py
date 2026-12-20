@@ -61,6 +61,13 @@ def validate_logistics(economy, document, require):
             require(isinstance(row,dict) and row.get('world') in worlds)
             require(f"{row['world']}:{row.get('location')}" in markets)
             require(f'war-supply:{war["id"]}:{side}' in economy['accounts'])
+            cargo=war.get('cargo_journeys',{}).get(side,{})
+            if 'recalled_items' in cargo:
+                require(war.get('strategic_war_id') and cargo.get('phase') in {'returning','home'})
+                require(war.get(f'{side}_id') in war.get('withdrawn_orgs',[]))
+                require(cargo.get('origin')==cargo.get('destination') and isinstance(cargo.get('origin'),str))
+                require(f'war-supply:{war["id"]}:{side}:recall' in economy['accounts'])
+                stock(cargo['recalled_items'])
             for field in ('mobilized','spent','purchased','destroyed','transport_loss','distance'):require(number(row.get(field)))
             for field in ('stationing_year','stationing_paid','stationing_shortfall','mobilization_paid','reference_need'):
                 require(integer(row.get(field,0)))

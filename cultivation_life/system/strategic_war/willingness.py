@@ -1,7 +1,7 @@
 """Bounded ten-year organization decisions; never a second army or treasury."""
 from ...npc_custody import is_free
 from ...spatial_people import instance_of
-from .rules import SIDES, ref, committed_org, owns
+from .rules import SIDES, ref, committed_org, owns, local_races
 from .records import note
 from ..war.logistics import cash
 from ..war.requirements import deployed_people
@@ -87,6 +87,7 @@ def advance(deps, game, row):
 def personal_side(deps, game, row, child):
     p = game.player
     if (row['status'] != 'active' or child.get('status') != 'active' or child.get('campaign_phase') != 'engaged'
+            or not {row['attacker'], row['defender']} <= set(local_races(row['world']))
             or p.world != row['world'] or p.location_id != child.get('location_id') or instance_of(game, 'player')
             or not p.alive or p.imprisonment or p.ghost_captor or game.pending_event or game.active_trial
             or game.player.age - child.get('last_personal_age', -1000) < 10):

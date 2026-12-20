@@ -56,9 +56,7 @@ def refresh(game, war, side, *, persist=True, participating_player_side=None):
     people = deployed_people(game, war, side, arrived_only=bool((war.get('strategic_war_id') or war.get('outpost_id')) and war.get('campaign_phase')=='engaged'))
     groups = Counter(n.realm_index for n in people)
     row = war.get('logistics', {}).get('sides', {}).get(side)
-    player_present = (participating_player_side == side if war.get('strategic_war_id') or war.get('outpost_id')
-                      else participating_player_side == side or war.get('player_side') == side)
-    if player_present and game.player.alive and game.player.world==war['world']:
+    if participating_player_side == side and game.player.alive and game.player.world==war['world']:
         groups[game.player.realm_index]+=1
     if row is not None and persist:
         row['realm_groups'] = {str(k):n for k,n in groups.items()}
@@ -110,23 +108,30 @@ def reference_need(game, war, side, market):
     return max(1, math.ceil(value))
 
 
+def pieces(demand):
+    """Prepay whole items within one purpose and realm, including its own credit."""
+    return max(0, math.ceil(round(demand, 9)))
+
+
 def turns(game, war, side, market, row, cash):
     # Price-independent physical sufficiency. A stock cannot be reused across
     # baskets: candidate categories are disjoint, medicine may use training.
-    needs=physical(game,war,side)
+    needs=sorted(physical(game,war,side).items(),key=lambda x:-int(x[0].split(':')[1]))
+    baskets=[(quantity,row.get('demand_credit',{}).get(group,0),suitable(market,group))
+             for group,quantity in needs]
     low,high=0.,min(10000.,cash/max(1,energy(game,war,side)))
     # A bounded feasibility search allocates each piece once, including a
     # higher-grade substitute which could fit two adjacent realm buckets.
     for _ in range(24):
         target=(low+high)/2
         available=dict(row['items']);valid=True
-        for group,quantity in sorted(needs.items(),key=lambda x:-int(x[0].split(':')[1])):
-            remaining=max(0,quantity*target+row.get('demand_credit',{}).get(group,0))
-            for item in suitable(market,group):
+        for quantity,credit,eligible in baskets:
+            remaining=pieces(quantity*target+credit)
+            for item in eligible:
                 take=min(remaining,available.get(item,0))
                 available[item]=available.get(item,0)-take
                 remaining-=take
-            if remaining>1e-8:valid=False;break
+            if remaining:valid=False;break
         if valid:low=target
         else:high=target
     return low

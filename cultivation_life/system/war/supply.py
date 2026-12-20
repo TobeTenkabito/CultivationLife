@@ -13,7 +13,7 @@ def order_plan(game,war,side,market,turns=4):
     row=war['logistics']['sides'][side]
     available=dict(row['items']);orders={}
     for group,quantity in sorted(requirements.physical(game,war,side).items(),key=lambda x:-int(x[0].split(':')[1])):
-        missing=max(0,ceil(quantity*turns+row.get('demand_credit',{}).get(group,0)-1e-10))
+        missing=requirements.pieces(quantity*turns+row.get('demand_credit',{}).get(group,0))
         eligible=requirements.suitable(market,group)
         for item in eligible:
             held=min(missing,available.get(item,0))
@@ -113,7 +113,7 @@ def consume_battle(game,war,side):
     coverage=[];removed={};value=0
     for group, quantity in sorted(requirements.physical(game,war,side).items(),key=lambda x:-int(x[0].split(':')[1])):
         demand=round(quantity+credits.get(group,0.),9)
-        wanted=max(0,ceil(demand-1e-10))
+        wanted=requirements.pieces(demand)
         # Whole pieces paid ahead cover the fraction of the next battle.
         credits[group]=demand-wanted
         missing=wanted
@@ -211,26 +211,30 @@ def raid(game,war,side,value):
 
 def return_items(game,war,side,entities):
     row=war['logistics']['sides'][side]
+    return deliver_items(game,row['world'],row['location'],row['items'],entities)
+
+
+def deliver_items(game,world,location,items,entities):
     received=0
     # Keep goods at their actual battlefield. Returning money is not permission
     # to teleport stock to a former headquarters.
-    owner=next((e for e in entities if e.world==row['world'] and e.location_id==row['location']),None)
+    owner=next((e for e in entities if e.world==world and e.location_id==location),None)
     if owner and frozen(game, owner.world):
         from ..economy.deferred import append
-        for item,n in row['items'].items():
+        for item,n in items.items():
             if n:
                 append(game,owner.world,'depot',owner=owner.id,owner_kind=depot.owner_kind(game,owner),item=item,quantity=n)
-                row['items'][item]=0
+                items[item]=0
                 received+=n
         return received
     if owner:
         stock=depot.ensure(game,owner)
-        for item,n in row['items'].items():
+        for item,n in items.items():
             room=max(0,10000-depot.occupied(stock))
             retained=min(n,room)
             if retained:
                 stock['stock']['item:'+item]=stock['stock'].get('item:'+item,0)+retained
-                row['items'][item]-=retained
+                items[item]-=retained
                 received+=retained
         if received:
             depot.record(stock,game,'停战接收本地未消耗军需；异地物资未遥移')

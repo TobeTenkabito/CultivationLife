@@ -23,6 +23,8 @@ def remaining_budget(game, row, commitment):
 
 
 def plan(deps, game, row, child, org):
+    if row['status']=='active' and game.player.age >= row['deadline_age']:
+        raise ValueError('战时授权已到期，不能追加出征')
     if (row['status'] != 'active' or child.get('strategic_war_id') != row['id']
             or child.get('status') != 'active' or child.get('campaign_phase') not in {'marching', 'engaged'}):
         raise ValueError('只能支援尚未结束的本案战役')
@@ -87,15 +89,42 @@ def send(deps, game, row, child, org, *, expected_cost=None):
     for enemy in child['coalitions']['defender' if side == 'attacker' else 'attacker']:
         game.sect_relations.setdefault(race_pair(org.id, enemy['id']), {}).update(
             status='war', affinity=-75., since_age=game.player.age, strategic_war_id=row['id'])
-    # Existing armies keep their battle clock. A distant reserve cannot freeze them.
-    row['deadline_age'] = max(row['deadline_age'], game.player.age + max(route.years, max(j['years'] for j in journeys)) + 120)
+    # Reinforcement never renews the mandate granted at launch.
     note(game, row, '预备队出征', f"{org.name}增援{child['location_id']}，{len(journeys)}名修士；随军经费 {paid}，抵达后方可用于前线。")
     return paid
+
+
+def _recall_convoy(game, child, side, cargo):
+    """Only the lead's undelivered stock and unspent cash return with this convoy."""
+    row = child['logistics']['sides'][side]
+    cargo['recalled_items'] = row.pop('items')
+    row['items'] = {}
+    source = logistics.wallet(child, side)
+    escrow = source + ':recall'
+    account(game, escrow)
+    # Arrived reserves have paid into this account, but carry no goods.
+    delivered = sum(r['paid'] for r in child.get('reinforcements', [])
+                    if r['side'] == side and r['delivered'])
+    transfer_value(game, source, escrow, max(0, balance(game, source) - delivered),
+                   '主力辎重折返，封存未抵达军费')
 
 
 def advance_cargo(game, child):
     """Advance each original escrow once a real year; hand over only on arrival."""
     from ..economy.organizations import register
+    for side, cargo in child.get('cargo_journeys', {}).items():
+        if cargo['phase'] != 'home' or 'recalled_items' not in cargo:
+            continue
+        escrow = logistics.wallet(child, side) + ':recall'
+        amount = balance(game, escrow)
+        if amount:
+            org = next((o for o in organizations(game, child['world']) if o.id == child[f'{side}_id']), None)
+            target = f"background:{child['world']}"
+            if org:
+                register(game, depot.owner_kind(game, org), org.id, org.world)
+                target = depot.treasury(game, org)
+            transfer_value(game, escrow, target, amount, '主力辎重归营，退还未抵达军费')
+        logistics.return_recalled_items(game, child, side)
     for reinforcement in child.get('reinforcements', []):
         cargo = reinforcement['cargo']
         if cargo['phase']=='home':
@@ -138,8 +167,14 @@ def recall(game, child, org):
                 elapsed=journey['years']-journey['remaining'] if journey['phase']=='outbound' else journey['years']
                 journey.update(destination=journey['origin'],remaining=elapsed,phase='returning')
     side=next(s for s in SIDES if org.id in {r['id'] for r in child['coalitions'][s]})
-    cargo=child['cargo_journeys'][side] if child[f'{side}_id']==org.id else next(r['cargo'] for r in child['reinforcements'] if r['org']==ref(org))
-    if all(r['id'] in child['withdrawn_orgs'] for r in child['coalitions'][side]) and cargo['phase'] in {'outbound','stationed'}:
+    original = child[f'{side}_id'] == org.id
+    reserve = None if original else next(r for r in child['reinforcements'] if r['org'] == ref(org))
+    cargo = child['cargo_journeys'][side] if original else reserve['cargo']
+    if original and cargo['phase']=='outbound' and len(child['coalitions'][side])>1:
+        _recall_convoy(game, child, side, cargo)
+    # An outbound reserve carries only its own escrow, never the front's stores.
+    carrier = 'recalled_items' not in cargo and (original or (reserve['delivered'] and cargo['phase'] == 'stationed'))
+    if carrier and all(r['id'] in child['withdrawn_orgs'] for r in child['coalitions'][side]) and cargo['phase'] in {'outbound','stationed'}:
         child['logistics']['sides'][side]['return_location']=cargo['origin']
     if cargo['phase'] not in {'home','lost','returning'}:
         elapsed=cargo['years']-cargo['remaining'] if cargo['phase']=='outbound' else cargo['years']

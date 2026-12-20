@@ -10,7 +10,7 @@
   function peacePanel(body,row,command,send){
     const box=el('section',undefined,'strategy-peace');box.append(el('h5','停战交涉'));
     const labels={white_peace:'无条件停战',long_truce:'长期休战',reparations:'战争赔款',heavy_reparations:'加重赔款',destroy_outpost:'拆除战区据点',remove_influence:'退出争议战区',economic_rights:'移交战败宗产业'};
-    const terms=(offer)=>{const list=el('div',undefined,'strategy-payments');if(offer.demands?.length){const stats=el('div',undefined,'strategy-field-stats');[[offer.war_losses,'本方战争损耗'],[offer.claimed,'索赔总额'],[offer.total??offer.demands.reduce((s,d)=>s+d.amount,0),'实际可付']].forEach(([v,label])=>{const stat=el('div');stat.append(el('strong',number(v)),el('small',label));stats.append(stat);});list.append(stats);if(offer.shortfall)list.append(el('p',`府库不足 ${number(offer.shortfall)} 灵石；按此条件签约即接受实付额，不生成欠款。可改谈产业或战区权益。`,'strategy-caption'));} (offer.demands||[]).forEach(d=>{const line=el('div');line.append(el('span',d.payer_name),el('b',`支付 ${number(d.amount)} 灵石`));list.append(line);const shares=el('details');shares.append(el('summary','按本方实际出资分配'));(d.allocations||[{receiver_name:d.receiver_name,amount:d.amount}]).forEach(a=>shares.append(el('p',`${a.receiver_name} · ${number(a.amount)} 灵石`,'strategy-caption')));list.append(shares);});(offer.effects||[]).forEach(d=>{const line=el('div');line.append(el('strong',d.payer_name),el('span',d.term==='economic_rights'?`→ ${d.receiver_name} · 产业 ${d.estates.length} / 市税 ${d.markets.length} / 商队 ${d.fleets.length}`:`${d.location_name} · ${labels[d.term]}${d.headquarters?' · 山门依法迁址':''}`));list.append(line);});return list;};
+    const terms=(offer)=>{const list=el('div',undefined,'strategy-payments');if(offer.demands?.length){const stats=el('div',undefined,'strategy-field-stats');[[offer.war_losses,'本方战争损耗'],[offer.claimed,'索赔总额'],[offer.total??offer.demands.reduce((s,d)=>s+d.amount,0),'实际可付']].forEach(([v,label])=>{const stat=el('div');stat.append(el('strong',number(v)),el('small',label));stats.append(stat);});list.append(stats);if(offer.shortfall)list.append(el('p',`府库不足 ${number(offer.shortfall)} 灵石；按此条件签约即接受实付额，不生成欠款。可改谈产业或战区权益。`,'strategy-caption'));} (offer.demands||[]).forEach(d=>{const line=el('div');line.append(el('span',d.payer_name),el('b',`支付 ${number(d.amount)} 灵石`));list.append(line);const shares=el('details');shares.append(el('summary','按本方实际出资分配'));(d.allocations||[{receiver_name:d.receiver_name,amount:d.amount}]).forEach(a=>shares.append(el('p',`${a.receiver_name} · ${number(a.amount)} 灵石`,'strategy-caption')));list.append(shares);});(offer.effects||[]).forEach(d=>{const line=el('div');line.append(el('strong',d.payer_name),el('span',d.term==='economic_rights'?`→ ${d.receiver_name} · 产业 ${d.estates.length} / 市税 ${d.markets.length} / 接管商队 ${d.fleets.length} 支 / 转独立 ${d.released?.length || 0} 支`:`${d.location_name} · ${labels[d.term]}${d.headquarters?' · 山门依法迁址':''}`));list.append(line);});return list;};
     if(row.treaty){box.append(el('strong',`${labels[row.treaty.term]} · 已履约`),el('small',`实付 ${number(row.treaty.total)} 灵石 · 停战 ${row.treaty.truce_years||1000} 年`,'strategy-caption'),terms(row.treaty));(row.treaty.results||[]).forEach(text=>box.append(el('p',text,'strategy-caption')));}
     else {
       const offer=row.peace_proposal;
@@ -78,7 +78,20 @@
       }
     }
     if(system.legacy_relations?.length){const legacy=el('details',undefined,'strategy-legacy');legacy.append(el('summary',`旧约待确认 · ${system.legacy_relations.length}`));system.legacy_relations.forEach(r=>{const line=el('div');line.append(el('span',r.name),button(r.status==='war'?'确认并收束无实战旧案':'确认原约归属本界',{action:'adopt_relation',relation_key:r.key},r.can_adopt));legacy.append(line);});root.append(legacy);}
-    if(system.legacy_wars?.length){const legacy=el('details',undefined,'strategy-legacy');legacy.append(el('summary',`旧族战待接续 · ${system.legacy_wars.length}`));system.legacy_wars.forEach(w=>{const line=el('div');line.append(el('span',`${w.name} · 原案条款：${w.terms.join('、')}`),button('表决结清原案',{action:'settle_legacy',legacy_id:w.id,expected_battles:w.battles,expected_status:w.status},w.allowed));legacy.append(line);});root.append(legacy);}
+    if(system.legacy_wars?.length){
+      const legacy=el('details',undefined,'strategy-legacy');
+      legacy.open=system.legacy_wars.some(w=>w.offer_revision>0);
+      legacy.append(el('summary',`旧族战待接续 · ${system.legacy_wars.length}`));
+      system.legacy_wars.forEach(w=>{
+        const line=el('div');
+        const heading=w.offer_revision?'原案条款已更新，请重新核对':'原案条款';
+        line.append(el('span',`${w.name} · ${heading} · ${w.terms.join('、')}`),
+          button('表决结清原案',{action:'settle_legacy',legacy_id:w.id,expected_battles:w.battles,
+            expected_status:w.status,offer_revision:w.offer_revision},w.allowed));
+        legacy.append(line);
+      });
+      root.append(legacy);
+    }
     syncBusy();
   }
   function syncBusy(){document.querySelectorAll('[data-strategy-allowed]').forEach(b=>b.disabled=document.body.classList.contains('busy')||b.dataset.strategyAllowed!=='1');}

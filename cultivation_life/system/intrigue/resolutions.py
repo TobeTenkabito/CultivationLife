@@ -13,7 +13,7 @@ from ...models import GameState, HistoryRecord, SectNpc
 from ...runtime import decode_rng, encode_rng, now_iso
 from ...world_state import race_pair
 from .dependencies import IntrigueResolutionsDependencies
-from ..war.policy import system_war_allowed
+from ..war.policy import system_war_allowed, can_intervene
 
 
 RECRUIT_NAMES = _content_definition(__name__, "RECRUIT_NAMES")
@@ -72,11 +72,20 @@ def _intrigue_vote_chance(
     return max(.05, min(.95, chance)), reasons
 
 
+def _intervention_target(game, kind, faction_id, target_id):
+    war = next((w for w in game.wars if w.get("id") == target_id), None)
+    if not can_intervene(game, war, kind, faction_id):
+        raise ValueError("只能介入同界可增援的普通宗门战局")
+    return war
+
+
 def _intrigue_resolve(
     deps: IntrigueResolutionsDependencies, game: GameState, kind: str, faction_id: str, resolution_type: str,
     target_id: str, player_vote: bool | None, proposer_id: str, rng: random.Random,
     context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if resolution_type == "intervene_war":
+        _intervention_target(game, kind, faction_id, target_id)
     if resolution_type not in deps.RESOLUTION_LABELS:
         raise ValueError("未知重大决议")
     if kind=='sect' and resolution_type in {'mass_recruitment','disciple_recruitment'}:
@@ -192,7 +201,7 @@ def _intrigue_apply_resolution(
         if kind not in {"sect", "race"} or not target_id:
             return
         relation = relations.setdefault(race_pair(faction_id, target_id), {"affinity": 0.0, "status": "neutral", "since_age": game.player.age})
-        if relation.get("status") == "war" and status != "war":
+        if status != "war" and (relation.get("status") == "war" or deps._active_war(game, kind, faction_id, target_id)):
             # Field wars still use the established war-peace settlement flow.
             return
         deps._set_diplomatic_relation(game, relation, status, faction_id, target_id, kind,
@@ -251,14 +260,11 @@ def _intrigue_apply_resolution(
     elif resolution_type == "policy" and target_id in deps.STYLE_LABELS:
         record["policy"] = target_id
     elif resolution_type == "intervene_war":
+        war = _intervention_target(game, kind, faction_id, target_id)
+        deps._add_war_participant(game, war, "defender", faction_id, war["defender_id"])
         record["intervention_target"] = target_id
-        war = next((row for row in game.wars if row.get("id") == target_id and row.get("status") in {"active", "peace_ready"}), None)
-        if war and war.get("kind") == kind and not deps._participant_side(war, faction_id):
-            deps._add_war_participant(game, war, "defender", faction_id, str(war.get("defender_id", "")))
-            deps._append_war_log(
-                game, war, "介入战争",
-                f"{deps._intrigue_faction_name(game, kind, faction_id)}经决议介入战局，加入防御阵营。",
-            )
+        deps._append_war_log(game, war, "介入战争",
+                             f"{deps._intrigue_faction_name(game, kind, faction_id)}经决议介入战局，加入防御阵营。")
 
 
 def intrigue_propose_resolution(
@@ -285,7 +291,7 @@ def intrigue_propose_resolution(
         if kind=='race' and any(w['world']==game.player.world and w['status']!='ended'
             and {w['attacker'],w['defender']}=={faction_id,target_id} for w in game.strategic_war_state.get('wars',[])):
             raise ValueError('此案已进入战争统筹，请在战争页办理军令或总和谈')
-        if resolution_type == "make_peace" and deps._active_war(game, kind, faction_id, target_id):
+        if resolution_type != "declare_war" and deps._active_war(game, kind, faction_id, target_id):
             raise ValueError("战争已经进入征伐阶段，请在战争窗口提交和约；和约仍会先经过势力表决")
     rng = decode_rng(game.seed, game.rng_state)
     deps._intrigue_resolve(game, kind, faction_id, resolution_type, target_id, bool(player_vote), deps.PLAYER_ID, rng,

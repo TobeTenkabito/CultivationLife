@@ -34,12 +34,22 @@ def war_losses(game,row,side):
                for book in [child.get('logistics',{}).get('sides',{}).get(side,{})])
 
 
+def fought_for(child, side):
+    if not child.get('battles'):
+        return set()
+    if 'combat_orgs' in child:
+        return {p['id'] for p in child['coalitions'][side] if p['id'] in child['combat_orgs']}
+    # Existing campaign receipts predate per-contingent contact records.
+    return {child[f'{side}_id']} | {r['org']['id'] for r in child.get('reinforcements', ())
+                                  if r['side'] == side and r['delivered']}
+
+
 def coalition_organizations(game, row, child, side):
     """A campaign belongs to its real coalition, even after its first sect falls."""
     commitments = {c['org']['id']:c for c in row['commitments'] if c['side'] == side}
     result = {}
-    for participant in child['coalitions'][side]:
-        c = commitments.get(participant['id'])
+    for identity in fought_for(child, side):
+        c = commitments.get(identity)
         org = committed_org(game, row, c) if c else None
         if org:
             result[org.id] = org
@@ -59,6 +69,8 @@ def effects(deps, game, row, side, term):
         if (child.get('strategic_war_id') != row['id'] or child.get('winner') != side
                 or not child.get('battles') or not row['receipts'].get(child['id'], {}).get('terminal')):
             continue
+        if child[f'{enemy}_id'] not in fought_for(child, enemy):
+            continue
         loser = committed_org(game, row, commitments[child[f'{enemy}_id']])
         winner = next(iter(coalition_organizations(game, row, child, side)), None)
         if not loser or not winner:
@@ -73,7 +85,7 @@ def effects(deps, game, row, side, term):
                 continue
             effect.update(location_name=target['name'], headquarters=target['headquarters'])
         else:
-            from ..economy.war_assets import eligible
+            from ..economy.war_assets import eligible, fleet_plan
             if not eligible(game, child, winner.id, loser.id):
                 continue
             old_kind = 'family' if loser is game.family else 'sect'
@@ -82,9 +94,10 @@ def effects(deps, game, row, side, term):
             effect['markets'] = sorted(r['id'] for r in game.economy_v2.get('markets', {}).values()
                 if r['world']==row['world'] and (((r.get('control') or {}).get('id')==loser.id)
                     or (not r.get('control') and r['location']==loser.location_id)))
-            effect['fleets'] = sorted(r['id'] for r in game.economy_v2.get('transport',{}).get('worlds',{}).get(row['world'],{}).get('fleets',{}).values()
-                if (r['owner_kind'],r['owner_id'])==(old_kind,loser.id) and r['status']!='retired')
-            if not any(effect[k] for k in ('estates','markets','fleets')):
+            effect['fleets'], released = fleet_plan(game, row['world'], winner, loser)
+            if released:
+                effect['released'] = released
+            if not released and not any(effect[k] for k in ('estates','markets','fleets')):
                 continue
         return [effect]  # One explicit defeated organization; never the whole race.
     raise ValueError('当前没有可依法执行此条款的已败战区或原资产')
@@ -133,8 +146,8 @@ def quote(deps, game, row, side, term):
         if not surviving:
             continue
         winners.update(o.id for o in surviving)
-        for participant in child['coalitions'][enemy]:
-            c = commitments.get(participant['id'])
+        for identity in sorted(fought_for(child, enemy)):
+            c = commitments.get(identity)
             loser = committed_org(game, row, c) if c else None
             if not loser:
                 continue
@@ -247,10 +260,10 @@ def settle(deps, game, row, proposal):
                          truce_years=proposal.get('truce_years',1000), total=sum(d['amount'] for d in proposal['demands']))
     proposal['status'] = 'accepted'
     owners = {game.player.faction_id, game.family.id if game.family else None}
-    winners = {p['id'] for child in game.wars
+    winners = {identity for child in game.wars
                if child.get('strategic_war_id') == row['id']
                and child.get('winner') == proposal['side'] and child.get('battles', 0) > 0
-               for p in child.get('coalitions', {}).get(proposal['side'], [])}
+               for identity in fought_for(child, proposal['side'])}
     if (game.player.alive and game.player.world == row['world'] and proposal['term'] in {'reparations', 'heavy_reparations'}
             and any(identity in winners and received.get(identity, 0) > actual_losses
                     for identity in owners if identity)):

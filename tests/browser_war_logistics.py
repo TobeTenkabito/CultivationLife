@@ -48,12 +48,12 @@ def main():
             try:
                 with sync_playwright() as pw:
                     browser=pw.chromium.launch()
-                    for theme in 'abdf':
+                    for theme in ('light','dark'):
                         for width,height in [(1440,1000),(393,852),(852,393)]:
                             gid=prepare(engine);page=browser.new_page(viewport=dict(width=width,height=height));errors=[]
                             page.on('pageerror',lambda e:errors.append(str(e)))
                             page.goto(f'http://127.0.0.1:{httpd.server_port}');page.wait_for_function('configData && window.GameThemes')
-                            click_control(page.locator(f'[data-theme-picker=start] [data-theme-choice={theme}]'))
+                            click_control(page.locator(f'[data-theme-picker=start] [data-pixel-theme-choice={theme}]'))
                             page.evaluate('async id=>loadGame(id)',gid)
                             if 'panel-open' not in page.locator('#war-card').get_attribute('class'):navigation_locator(page,'[data-panel-target=war]').click()
                             card=page.locator('.war-card').first
@@ -93,15 +93,12 @@ def main():
                             assert page.locator('.economy-good[data-supply]').count()>0
                             atlas=page.locator('.caravan-atlas')
                             assert atlas.count()==1
-                            if atlas.count():
-                                overview=page.locator('.economy-overview')
-                                if overview.get_attribute('open') is None:click_control(overview.locator(':scope > summary'))
-                                freight=page.locator('.economy-freight')
-                                if freight.get_attribute('open') is None:click_control(freight.locator(':scope > summary'))
-                                click_control(atlas.locator('.caravan-map-roster button').first)
-                                assert atlas.locator('[aria-pressed=true]').count()==1
-                                assert atlas.locator('svg').evaluate('(n)=>!n.innerHTML.includes("NaN")')
-                                atlas.scroll_into_view_if_needed()
+                            freight=page.locator('.economy-freight')
+                            if freight.get_attribute('open') is None:click_control(freight.locator(':scope > summary'))
+                            click_control(atlas.locator('.caravan-map-roster button').first)
+                            assert atlas.locator('[aria-pressed=true]').count()==1
+                            assert atlas.locator('svg').evaluate('(n)=>!n.innerHTML.includes("NaN")')
+                            atlas.scroll_into_view_if_needed()
                             page.screenshot(path=str(output/f'{theme}-{width}-map.png'))
                             cid=engine.create_game('仙元验收','supreme_metal','dao',9921,preset_id='true_immortal')['id']
                             g=engine._load(cid);g.pending_event=None;g.heavenly_court['open_election']=None
@@ -143,7 +140,7 @@ def main():
                     browser.close()
             finally:httpd.shutdown();httpd.server_close()
     (output/'report.json').write_text(json.dumps(checks,indent=2),encoding='utf-8')
-    print('War logistics UI passed: 12 layouts; real scout/request/approval/collect; stock and caravan maps; paid conversion and retired-event recovery')
+    print('War logistics UI passed: 6 layouts; real scout/request/approval/collect; stock and caravan maps; paid conversion and retired-event recovery')
 
 
 if __name__=='__main__':main()

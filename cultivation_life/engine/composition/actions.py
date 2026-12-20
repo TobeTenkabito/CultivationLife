@@ -78,6 +78,7 @@ def bind_world_travel_actions(engine: GameEngine) -> WorldTravelDependencies:
 
 def bind_faction_actions(engine: GameEngine) -> FactionActionDependencies:
     return FactionActionDependencies(
+        _active_war=lambda *args, **kwargs: engine._active_war(*args, **kwargs),
         _actual_player_realm=lambda *args, **kwargs: engine._actual_player_realm(*args, **kwargs),
         _check_sect_extinction=lambda *args, **kwargs: engine._check_sect_extinction(*args, **kwargs),
         _ensure_sect_relations=lambda *args, **kwargs: engine._ensure_sect_relations(*args, **kwargs),

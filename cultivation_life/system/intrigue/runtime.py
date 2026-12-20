@@ -137,8 +137,8 @@ def advance_npc_faction(
                     int(deps._war_relation(game, "sect", sect.id, target).get("war_truce_until_unit", 0)))
                     and game.player.age >= int(deps._war_relation(game,"sect",sect.id,target).get('truce_until_age',0))
                     and not strategic_conflicts(game,sect.id,target)
-                    and not busy(game,sect,managed_only=True)
-                    and (not (org:=organization(game,target)) or not busy(game,org,managed_only=True))]
+                    and not busy(game,sect)
+                    and (not (org:=organization(game,target)) or not busy(game,org))]
             if not possible:
                 resolution_type = "investment"
             else:

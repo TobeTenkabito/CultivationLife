@@ -24,6 +24,13 @@ def current(game, row):
     return next((w for w in reversed(wars(game, row)) if w['campaign_phase'] != 'home'), None)
 
 
+def command_war(game, row):
+    """Use the same returned consignment for display, quote and settlement."""
+    history = wars(game, row)
+    return (current(game, row) or next((w for w in history if stores.pending(w)), None)
+            or (history[-1] if history else None))
+
+
 def unit_for(row, identity):
     return next((u for u in row['units'] if u['person_id'] == identity), None)
 
@@ -88,7 +95,7 @@ def quote(deps, game, row, action, options):
         p = plan(deps, game, row, options)
         return dict(years=0, costs={'organization_stones': profile(row['source'])['war_budget']+p['travel']}, refundable={}, message=f'派门人前往{p["enemy"].name}驻地。去程{p["outward"]["years"]}年，返程{p["homeward"]["years"]}年。军费和路费由当地驻地承担。')
     else:
-        war = current(game, row) or next(iter(reversed(wars(game, row))), None)
+        war = command_war(game, row)
         if not war:
             raise ValueError('没有本驻地原战役')
         if not deps.outpost_control(game, deps.outpost_owner(game, row['owner_id']), row):
@@ -160,7 +167,7 @@ def execute(deps, game, row, action, options):
         deps.outpost_register_war(game, war)
         game.sect_relations.setdefault(race_pair(row['owner_id'], p['enemy'].id), {}).update(status='war', affinity=-75., since_age=game.player.age)
     else:
-        war = current(game, row) or wars(game, row)[-1]
+        war = command_war(game, row)
         if action == 'outpost_war_fight':
             rng = decode_rng(game.seed, game.rng_state)
             deps.outpost_war_round(game, war, rng, True)
@@ -252,16 +259,22 @@ def advance(deps, game, row):
         rng = random.Random(f'{game.seed}:{row["id"]}:{war["start_age"]}:{war["battles"]}')
         deps.outpost_war_round(game, war, rng, False)
         war['frontier']['next_battle'] = game.player.age+BATTLE_INTERVAL
-    if war['status'] == 'peace_ready' and war.get('winner') == 'attacker' and war['frontier']['victory_battles'] and not requirements.deployed_people(game, war, 'defender', arrived_only=True):
-        # Five actual years of uncontested, supplied occupation of the real
-        # headquarters earn one 35-point objective, never a replayed click.
-        if not war['frontier']['occupation_awarded'] and balance(game, logistics.wallet(war, 'attacker')) >= profile(row['source'])['annual']:
-            transfer_value(game, logistics.wallet(war, 'attacker'), f'background:{war["world"]}', profile(row['source'])['annual'], '原部众实际控制目标驻地年度开支')
-            war['frontier']['occupation'] += 1
-            if war['frontier']['occupation'] == 5:
-                war['frontier']['occupation_awarded'] = True
-                war['war_score'] = min(100., war['war_score']+35)
-                base.note(game, row, '部众已控制对方总部五年，战争分数增加35点。')
+    frontier = war['frontier']
+    if frontier['occupation_awarded']:
+        return
+    annual = profile(row['source'])['annual']
+    wallet = logistics.wallet(war, 'attacker')
+    if (war['status'] != 'peace_ready' or war.get('winner') != 'attacker' or not frontier['victory_battles']
+            or requirements.deployed_people(game, war, 'defender', arrived_only=True)
+            or balance(game, wallet) < annual):
+        frontier['occupation'] = 0
+        return
+    transfer_value(game, wallet, f'background:{war["world"]}', annual, '原部众实际控制目标驻地年度开支')
+    frontier['occupation'] += 1
+    if frontier['occupation'] == 5:
+        frontier['occupation_awarded'] = True
+        war['war_score'] = min(100., war['war_score']+35)
+        base.note(game, row, '部众已连续控制对方总部五年，战争分数增加35点。')
 
 
 def project(deps, game, row, target, blocked=None):
@@ -276,7 +289,7 @@ def project(deps, game, row, target, blocked=None):
                 location = faction_site(entity, persist=False)['id']
                 site = deps.outpost_maps().location(row['destination'], location)
                 result['rivals'].append(dict(id=entity.id, name=entity.name, location=location, location_name=site['name'] if site else '未知地点'))
-    war = current(game, row) or next(iter(reversed(wars(game, row))), None)
+    war = command_war(game, row)
     if war and game.player.world == row['destination']:
         enemy = deps.outpost_owner(game, war['defender_id'])
         result['war'] = dict(id=war['id'], enemy_name=enemy.name if enemy else war['defender_id'],

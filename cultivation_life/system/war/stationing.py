@@ -1,6 +1,6 @@
 """Small elapsed-year encampment services, distinct from actual battle baskets."""
 from ..economy.ledger import balance, transfer_value
-from .logistics import entities
+from .logistics import entities, return_recalled_items
 from .supply import return_items
 
 
@@ -16,6 +16,7 @@ def advance(game):
             cargo=list(war.get('cargo_journeys',{}).values())+[r['cargo'] for r in war.get('reinforcements',[])]
             if game.player.age>war.get('end_age',game.player.age) and cargo and all(c['phase']=='home' for c in cargo):
                 for side,row in war['logistics']['sides'].items():
+                    return_recalled_items(game,war,side)
                     if row.get('return_location')==row.get('location') and row.get('return_location') and any(n>0 for n in row['items'].values()):
                         return_items(game,war,side,entities(game,war,side))
             continue

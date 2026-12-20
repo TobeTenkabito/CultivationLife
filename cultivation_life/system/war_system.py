@@ -212,14 +212,14 @@ class WarSystemMixin:
 
     def _resolve_player_war_round(
         self, game: GameState, war: dict[str, Any], side: str, rng: random.Random,
-    ) -> None:
+    ) -> bool:
         return war_combat._resolve_player_war_round(self._war_dependencies.combat, game, war, side, rng)
 
     def _finish_war_by_morale(self, game: GameState, war: dict[str, Any]) -> bool:
         return war_lifecycle._finish_war_by_morale(self._war_dependencies.lifecycle, game, war)
 
-    def war_action(self, game_id: str, war_id: str, action: str, *, ally_id: str = "") -> dict[str, Any]:
-        return war_actions.war_action(self._war_dependencies.actions, game_id, war_id, action, ally_id=ally_id)
+    def war_action(self, game_id: str, war_id: str, action: str, *, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
+        return war_actions.war_action(self._war_dependencies.actions, game_id, war_id, action, ally_id=ally_id, offer_revision=offer_revision)
 
     def _resolve_war_vanguard(self, game: GameState, pending: dict[str, Any], mode: str, rng: random.Random) -> tuple[str, str]:
         return war_combat._resolve_war_vanguard(self._war_dependencies.combat, game, pending, mode, rng)

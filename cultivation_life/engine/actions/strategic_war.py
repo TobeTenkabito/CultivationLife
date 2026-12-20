@@ -93,6 +93,17 @@ def act(host, game_id, payload):
             raise ValueError('没有本界旧族战的政治结清权限')
         if payload.get('expected_battles') != war.get('battles',0) or payload.get('expected_status') != war['status']:
             raise ValueError('原案战果已变化，请刷新核对')
+        if war['status'] == 'peace_ready':
+            offer = war.get('peace_offer') or {}
+            revision = payload.get('offer_revision', 0)
+            if type(revision) is not int or revision != offer.get('revision', 0):
+                raise ValueError('原案条款已变化，请刷新核对')
+            current = deps.peace_preview(game, war, war.get('winner'))
+            if (current['demands'] != offer.get('demands')
+                    or current['proposer_side'] != offer.get('proposer_side')):
+                # A changed execution target requires a fresh click, before any vote or cooldown.
+                war['peace_offer'] = dict(current, revision=revision+1)
+                return _save(host,game,rng,command_id,sequence)
         votes=state.setdefault('legacy_votes',{})
         if p.age-votes.get(war['id'],{}).get('age',-1000)<10:
             raise ValueError('十年内不能重复表决同一旧案')
@@ -102,8 +113,7 @@ def act(host, game_id, payload):
         if vote['yes'] <= vote['total']/2:
             return _save(host,game,rng,command_id,sequence)
         if war['status'] == 'peace_ready':
-            offer = war.get('peace_offer') or host._generate_ai_peace_offer(game, war, war['winner'])
-            host._conclude_war_bundle(game, war, offer['demands'], war['winner'], automatic=True)
+            host._conclude_war_bundle(game, war, offer['demands'], war.get('winner'), automatic=True)
         else:
             host._conclude_war(game, war, 'white_peace', 'attacker', automatic=True)
         key = race_pair(war['attacker_id'],war['defender_id'])

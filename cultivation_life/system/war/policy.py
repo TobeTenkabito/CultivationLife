@@ -13,6 +13,46 @@ def strategic_conflicts(game, first, second):
     return result
 
 
+def reinforcement_error(game, war, side, identity):
+    """Ordinary reinforcements must respect all enemy truces and existing orders."""
+    from ...world_state import race_pair
+    from .occupancy import busy, organization, participant_ids
+    if (not war or war.get('kind') != 'sect' or war.get('status') != 'active'
+            or war.get('strategic_war_id') or war.get('outpost_id')):
+        return '盟军只能加入仍在交战的普通宗门战局'
+    org = organization(game, identity)
+    if not org or org.extinct or org.world != war['world'] or org.kind == 'institution':
+        return '盟军须为同界存续的宗门或家族'
+    if identity in participant_ids(war) or busy(game, org, exclude_war=war):
+        return '盟军已参战或尚有未结束的军令'
+    enemy = 'defender' if side == 'attacker' else 'attacker'
+    for member in war['coalitions'][enemy]:
+        rival = member['id']
+        relation = game.sect_relations.get(race_pair(identity, rival), {})
+        if (game.player.age < int(relation.get('truce_until_age', 0))
+                or game.diplomacy_unit < max(int(relation.get('truce_until_unit', 0)),
+                                             int(relation.get('war_truce_until_unit', 0)))):
+            return '仍受和约停战约束的宗门不能借盟军身份参战'
+        if strategic_conflicts(game, identity, rival):
+            return '种族战争尚未收束，不能借独立盟军身份另开同案交锋'
+    return ''
+
+
+def third_parties(game, war):
+    from .occupancy import participant_ids
+    excluded = participant_ids(war)
+    if war['kind'] == 'race':
+        return [{'id': key, 'name': row['name']} for key, row in RACE_DEFINITIONS.items()
+                if war['world'] in row.get('worlds', []) and key not in excluded]
+    return [{'id': org.id, 'name': org.name} for org in game.sects.values()
+            if org.kind == 'sect' and org.world == war['world'] and not org.extinct and org.id not in excluded]
+
+
+def can_intervene(game, war, kind, identity):
+    return bool(kind == 'sect' and war and war.get('world') == game.player.world
+                and not reinforcement_error(game, war, 'defender', identity))
+
+
 def system_war_allowed(game, kind, attacker, defender):
     def tiers(identity):
         if kind == 'race':

@@ -48,6 +48,35 @@ def _shift_war_morale(deps: WarCombatDependencies, war: dict[str, Any], loser: s
     war["war_score"] = max(-100.0, min(100.0, float(war["war_score"]) + (signed if winner == "attacker" else -signed)))
 
 
+def finish_empty_field(deps, game, war):
+    """Resolve an empty deployment before charging a non-personal battle."""
+    empty = [s for s in ('attacker', 'defender') if not deps._available_warriors(game, war, s)]
+    if not empty:
+        return False
+    for side in empty:
+        war['morale'][side] = 0.
+    return deps._finish_war_by_morale(game, war)
+
+
+def opponent_power(deps, opponents, enemy):
+    # The detailed combat engine applies formations separately.
+    power = npc_team_combat_power(deps._npc_power(npc) for npc in opponents)
+    if enemy == "defender":
+        power *= 1 + float(deps._war_rules().get("defender_power_bonus", 0.10))
+    return max(1.0, power)
+
+
+def _record_contact(war, people, player_org=None):
+    """Only actual campaign engagements qualify a contingent for treaty claims."""
+    if not war.get('strategic_war_id'):
+        return
+    participants = {war['roster_owner'][npc.id] for npc in people}
+    if player_org:
+        participants.add(player_org)
+    war['combat_orgs'] = sorted(participants.union(war.get('combat_orgs', ())))
+    war['last_combat_round'] = war['logistics']['round']
+
+
 def _resolve_field_attack(
     deps: WarCombatDependencies, game: GameState, war: dict[str, Any], attacking: str, rng: random.Random,
     formation_contexts: dict[str, dict[str, Any]] | None = None,
@@ -64,9 +93,13 @@ def _resolve_field_attack(
         if present and not attackers:
             return '本方在场部众固守原阵，未主动出击。'
     if not attackers or not defenders:
+        if not attackers and not defenders:
+            war["morale"].update(attacker=0., defender=0.)
+            return "双方均无可出战部众，本轮相持。"
         war["morale"][defending if not defenders else attacking] = 0.0
         return "一方已经无可出阵之人。"
     if war.get('strategic_war_id'):
+        _record_contact(war, [*attackers, *defenders])
         def contingent(people,limit):
             groups={}
             for person in people:
@@ -137,11 +170,11 @@ def _resolve_field_attack(
 
 def _resolve_player_war_round(
     deps: WarCombatDependencies, game: GameState, war: dict[str, Any], side: str, rng: random.Random,
-) -> None:
+) -> bool:
     try:
-        _resolve_personal_round(deps, game, war, side, rng)
+        return _resolve_personal_round(deps, game, war, side, rng)
     finally:
-        if (war.get('strategic_war_id') or war.get('outpost_id')) and war.get('logistics'):
+        if war.get('logistics'):
             # The player joins this round only, never the next AI battle or upkeep.
             for supply_side, book in war['logistics']['sides'].items():
                 requirements.refresh(game, war, supply_side)
@@ -150,13 +183,13 @@ def _resolve_player_war_round(
 
 def _resolve_personal_round(
     deps: WarCombatDependencies, game: GameState, war: dict[str, Any], side: str, rng: random.Random,
-) -> None:
+) -> bool:
     enemy = "defender" if side == "attacker" else "attacker"
     candidates = deps._available_warriors(game, war, enemy)
     if not candidates:
         war["morale"][enemy] = 0.0
         deps._finish_war_by_morale(game, war)
-        return
+        return False
     if not war.get("preliminary_resolved"):
         war["preliminary_resolved"] = True
         war["vanguard_skipped"] = True
@@ -167,8 +200,7 @@ def _resolve_personal_round(
     logistics.begin_round(game, deps.maps, war, rng, side if deps._player_has_war_voice(game, war) else None,
                           participating_player_side=side)
     if deps._finish_war_by_morale(game, war):
-        war['battles'] = int(war.get('battles', 0)) + 1
-        return
+        return False
     contexts = deps._war_formation_contexts(game, war)
     pool = candidates[:min(12, len(candidates))]
     team_size = min(len(pool), rng.randint(1, 3))
@@ -178,9 +210,7 @@ def _resolve_personal_round(
         bearer = next((npc for npc in pool if npc.id == formation_owner), None)
         if bearer and bearer not in opponents:
             opponents[-1] = bearer
-    required = npc_team_combat_power(deps._npc_power(npc) for npc in opponents)
-    if enemy == "defender":
-        required *= 1 + float(deps._war_rules().get("defender_power_bonus", 0.10))
+    required = opponent_power(deps, opponents, enemy)
     members = [{
         "name": npc.name, "power": deps._npc_power(npc),
         "realm_index": npc.realm_index, "layer": npc.layer, "npc_id": npc.id,
@@ -203,6 +233,11 @@ def _resolve_personal_round(
     if contexts[side].get("active"):
         target["allied_formation_profile"] = copy.deepcopy(contexts[side]["profile"])
         target["formation_initial_integrity"] = float(contexts[side]["integrity"])
+    if war.get('strategic_war_id'):
+        own = {game.player.faction_id, game.family.id if game.family else None}
+        player_org = next((r['id'] for r in war['coalitions'][side]
+                           if r['id'] in own and r['id'] not in war.get('withdrawn_orgs', ())), None)
+        _record_contact(war, [*candidates, *deps._available_warriors(game, war, side)], player_org)
     result, combat_text = deps._combat(game, target, False, rng)
     won = result == "victory"
     if won:
@@ -227,6 +262,7 @@ def _resolve_personal_round(
         game, war, f"玩家参战·第{war['battles']}场会战",
         f"{formation_text} {outcome} {combat_text}" + (f" 其余战线：{counter}" if counter else ""),
     )
+    return True
 
 
 def _resolve_war_vanguard(deps: WarCombatDependencies, game: GameState, pending: dict[str, Any], mode: str, rng: random.Random) -> tuple[str, str]:
@@ -237,15 +273,27 @@ def _resolve_war_vanguard(deps: WarCombatDependencies, game: GameState, pending:
     if mode == "delay":
         return "delayed", "你暂缓出阵；先锋战尚未结算，整备后仍可再次征伐。"
     side = deps._player_war_side(game, war)
-    if not side or not deps._player_has_war_voice(game, war):
+    if not side or war.get("controller") != "player" or not deps._player_has_war_voice(game, war):
         return "authority_lost", "你已经失去代表本势力出阵的权力。"
     enemy = 'defender' if side == 'attacker' else 'attacker'
-    logistics.begin_round(game, deps.maps, war, rng, side)
-    required = max(1.0, float(pending.get("runtime", {}).get("required_power", 1.0)))
-    enemy_ids = [str(npc_id) for npc_id in pending.get("runtime", {}).get("enemy_ids", [])]
-    opponents = [deps._find_npc(game, npc_id) for npc_id in enemy_ids]
-    opponents = [npc for npc in opponents if npc is not None]
-    enemy_name = "、".join(npc.name for npc in opponents) or "敌方先锋"
+    enemy_ids = pending.get("runtime", {}).get("enemy_ids")
+    available = {npc.id: npc for npc in deps._available_warriors(game, war, enemy)}
+    if (not isinstance(enemy_ids, list) or not 1 <= len(enemy_ids) <= 3
+            or any(not isinstance(key, str) or key not in available for key in enemy_ids)
+            or len(set(enemy_ids)) != len(enemy_ids)):
+        return "war_absent", "原敌方先锋已无法按原名单出阵，请重新发起先锋战。"
+    opponents = [available[key] for key in enemy_ids]
+    required = opponent_power(deps, opponents, enemy)
+    try:
+        logistics.begin_round(game, deps.maps, war, rng, side, participating_player_side=side)
+    finally:
+        if war.get('logistics'):
+            requirements.refresh(game, war, side)
+            war['logistics']['sides'][side]['reference_need'] = logistics.need(game, war, side)
+    if deps._finish_war_by_morale(game, war):
+        war["preliminary_resolved"] = True
+        return "war_absent", "军需结算后已有一方溃阵，先锋停止出战，转入和谈。"
+    enemy_name = "、".join(npc.name for npc in opponents)
     members = [{
         "name": npc.name, "power": deps._npc_power(npc),
         "realm_index": npc.realm_index, "layer": npc.layer, "npc_id": npc.id,
@@ -270,4 +318,5 @@ def _resolve_war_vanguard(deps: WarCombatDependencies, game: GameState, pending:
         text = f"{combat_text} 先锋目标未能达成，我方士气降低初始值的 20%。"
     war["preliminary_resolved"] = True
     deps._append_war_log(game, war, "玩家先锋战", text)
+    deps._finish_war_by_morale(game, war)
     return "victory" if won else "defeat", text

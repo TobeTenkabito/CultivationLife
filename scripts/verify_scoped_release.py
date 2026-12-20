@@ -65,6 +65,20 @@ TRAIT_BROWSERS = ['browser_trait_attributes', 'browser_seeded_dungeons', 'browse
                   'browser_pixel_only', 'browser_home_scenes', 'browser_tutorial_interface', 'browser_dlc_controls',
                   'browser_handbook_revision', 'browser_combat_mechanisms', 'browser_building_visits']
 
+# The society release covers campaign commands, battlefield presence and settlement.
+SOCIETY_TESTS += [
+    'tests/test_strategic_dispatch.py', 'tests/test_strategic_peace.py', 'tests/test_strategic_war_contact.py',
+    'tests/test_strategic_war_audit.py', 'tests/test_heavens_war_regressions.py', 'tests/test_economy_governance.py',
+    'tests/test_war_coalition_fixes.py', 'tests/test_war_command_integrity.py', 'tests/test_war_logistics.py',
+    'tests/test_war_negotiation_fixes.py', 'tests/test_war_performance_update.py', 'tests/test_war_presence_fixes.py',
+    'tests/test_war_round_safety.py', 'tests/test_war_settlement_regressions.py', 'tests/test_war_supply_and_mandate.py',
+    'tests/test_maps_2131.py', 'tests/test_maps_2132.py', 'tests/test_maps_2133.py',
+]
+SOCIETY_BROWSERS += [
+    'browser_war_settlement', 'browser_strategic_peace', 'browser_war_coalition_fixes',
+    'browser_war_presence_fixes', 'browser_war_logistics', 'browser_handbook_revision',
+]
+
 AUTHORED_TESTS = [
     'tests/test_authored_techniques.py','tests/test_technique_leveling.py','tests/test_common_elemental_techniques.py',
     'tests/test_economy_v2.py','tests/test_auction_update.py','tests/test_relationship_records.py',
@@ -581,7 +595,7 @@ def main():
         require(inputs_digest(ROOT)==before,'Release source changed during checks')
         print(name+' passed',flush=True)
         return dict(name=name,log=str(log.relative_to(ROOT)),log_sha256=file_digest(log),status='passed')
-    if profile in {'heavens','tutorial','handbook','performance','traits'}:
+    if profile in {'heavens','tutorial','handbook','performance','traits','society'}:
         # Every job uses disposable saves, ports and browser profiles. Bound
         # concurrent jobs while letting independent UI checks overlap shards.
         with ThreadPoolExecutor(max_workers=options.workers) as executor:
@@ -600,7 +614,7 @@ def main():
             for suite in ET.parse(ROOT/f'build/scoped-{tag}-{i}.xml').getroot().iter('testsuite'): combined.append(suite)
         ET.ElementTree(combined).write(ROOT/f'build/scoped-{tag}.xml',encoding='utf-8',xml_declaration=True)
     (ROOT/f'build/scoped-{tag}.json').write_text(json.dumps(dict(version=BASE_GAME_VERSION,inputs_sha256=before,
-        profile=profile,regression_scope='alpha6-focused' if options.home_scenes else 'alpha5-focused' if options.path_characters else 'alpha4-focused' if options.monster_visuals else 'alpha3-focused' if options.focused_visual else 'standard',scope='Dual pixel themes, NPC displays, trait inheritance, elemental combat, authored instances, dungeons, trials, tutorial, handbook, event and save interfaces' if profile=='traits' else 'Faction directories, racial councils, NPC founders and local travel, mailbox, event and save interfaces; scoped regression' if profile=='society' else 'Dungeon workspace, combat report layout and playback, handbook, narrative and technique copy, pixel assets and release interfaces; scoped regression' if profile=='dungeon-art' else 'User-requested alpha.6 home map, event animation, mirror combat, buildings and related upstreams; not full repository regression' if options.home_scenes else 'User-requested alpha.5 ghost/Confucian/Buddhist hero and NPC art, optional package ownership and presentation/combat/persistence upstreams; not full repository regression' if options.path_characters else 'User-requested alpha.4 eight-species realm appearance, optional asset isolation and presentation/combat/persistence upstreams; not full repository regression' if options.monster_visuals else 'User-requested alpha.3 presentation, combat and persistence upstream tests; not full repository regression' if options.focused_visual else 'Full repository regression, optional pixel UI and original four-theme controls, real inventory/natal, eleven maps and event browser acceptance' if profile=='visual' else 'Full repository regression, eleven-world cities, building projects, finite event rewards, estates and real event browser acceptance' if profile=='buildings' else 'Full repository regression plus character, event and regional browser acceptance; explicit character composition' if profile=='architecture' else 'Full repository regression plus secret-art, common-technique and real event browser acceptance' if profile=='secret-arts' else 'User-requested economic, related interaction and release tests only; not full repository regression' if profile=='economy' else 'User-requested related and upstream tests only; not full repository regression',tests=selected,runs=runs),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        profile=profile,regression_scope='alpha6-focused' if options.home_scenes else 'alpha5-focused' if options.path_characters else 'alpha4-focused' if options.monster_visuals else 'alpha3-focused' if options.focused_visual else 'standard',scope='Dual pixel themes, NPC displays, trait inheritance, elemental combat, authored instances, dungeons, trials, tutorial, handbook, event and save interfaces' if profile=='traits' else 'Wars, logistics, campaign mandates, peace treaties, maps, faction directories, racial councils, NPC founders and local travel, mailbox, event and save interfaces; scoped regression' if profile=='society' else 'Dungeon workspace, combat report layout and playback, handbook, narrative and technique copy, pixel assets and release interfaces; scoped regression' if profile=='dungeon-art' else 'User-requested alpha.6 home map, event animation, mirror combat, buildings and related upstreams; not full repository regression' if options.home_scenes else 'User-requested alpha.5 ghost/Confucian/Buddhist hero and NPC art, optional package ownership and presentation/combat/persistence upstreams; not full repository regression' if options.path_characters else 'User-requested alpha.4 eight-species realm appearance, optional asset isolation and presentation/combat/persistence upstreams; not full repository regression' if options.monster_visuals else 'User-requested alpha.3 presentation, combat and persistence upstream tests; not full repository regression' if options.focused_visual else 'Full repository regression, optional pixel UI and original four-theme controls, real inventory/natal, eleven maps and event browser acceptance' if profile=='visual' else 'Full repository regression, eleven-world cities, building projects, finite event rewards, estates and real event browser acceptance' if profile=='buildings' else 'Full repository regression plus character, event and regional browser acceptance; explicit character composition' if profile=='architecture' else 'Full repository regression plus secret-art, common-technique and real event browser acceptance' if profile=='secret-arts' else 'User-requested economic, related interaction and release tests only; not full repository regression' if profile=='economy' else 'User-requested related and upstream tests only; not full repository regression',tests=selected,runs=runs),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 
 if __name__=='__main__':main()

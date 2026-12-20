@@ -13,12 +13,14 @@ from cultivation_life.system.strategic_war.presentation import public
 from cultivation_life.system.war.occupancy import busy
 from cultivation_life.system.war import logistics, requirements
 from cultivation_life.system.economy import depot
-from cultivation_life.system.economy.ledger import balance
+from cultivation_life.system.economy.ledger import balance, transfer_value
 
 
-def reserve_game(engine):
+def reserve_game(engine, *, funding=0):
     g,row=scenario(engine)
     g.player.faction_id='taixuan';g.sects['taixuan'].founded_by_player=True
+    if funding:
+        transfer_value(g,'background:spirit',depot.treasury(g,g.sects['taixuan']),funding,'开战前预算')
     lifecycle.commit(bind(engine),g,row,g.sects['taixuan'])
     row['commanders']['attacker']=dict(person_id='player',name=g.player.name,expires=g.player.age+100,votes=3,electorate=3)
     g.player.age+=1;lifecycle.advance(bind(engine),g,random.Random(641))

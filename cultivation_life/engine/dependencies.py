@@ -393,6 +393,7 @@ class WorldTravelDependencies:
 
 @dataclass(frozen=True, slots=True)
 class FactionActionDependencies:
+    _active_war: Callable[..., Any]
     _actual_player_realm: Callable[..., tuple[int, int]]
     _check_sect_extinction: Callable[..., bool]
     _ensure_sect_relations: Callable[..., bool]

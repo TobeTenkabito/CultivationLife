@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 from cultivation_life import server
 from cultivation_life.engine import GameEngine
 from cultivation_life.engine.composition.strategic_war import bind
+from cultivation_life.system.economy import fleet_network
 from cultivation_life.system.strategic_war import peace
 from cultivation_life.system.territory import state as territory
 from test_strategic_peace import finished, economic_fixture
@@ -39,9 +40,17 @@ def main():
                         g,row,c,asset=economic_fixture(engine)
                         loser=g.sects[c['defender_id']]
                         territory.ensure(g,engine.maps,row['world'])[loser.location_id][loser.id]['outpost']=True
-                        engine.store.save(g);page.evaluate('async id=>loadGame(id)',g.id)
-                        navigation_locator(page,'[data-panel-target=war]').click()
-                        root=page.locator('#strategic-war-panel');root.get_by_role('tab',name='议事',exact=True).click()
+                        root = page.locator('#strategic-war-panel')
+
+                        def load_war(identity, tab='议事'):
+                            page.evaluate('async id=>loadGame(id)', identity)
+                            assert page.evaluate('id=>!busy && game?.id===id', identity), page.locator('#toast').text_content()
+                            if not page.locator('#war-card').is_visible():
+                                navigation_locator(page, '[data-panel-target=war]').click()
+                            root.get_by_role('tab', name=tab, exact=True).click()
+
+                        engine.store.save(g)
+                        load_war(g.id)
                         assert root.get_by_role('radiogroup',name='选择和谈条件').get_by_role('radio').count()==7
                         for width,height in [(1440,960),(393,852),(852,393)]:
                             page.set_viewport_size(dict(width=width,height=height))
@@ -61,17 +70,26 @@ def main():
                         engine.store.save(stale);before=engine.store._path(g.id).read_bytes()
                         post(page,root.get_by_role('button',name='提交条件和约'),400)
                         assert engine.store._path(g.id).read_bytes()==before
+                        page.keyboard.press('Escape')
                         # Real accepted economic treaty keeps the original plot.
-                        g,row,c,asset=economic_fixture(engine);engine.store.save(g)
-                        page.evaluate('async id=>loadGame(id)',g.id);root.get_by_role('tab',name='议事',exact=True).click()
+                        g,row,c,asset=economic_fixture(engine)
+                        region = g.economy_v2['transport']['worlds'][row['world']]
+                        for side in ('attacker', 'defender', 'defender'):
+                            org = g.sects[c[side + '_id']]
+                            fleet_network.new_fleet(g, region, row['world'], org.id, 'sect', org.location_id, '和约商队')
+                        engine.store.save(g)
+                        load_war(g.id)
                         root.get_by_role('radio',name='移交战败宗产业',exact=True).check()
+                        distribution = '接管商队 1 支 / 转独立 1 支'
+                        assert distribution in root.locator('.strategy-peace').inner_text()
                         with patch.object(engine,'_vote_probability',return_value=1.):post(page,root.get_by_role('button',name='提交条件和约'))
                         assert engine._load(g.id).economy_v2['estates'][asset['id']]['owner_id']==c['attacker_id']
                         assert '已履约' in root.locator('.strategy-peace').inner_text()
+                        assert distribution in root.locator('.strategy-peace').inner_text()
                         # Defeated player's organizations receive a real pending
                         # proposal. The UI accepts it only via the explicit button.
                         g,row,c=finished(engine,'defender');peace.propose(bind(engine),g,row,'defender','reparations');engine.store.save(g)
-                        page.evaluate('async id=>loadGame(id)',g.id);root.get_by_role('tab',name='议事',exact=True).click()
+                        load_war(g.id)
                         post(page,root.get_by_role('button',name='接受和约'))
                         assert engine._load(g.id).strategic_war_state['wars'][0]['treaty']['total']>0
                         # Organization consent alone cannot sign for the whole race,
@@ -79,7 +97,7 @@ def main():
                         g,row,c=own_campaign(engine);g.player.realm_index=4;g.player.layer=1
                         assert engine._has_sect_voice(g) and not engine._has_race_voice(g)
                         peace.propose(bind(engine),g,row,'defender','white_peace');engine.store.save(g)
-                        page.evaluate('async id=>loadGame(id)',g.id);root.get_by_role('tab',name='议事',exact=True).click()
+                        load_war(g.id)
                         assert '有效代表多数通过' in root.locator('.strategy-peace').inner_text()
                         post(page,root.get_by_role('button',name='接受和约'))
                         rejected=engine._load(g.id).strategic_war_state['wars'][0]
@@ -93,7 +111,7 @@ def main():
                         g,row,c=finished(engine);g.player.realm_index=4;g.player.layer=1
                         row['objectives_done_age']=g.player.age;g.player.age+=25
                         peace.advance(bind(engine),g,row);engine.store.save(g)
-                        page.evaluate('async id=>loadGame(id)',g.id);root.get_by_role('tab',name='议事',exact=True).click()
+                        load_war(g.id)
                         assert '已履约' in root.locator('.strategy-peace').inner_text()
                         assert engine._load(g.id).strategic_war_state['wars'][0]['treaty']['total']>0
                         # Campaign markers survive all phases and both projections.
@@ -123,8 +141,8 @@ def main():
                         for journeys in c['journeys'].values():
                             for j in journeys:
                                 j.update(phase='stationed',remaining=0);bind(engine).find_person(g,j['person_id']).location_id=c['location_id']
-                        engine.store.save(g);page.evaluate('async id=>loadGame(id)',g.id)
-                        root.get_by_role('tab',name='战役',exact=True).click()
+                        engine.store.save(g)
+                        load_war(g.id, '战役')
                         root.locator(f'[data-campaign-id="{c["id"]}"]').click()
                         post(page,root.get_by_role('button',name='亲自参加会战'))
                         actual=next(w for w in engine._load(g.id).wars if w['id']==c['id'])

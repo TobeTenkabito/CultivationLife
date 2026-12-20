@@ -20,9 +20,10 @@ def compact(game):
     retired=[w for w in game.wars if w.get('strategic_war_id') and w['strategic_war_id'] not in retained
              and w.get('status')=='ended' and w.get('logistics',{}).get('refunded')
              and not any(n>0 for s in w['logistics']['sides'].values() for n in s.get('items',{}).values())
+             and not any(any(c.get('recalled_items',{}).values()) for c in w.get('cargo_journeys',{}).values())
              and not any(game.economy_v2.get('accounts',{}).get(key,{}).get('balance',0)>0
                          for key in [*[r['wallet'] for r in w.get('reinforcements',[])],
-                                     *[f"war-supply:{w['id']}:{s}" for s in SIDES]])]
+                                     *[f"war-supply:{w['id']}:{s}{suffix}" for s in SIDES for suffix in ('',':recall')]])]
     for w in retired:
         for reinforcement in w.get('reinforcements',[]):
             key=reinforcement['wallet']
@@ -30,6 +31,7 @@ def compact(game):
                 game.economy_v2['accounts'].pop(key)
         for side in SIDES:
             key=f"war-supply:{w['id']}:{side}"
+            game.economy_v2['accounts'].pop(key+':recall',None)
             if game.economy_v2.get('accounts',{}).get(key,{}).get('balance')==0:
                 game.economy_v2['accounts'].pop(key)
     retired_ids={w['id'] for w in retired}
@@ -194,7 +196,11 @@ def _launch(deps, game, row):
     if not plans:
         return
     deps.prepare_formations(game)
+    latest_arrival = game.player.age
     for index,a,d,people,journeys,cargo,target in plans:
+        arrival = game.player.age + max([j['years'] for js in journeys.values() for j in js]
+                                        + [c['years'] for c in cargo.values()])
+        latest_arrival = max(latest_arrival, arrival)
         child = deps.start_campaign(game, 'sect', a.id, d.id, initiated_by_player=True, prepare_supplies=False, strategic_war_id=row['id'])
         objective = dict(id=f"{row['id']}-objective-{index}", name=f'牵制{d.name}', location_id=target,
                          status='active', campaign_id=child['id'], result=0)
@@ -202,7 +208,7 @@ def _launch(deps, game, row):
                      location_id=target, journeys=journeys, campaign_phase='marching',
                      deployment_age=game.player.age,
                      cargo_journeys=cargo,
-                     next_battle_age=game.player.age + max([j['years'] for js in journeys.values() for j in js]+[c['years'] for c in cargo.values()]) + 10,
+                     next_battle_age=arrival + 10,
                       budget_caps={s: commitments[org.id]['budget'] for s,org in [('attacker',a),('defender',d)]}, controller='ai',
                        org_budget_caps={org.id: commitments[org.id]['budget'] for org in (a,d)},
                      roster={s: [n.id for n in people[s]] for s in SIDES}, player_side=None)
@@ -217,7 +223,7 @@ def _launch(deps, game, row):
         child['logistics_initialized']=True
     if row['campaigns']:
         row['status'] = 'active'
-        row['deadline_age'] = max(w['next_battle_age'] for w in game.wars if w.get('strategic_war_id') == row['id']) + 200
+        row['deadline_age'] = latest_arrival + 200
         note(game, row, '联军开拔', f"已建立 {len(row['campaigns'])} 场组织战役，沿原地图道路行军。")
 
 
@@ -251,6 +257,13 @@ def _journey(deps, game, child):
                 ready=False
     from .dispatch import advance_cargo
     advance_cargo(game, child)
+    if child['campaign_phase']=='marching':
+        for side,cargo in child.get('cargo_journeys',{}).items():
+            if cargo['phase'] in {'returning','home'}:
+                # The lead turned back. Nothing can open this front until a reserve arrives.
+                if not any(r['side']==side and r['delivered'] and r['cargo']['phase']=='stationed'
+                           for r in child.get('reinforcements',[])):
+                    ready=False
     if child['campaign_phase']=='returning' and any(r['cargo']['phase']!='home' for r in child.get('reinforcements', [])):
         ready=False
     return ready
@@ -274,6 +287,8 @@ def advance(deps, game, rng):
             continue
         row['last_age'] = game.player.age
         row['revision'] += 1
+        if row['status']=='active' and game.player.age >= row['deadline_age']:
+            armistice(game, row, '达到战时授权期限，停止新增攻势并安全撤军，无未批准赔款。')
         _elect(deps, game, row)
         if row['status'] in {'mobilizing','active'} and {row['attacker'],row['defender']} <= set(local_races(row['world'])):
             from .materialization import materialize
@@ -333,9 +348,8 @@ def advance(deps, game, rng):
                 note(game, row, '战果待议', '既定战役已结束，进入和谈窗口；可据实际战果要求赔款，战争尚未自动白和。')
         from .peace import advance as advance_peace
         advance_peace(deps, game, row)
-        if ((row['status'] == 'mobilizing' and game.player.age-row['start_age'] >= 60)
-                or (row['status'] == 'active' and game.player.age >= row['deadline_age'])):
-            armistice(game, row, '长期无法组成合法出征计划或达到战时授权期限，停止新增攻势并安全撤军，无未批准赔款。')
+        if row['status'] == 'mobilizing' and game.player.age-row['start_age'] >= 60:
+            armistice(game, row, '长期无法组成合法出征计划，停止新增攻势并安全撤军，无未批准赔款。')
         if row['status'] in {'armistice', 'settling'}:
             row['status'] = 'settling'
             if all(w.get('status') == 'ended' for w in game.wars if w.get('strategic_war_id') == row['id']):
