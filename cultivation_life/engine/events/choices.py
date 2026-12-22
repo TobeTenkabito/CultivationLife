@@ -11,13 +11,16 @@ from ...system import buildings
 from ...system.ghost.progression import reincarnation_block_reason
 
 
-def choose(deps: ChoiceDependencies, game_id: str, choice_id: str, *, event_id: str | None = None) -> dict[str, Any]:
+def choose(deps: ChoiceDependencies, game_id: str, choice_id: str, *, event_id: str | None = None, vanguard_id: str | None = None) -> dict[str, Any]:
     game = deps._load(game_id)
     if not game.player.alive:
         raise ValueError("此生已经结束")
     pending = game.pending_event
     if not pending:
         raise ValueError("当前没有待处理事件")
+    # Existing structure-13 saves can have one pre-update vanguard without an ID.
+    if pending.get("vanguard_id") != vanguard_id:
+        raise ValueError("先锋对阵已变化，请核对当前名单后再选择")
     if buildings.is_event(pending):
         return deps._building_action(game_id, 'choose', choice_id=choice_id, event_id=event_id)
     if trial_sites.is_trial(pending):

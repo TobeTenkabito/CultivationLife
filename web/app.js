@@ -2067,13 +2067,14 @@ function renderWars(system) {
     });
     body.appendChild(rosters);
     const actions = document.createElement('div'); actions.className = 'war-actions war-command-group';
+    const roundOrder = {expected_battles: war.battles ?? 0};
     if (war.can_participate && war.status === 'active') {
-      actions.appendChild(warButton(war.id, 'participate_round', `亲自参加第 ${Number(war.battles || 0) + 1} 场会战`));
+      actions.appendChild(warButton(war.id, 'participate_round', `亲自参加第 ${Number(war.battles || 0) + 1} 场会战`, false, roundOrder));
     }
     if (war.player_controls && war.status !== 'ended') {
       if (war.can_call_allies && war.status === 'active') actions.appendChild(warAllyForm(war));
       if (!war.preliminary_resolved && war.status === 'active') actions.appendChild(warButton(war.id, 'conquest', '先锋出阵'));
-      if (war.status === 'active') actions.appendChild(warButton(war.id, 'round', war.preliminary_resolved ? '命主力会战（本人不参战）' : '跳过先锋，命主力会战'));
+      if (war.status === 'active') actions.appendChild(warButton(war.id, 'round', war.preliminary_resolved ? '命主力会战（本人不参战）' : '跳过先锋，命主力会战', false, roundOrder));
       if (war.status === 'active') actions.appendChild(warButton(war.id, 'retreat', '主动撤退', true));
       if (war.peace_offer?.recipient_side === war.player_side) body.appendChild(warPeaceOffer(war));
       else if (war.can_negotiate) body.appendChild(warPeaceForm(war, system.terms || {}));
@@ -4443,7 +4444,7 @@ function renderEvent() {
     if (event.id === 'SYS_TUTORIAL_GUIDED_MENTOR') {
       button.dataset.guideChoice = choice.id;
       button.onclick = () => mutate(`/api/games/${game.id}/tutorial`, {action:choice.id, step:'mentor_choice'});
-    } else button.onclick = () => mutate(`/api/games/${game.id}/choice`, {choice_id:choice.id, event_id:event.id});
+    } else button.onclick = () => mutate(`/api/games/${game.id}/choice`, {choice_id:choice.id, event_id:event.id, vanguard_id:event.vanguard_id});
     choices.appendChild(button);
   });
 }

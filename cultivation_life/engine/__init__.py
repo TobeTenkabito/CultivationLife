@@ -1280,8 +1280,8 @@ class GameEngine:
     def manage_party(self, game_id: str, npc_id: str, action: str) -> dict[str, Any]:
         return relationship_actions.manage_party(self._dependencies.relationship_actions, game_id, npc_id, action)
 
-    def choose(self, game_id: str, choice_id: str, *, event_id: str | None = None) -> dict[str, Any]:
-        return choices.choose(self._dependencies.choices, game_id, choice_id, event_id=event_id)
+    def choose(self, game_id: str, choice_id: str, *, event_id: str | None = None, vanguard_id: str | None = None) -> dict[str, Any]:
+        return choices.choose(self._dependencies.choices, game_id, choice_id, event_id=event_id, vanguard_id=vanguard_id)
 
     @staticmethod
     def _queue_followup_event(game: GameState, event: dict[str, Any]) -> None:
@@ -3373,8 +3373,10 @@ class GameEngine:
                   third_party_id: str = "", third_status: str = "neutral", concede: bool = False) -> dict[str, Any]:
         return war_peace.war_peace(self._dependencies.war.peace, game_id, war_id, term, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, concede=concede)
 
-    def war_action(self, game_id: str, war_id: str, action: str, *, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
-        return war_actions.war_action(self._dependencies.war.actions, game_id, war_id, action, ally_id=ally_id, offer_revision=offer_revision)
+    def war_action(self, game_id: str, war_id: str, action: str, *,
+        expected_battles: int | None = None, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
+        return war_actions.war_action(self._dependencies.war.actions, game_id, war_id, action,
+                                      expected_battles=expected_battles, ally_id=ally_id, offer_revision=offer_revision)
 
     def _maybe_map_war_encounter(self, game, rng):
         return war_actions._maybe_map_war_encounter(self._dependencies.war.actions, game, rng)

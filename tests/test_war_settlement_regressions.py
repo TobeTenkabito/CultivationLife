@@ -46,8 +46,8 @@ def test_no_voice_player_finishes_ai_war(api):
     e, post = api
     g, w = setup_war(e, False)
     e.store.save(g)
-    for _ in range(12):
-        post(g.id, 'war-action', war_id=w['id'], action='participate_round')
+    for completed in range(12):
+        post(g.id, 'war-action', war_id=w['id'], expected_battles=completed, action='participate_round')
         if e.store.load(g.id).wars[0]['status'] != 'active':
             break
     g = e._load(g.id)
@@ -96,7 +96,7 @@ def test_no_player_supply_on_remote_order(api, monkeypatch):
         return result
 
     monkeypatch.setattr(supply, 'consume_battle', inspect)
-    post(g.id, 'war-action', war_id=w['id'], action='round')
+    post(g.id, 'war-action', war_id=w['id'], expected_battles=w['battles'], action='round')
     assert seen and seen[0][0] == seen[0][1]
 
 
@@ -195,7 +195,7 @@ def test_draw_cannot_become_vassal_victory(api, monkeypatch):
         key = depot.treasury(g, org)
         transfer_value(g, key, 'background:human', balance(g, key), '测试无力增援')
     e.store.save(g)
-    post(g.id, 'war-action', war_id=w['id'], action='round')
+    post(g.id, 'war-action', war_id=w['id'], expected_battles=w['battles'], action='round')
     g = e._load(g.id)
     w = g.wars[0]
     assert w['status'] == 'peace_ready' and w['winner'] is None and w['war_score'] == 0

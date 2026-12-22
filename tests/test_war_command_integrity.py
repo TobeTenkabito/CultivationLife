@@ -61,9 +61,10 @@ def test_vanguard_stops_at_supply_collapse_and_releases_event(api):
         for key in [logistics.wallet(w, side), depot.treasury(g, g.sects[w[side + '_id']])]:
             transfer_value(g, key, 'background:human', balance(g, key), '断供')
     e.store.save(g)
-    post(g.id, 'war-action', war_id=w['id'], action='conquest')
+    event = post(g.id, 'war-action', war_id=w['id'], action='conquest')['pending_event']
     with patch.object(e, '_combat', wraps=e._combat) as combat:
-        post(g.id, 'choice', choice_id='fight', event_id='EVT_WAR_VANGUARD_001')
+        post(g.id, 'choice', choice_id='fight', event_id='EVT_WAR_VANGUARD_001',
+             vanguard_id=event['vanguard_id'])
     saved = e.store.load(g.id)
     assert not saved.pending_event and not combat.called
     assert saved.wars[0]['status'] == 'peace_ready' and saved.wars[0]['winner'] is None
@@ -76,7 +77,7 @@ def test_no_field_armies_cannot_collect_tribute(api):
     for side in ('attacker', 'defender'):
         w['escaped'][side] = list(w['roster'][side])
     e.store.save(g)
-    post(g.id, 'war-action', war_id=w['id'], action='round')
+    post(g.id, 'war-action', war_id=w['id'], expected_battles=w['battles'], action='round')
     result = e.store.load(g.id).wars[0]
     assert result['status'] == 'peace_ready' and not result['winner'] and not result['war_score']
     assert result['battles'] == 0 and result['logistics']['round'] == 0

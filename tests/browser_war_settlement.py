@@ -51,18 +51,71 @@ def check(e, http, p):
         print(label, resp.value.status, flush=True)
         return resp.value.status
 
+    def other_window(game_id):
+        other = page.context.new_page()
+        other.on('dialog', lambda d: d.accept())
+        other.goto(page.url)
+        other.wait_for_function('!!configData')
+        other.evaluate('async id=>loadGame(id)', game_id)
+        other.wait_for_function('id=>!busy&&game.id===id', arg=game_id)
+        if not other.locator('#war-card').is_visible():
+            navigation_locator(other, '[data-panel-target=war]').click()
+        return other
+
+    def choose(window, label, status):
+        with window.expect_response(lambda r: r.url.endswith('/choice')) as response:
+            click_control(window.locator('#event-choices button').filter(has_text=label).first)
+        assert response.value.status == status
+        window.wait_for_function('!busy && !document.body.classList.contains("busy")')
+
+    g, w = setup_war(e)
+    show(g)
+    old = other_window(g.id)
+    assert submit('跳过先锋，命主力会战') == 200
+    before = e.store.load(g.id)
+    with old.expect_response(lambda r: r.url.endswith('/war-action')) as response:
+        click_control(old.get_by_role('button', name='亲自参加第 1 场会战', exact=True))
+    assert response.value.status == 400 and response.value.request.post_data_json['expected_battles'] == 0
+    old.wait_for_function('!busy && game.war_system.wars[0].battles===1')
+    assert not old.locator('body.busy').count()
+    current = e.store.load(g.id)
+    assert current.wars == before.wars and current.player.hp == before.player.hp
+    with old.expect_response(lambda r: r.url.endswith('/war-action')) as response:
+        click_control(old.get_by_role('button', name='亲自参加第 2 场会战', exact=True))
+    assert response.value.status == 200 and response.value.request.post_data_json['expected_battles'] == 1
+    old.wait_for_function('!busy && game.war_system.wars[0].battles===2')
+    old.close()
+
+    g, w = setup_war(e)
+    show(g)
+    assert submit('先锋出阵') == 200
+    old = other_window(g.id)
+    first = old.evaluate('game.pending_event.vanguard_id')
+    choose(page, '暂缓出阵', 200)
+    if not page.locator('#war-card').is_visible():
+        navigation_locator(page, '[data-panel-target=war]').click()
+    assert submit('先锋出阵') == 200
+    before = e.store.load(g.id)
+    second = before.pending_event['vanguard_id']
+    assert second != first
+    choose(old, '率队出阵', 400)
+    assert old.evaluate('game.pending_event.vanguard_id') == second
+    assert old.locator('#event-body').inner_text() == before.pending_event['body']
+    current = e.store.load(g.id)
+    assert current.wars == before.wars and current.pending_event == before.pending_event
+    assert (current.player.hp, current.player.mp) == (before.player.hp, before.player.mp)
+    choose(old, '率队出阵', 200)
+    saved = e.store.load(g.id)
+    assert not saved.pending_event and saved.wars[0]['logistics']['round'] == 1
+    assert '你在战场上不敌' in saved.wars[0]['logs'][-1]['text']
+    old.close()
+    print('双窗口旧军令和旧先锋事件拒绝、刷新及再次出阵通过', flush=True)
+
     g, w = setup_war(e)
     w.update(battles=2, war_score=-40.)
     show(g)
     page.locator('.war-peace-form select').first.select_option('white_peace')
-    other = page.context.new_page()
-    other.on('dialog', lambda d: d.accept())
-    other.goto(page.url)
-    other.wait_for_function('!!configData')
-    other.evaluate('async id=>loadGame(id)', g.id)
-    other.wait_for_function('id=>!busy&&game.id===id', arg=g.id)
-    if not other.locator('#war-card').is_visible():
-        navigation_locator(other, '[data-panel-target=war]').click()
+    other = other_window(g.id)
     with other.expect_response(lambda r: r.url.endswith('/war-action')) as resp:
         click_control(other.locator('#war-list').get_by_role('button', name='主动撤退', exact=True))
     assert resp.value.status == 200

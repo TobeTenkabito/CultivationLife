@@ -344,7 +344,8 @@ class Handler(BaseHTTPRequestHandler):
             elif operation == 'talisman-action':
                 result = ENGINE.talisman_action(game_id, str(payload.get('action', '')), payload)
             elif operation == "choice":
-                result = ENGINE.choose(game_id, payload.get("choice_id", ""), event_id=payload.get('event_id'))
+                result = ENGINE.choose(game_id, payload.get("choice_id", ""), event_id=payload.get('event_id'),
+                                       vanguard_id=payload.get("vanguard_id"))
             elif operation == "npc-contact":
                 result = ENGINE.contact_action(game_id, payload.get("npc_id", ""), payload.get("action", ""),
                                                payload.get('target_id', ''), payload.get('expected_unit'))
@@ -730,6 +731,7 @@ class Handler(BaseHTTPRequestHandler):
             elif operation == "war-action":
                 result = ENGINE.war_action(
                     game_id, payload.get("war_id", ""), payload.get("action", ""),
+                    expected_battles=payload.get("expected_battles"),
                     ally_id=payload.get("ally_id", ""), offer_revision=payload.get("offer_revision", 0),
                 )
             elif operation == "war-peace":

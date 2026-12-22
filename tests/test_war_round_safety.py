@@ -26,7 +26,7 @@ def test_empty_attacker_cannot_generate_field_victories(api, mode):
     w['escaped']['attacker'] = list(w['roster']['attacker'])
     if mode == 'round':
         e.store.save(g)
-        post(g.id, 'war-action', action='round', war_id=w['id'])
+        post(g.id, 'war-action', action='round', war_id=w['id'], expected_battles=w['battles'])
     else:
         g.settings['auto_advance_player_wars'] = mode == 'auto'
         for i in range(10):
@@ -46,9 +46,91 @@ def test_player_can_fight_without_friendly_npcs(api):
     w['escaped']['attacker'] = list(w['roster']['attacker'])
     e.store.save(g)
     with patch.object(e, '_combat', wraps=e._combat) as combat:
-        post(g.id, 'war-action', action='participate_round', war_id=w['id'])
+        post(g.id, 'war-action', action='participate_round', war_id=w['id'], expected_battles=w['battles'])
     combat.assert_called_once()
     assert e.store.load(g.id).wars[0]['battles'] == 1
+
+
+def test_solo_victory_holds_the_front_for_this_round_only(api):
+    e, post = api
+    g, w = setup_war(e)
+    for side in ('attacker', 'defender'):
+        transfer_value(g, 'background:human', logistics.wallet(w, side), 100000, '战前经费')
+    w['escaped']['attacker'] = list(w['roster']['attacker'])
+    w['escaped']['defender'] = [n.id for n in e._available_warriors(g, w, 'defender') if n.realm_index >= 4]
+    e.store.save(g)
+    post(g.id, 'war-action', action='participate_round', war_id=w['id'], expected_battles=0)
+    saved = e.store.load(g.id)
+    actual = saved.wars[0]
+    assert saved.player.hp > 0 and '你亲自击退' in actual['logs'][-1]['text']
+    assert actual['status'] == 'active' and actual['morale']['attacker'] > 0 and actual['war_score'] > 0
+    assert actual['battles'] == actual['logistics']['round'] == 1
+    post(g.id, 'war-action', action='round', war_id=w['id'], expected_battles=1)
+    actual = e.store.load(g.id).wars[0]
+    assert actual['winner'] == 'defender' and actual['logistics']['round'] == 1
+
+
+def test_stale_round_orders_are_rejected_before_spending(api):
+    e, post = api
+    g, w = setup_war(e)
+    for side in ('attacker', 'defender'):
+        transfer_value(g, 'background:human', logistics.wallet(w, side), 100000, '战前经费')
+    e.store.save(g)
+    post(g.id, 'war-action', action='round', war_id=w['id'], expected_battles=0)
+    before = snapshot(e, g.id)
+    assert e.store.load(g.id).wars[0]['status'] == 'active'
+    for action in ('round', 'participate_round'):
+        for stale in (None, 0, True, '1', 2):
+            post(g.id, 'war-action', status=400, action=action, war_id=w['id'], expected_battles=stale)
+            assert e.store._path(g.id).read_bytes() == before
+    post(g.id, 'war-action', action='participate_round', war_id=w['id'], expected_battles=1)
+    actual = e.store.load(g.id).wars[0]
+    assert actual['battles'] == actual['logistics']['round'] == 2
+    assert '你在战场上不敌' in actual['logs'][-1]['text'] and '切磋' not in actual['logs'][-1]['text']
+
+
+def test_repeated_vanguard_draw_and_existing_pending_save(api):
+    e, post = api
+    g, w = setup_war(e)
+    # A single candidate guarantees that identity cannot be inferred from the roster.
+    w['escaped']['defender'] = w['roster']['defender'][1:]
+    e.store.save(g)
+    def draw():
+        return post(g.id, 'war-action', action='conquest', war_id=w['id'])['pending_event']
+    old = draw()
+    post(g.id, 'choice', event_id=old['id'], choice_id='delay', vanguard_id=old['vanguard_id'])
+    current = draw()
+    assert current['runtime'] == old['runtime'] and current['vanguard_id'] != old['vanguard_id']
+    before = snapshot(e, g.id)
+    for choice in ('fight', 'delay'):
+        for token in (None, old['vanguard_id']):
+            post(g.id, 'choice', status=400, event_id=old['id'], choice_id=choice, vanguard_id=token)
+            assert e.store._path(g.id).read_bytes() == before
+    # A pre-fix structure-13 save may already be waiting for a choice.
+    saved = e.store.load(g.id)
+    del saved.pending_event['vanguard_id']
+    e.store.save(saved)
+    post(g.id, 'choice', event_id=old['id'], choice_id='delay')
+    assert not e.store.load(g.id).pending_event
+
+
+@pytest.mark.parametrize('term, concede, outcome', [
+    ('stones', True, ('defender', 'attacker')),
+    ('stones', False, ('attacker', 'defender')),
+    ('white_peace', False, (None, None)),
+])
+def test_treaty_replaces_both_victory_fields(api, term, concede, outcome):
+    e, post = api
+    g, w = setup_war(e)
+    w.update(battles=2, war_score=45.)
+    w['escaped']['defender'] = list(w['roster']['defender'])
+    e.store.save(g)
+    post(g.id, 'war-action', war_id=w['id'], action='round', expected_battles=2)
+    assert e.store.load(g.id).wars[0]['winner'] == 'attacker'
+    with patch.object(e, '_vote_probability', return_value=1.):
+        result = post(g.id, 'war-peace', war_id=w['id'], term=term, concede=concede)
+    for actual in (result['war_system']['wars'][0], e.store.load(g.id).wars[0]):
+        assert actual['status'] == 'ended' and (actual['winner'], actual['loser']) == outcome
 
 
 def test_concession_requires_explicit_eligible_own_target_before_vote(api):
@@ -78,7 +160,7 @@ def test_stale_vanguard_does_not_substitute_or_charge(api, reason):
     e, post = api
     g, w = setup_war(e)
     e.store.save(g)
-    post(g.id, 'war-action', war_id=w['id'], action='conquest')
+    event = post(g.id, 'war-action', war_id=w['id'], action='conquest')['pending_event']
     stale = e.store.load(g.id)
     missing = stale.pending_event['runtime']['enemy_ids'][0]
     if reason == 'death':
@@ -88,20 +170,22 @@ def test_stale_vanguard_does_not_substitute_or_charge(api, reason):
         stale.wars[0]['escaped']['defender'].append(missing)
     e.store.save(stale)
     with patch.object(e, '_combat', wraps=e._combat) as combat:
-        post(g.id, 'choice', choice_id='fight', event_id='EVT_WAR_VANGUARD_001')
+        post(g.id, 'choice', choice_id='fight', event_id='EVT_WAR_VANGUARD_001',
+             vanguard_id=event['vanguard_id'])
         combat.assert_not_called()
     saved = e.store.load(g.id)
     assert not saved.pending_event and not saved.wars[0]['preliminary_resolved']
     assert (saved.player.hp, saved.player.mp) == (stale.player.hp, stale.player.mp)
     for key in ('morale', 'battles', 'logistics', 'war_score'):
         assert saved.wars[0][key] == stale.wars[0][key]
-    post(g.id, 'war-action', war_id=w['id'], action='conquest')
+    event = post(g.id, 'war-action', war_id=w['id'], action='conquest')['pending_event']
     retry = e.store.load(g.id)
     assert missing not in retry.pending_event['runtime']['enemy_ids']
     retry.pending_event['runtime']['required_power'] = 1.
     e.store.save(retry)
     with patch.object(e, '_combat', wraps=e._combat) as combat:
-        post(g.id, 'choice', choice_id='fight', event_id='EVT_WAR_VANGUARD_001')
+        post(g.id, 'choice', choice_id='fight', event_id='EVT_WAR_VANGUARD_001',
+             vanguard_id=event['vanguard_id'])
     assert combat.call_args.args[1]['target_power'] > 1
     assert e.store.load(g.id).wars[0]['preliminary_resolved']
 
@@ -200,7 +284,7 @@ def test_supply_collapse_before_combat_spares_guard(api, action):
         e.store.save(g)
     else:
         e.store.save(g)
-        post(g.id, 'war-action', action=action, war_id=w['id'])
+        post(g.id, 'war-action', action=action, war_id=w['id'], expected_battles=w['battles'])
     saved = e.store.load(g.id)
     guard = saved.player.formation_ground_arrays[0]
     assert guard['durability'] == 100 and guard['battles'] == 0
@@ -218,14 +302,14 @@ def test_voice_waits_for_actual_handover(api):
     shown = e.get_game(g.id)['war_system']['wars'][0]
     assert shown['awaiting_command'] and shown['can_participate']
     assert not any(shown[key] for key in ('player_controls', 'can_negotiate', 'can_call_allies', 'supply_actions'))
-    post(g.id, 'war-action', status=400, action='round', war_id=w['id'])
+    post(g.id, 'war-action', status=400, action='round', war_id=w['id'], expected_battles=shown['battles'])
     g = e.store.load(g.id)
     e._advance_wars_unit(g, random.Random(42))
     e.store.save(g)
     shown = e.get_game(g.id)['war_system']['wars'][0]
     assert shown['player_controls'] and shown['supply_actions'] and shown['can_negotiate']
     assert not shown['awaiting_command']
-    post(g.id, 'war-action', action='round', war_id=w['id'])
+    post(g.id, 'war-action', action='round', war_id=w['id'], expected_battles=shown['battles'])
 
 
 def test_initial_deadline_excludes_preparation_and_reinforcements(api):

@@ -246,10 +246,14 @@ def _resolve_personal_round(
     else:
         deps._shift_war_morale(war, side, 10.0, 2.0)
         outcome = "你未能击穿敌阵，本方主力接应后退守下一道战线。"
+    counter = ""
     if not deps._finish_war_by_morale(game, war):
-        counter = deps._resolve_field_attack(game, war, enemy, rng, contexts)
-    else:
-        counter = ""
+        # The detailed fight already resolved the player's front. There is no
+        # separate NPC front to counterattack when the player held it alone.
+        if won and game.player.alive and game.player.hp > 0 and not deps._available_warriors(game, war, side):
+            counter = "你独自守住战线，敌军未能反扑。"
+        else:
+            counter = deps._resolve_field_attack(game, war, enemy, rng, contexts)
     war["battles"] = int(war.get("battles", 0)) + 1
     deps._wear_war_guard_arrays(game, war)
     for battle_side in ("attacker", "defender"):

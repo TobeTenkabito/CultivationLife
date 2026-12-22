@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import Any
 import copy
+from uuid import uuid4
 from . import logistics
 from .combat import finish_empty_field, opponent_power
 from ...runtime import encode_rng
@@ -9,7 +10,8 @@ from ..faction_geography import war_site
 from .dependencies import WarActionsDependencies
 
 
-def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: str, *, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
+def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: str, *,
+    expected_battles: int | None = None, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
     from .occupancy import require_ordinary_entry
     require_ordinary_entry(deps.store, game_id, war_id)
     game = copy.deepcopy(deps._load(game_id))
@@ -31,6 +33,10 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
         raise ValueError("此战役按日历执行，请通过战争统筹页下达组织命令")
     if war.get("kind") == "race":
         raise ValueError("旧族战待接续，请先在战争统筹页处理原案")
+    if action in {"round", "participate_round"} and (
+        type(expected_battles) is not int or expected_battles != war.get("battles", 0)
+    ):
+        raise ValueError("会战场次已变化，请核对当前战局后再下令")
     rng = deps.decode_rng(game.seed, game.rng_state)
     if action in {'deploy_half','deploy_all'}:
         if war.get('status') != 'active':
@@ -89,6 +95,8 @@ def war_action(deps: WarActionsDependencies, game_id: str, war_id: str, action: 
         opponents = rng.sample(candidates[:min(12, len(candidates))], team_size)
         required = opponent_power(deps, opponents, enemy)
         event = deps._instantiate_event(deps.events_by_id["EVT_WAR_VANGUARD_001"], game, rng)
+        # A fresh draw may even have the same roster. Keep its identity separate from game RNG.
+        event["vanguard_id"] = uuid4().hex
         event["body"] = event["body"].replace("{attacker}", deps._war_side_name(game, war["kind"], war["attacker_id"])).replace("{defender}", deps._war_side_name(game, war["kind"], war["defender_id"]))
         event["body"] += f" 敌方先锋为{'、'.join(npc.name for npc in opponents)}，队伍战力约 {required:.0f}。"
         event["runtime"] = {"war_id": war["id"], "enemy_ids": [npc.id for npc in opponents], "required_power": round(required, 1)}

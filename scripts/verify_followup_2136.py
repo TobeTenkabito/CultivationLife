@@ -51,7 +51,7 @@ def verify_followup(base,folder,with_dlc):
             if case=='production':act('advance',action='rest',years=1)
             else:
                 war=next(w for w in isolated._load(identity).wars if w['attacker_id']=='followup_org')
-                act('war-action',war_id=war['id'],action='round')
+                act('war-action',war_id=war['id'],action='round',expected_battles=war['battles'])
             fixture.inspect_followup(isolated,identity,case)
     branches=[('celestial','dao'),('asura','dao'),('nether','dao'),('reincarnation','dao')]
     if with_dlc:branches += [('asura','demonic'),('nether','monster'),('reincarnation','ghost')]

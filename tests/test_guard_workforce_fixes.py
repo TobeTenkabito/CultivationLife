@@ -201,7 +201,7 @@ def test_prisoner_never_bills_or_consumes_grade_three_battle_supplies(api):
     cw = next(w for w in control.wars if w['id']==war['id'])
     requirements.refresh(control, cw, 'attacker')
     assert logistics.need(saved, war, 'attacker')==logistics.need(control,cw,'attacker')
-    act(game.id, 'war-action', war_id=war['id'], action='round')
+    act(game.id, 'war-action', war_id=war['id'], expected_battles=war['battles'], action='round')
     saved = engine._load(game.id)
     war = next(w for w in saved.wars if w['id']==war['id'])
     assert 3 not in requirements.groups(saved,war,'attacker')

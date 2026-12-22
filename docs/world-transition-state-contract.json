@@ -1,6 +1,7 @@
 {
   "version": 1,
   "technique_effect_ownership_notes": {
+    "GameState.pending_event.vanguard_id": "scope：仅标识本次待决先锋对阵，重载保留，暂缓或结算时随事件移除。重新发起生成新编号，不改变战局随机序列，不提供跨界参战权限。",
     "GameState.wars.*.cargo_journeys.*.recalled_items / economy_v2.accounts.war-supply:*:recall": "global：同界联军主力在抵达前单独撤回时，原实物移至原货队，未交付余额转入该战役该侧返程托管。归营后按原宗原址交货并一次性退款，满仓余货留在原货队，未清空前不裁剪。援军已交付款保留在前线。跨界不改变归属。",
     "GameState.wars.*.peace_offer.revision": "global：原和约修订号由本场战争保留。旧族战在表决前重新核对目标和条款，变更后须按新修订号重新确认，跨界不替玩家确认。",
     "trait_state": "personal：保存本人已得特质、实际大成或达到生成特质修行层数的功法来源、已领悟的法宝来源（artifact:物品编号）、洗练后的归属与护身选择。生成铭纹随法宝原件；出手配比、铭纹、护身及战斗特质按参战者冻结于现有战斗快照。",

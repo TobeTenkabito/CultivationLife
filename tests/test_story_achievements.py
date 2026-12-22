@@ -294,11 +294,11 @@ def test_capture_keeps_actual_office_through_reassignment_and_save(engine, battl
         war = engine._start_war(loaded, 'sect', 'wanmo', sect.id, initiated_by_player=True)
     engine.store.save(loaded)
     if battle_mode != 'vanguard':
-        fought = engine.war_action(g.id, war['id'], 'participate_round')
+        fought = engine.war_action(g.id, war['id'], 'participate_round', expected_battles=war['battles'])
     else:
         offered = engine.war_action(g.id, war['id'], 'conquest')
         assert '先帝还在创业' not in {row['name'] for row in offered['new_achievements']}
-        fought = engine.choose(g.id, 'fight')
+        fought = engine.choose(g.id, 'fight', vanguard_id=offered['pending_event']['vanguard_id'])
     assert '先帝还在创业' in {row['name'] for row in fought['new_achievements']}
     assert engine.store.load(g.id).player.milestones['former_leader_corpse_campaign'] == 1
     assert '先帝还在创业' not in {row['name'] for row in engine.get_game(g.id)['new_achievements']}
@@ -334,7 +334,7 @@ def test_last_kin_falls_in_actual_war_command_and_unlocks(engine):
     g.rng_state = encode_rng(random.Random(1))
     war = engine._start_war(g, 'sect', 'enemy_sect', g.family.id, initiated_by_player=True)
     engine.store.save(g)
-    result = engine.war_action(g.id, war['id'], 'round')
+    result = engine.war_action(g.id, war['id'], 'round', expected_battles=war['battles'])
     saved = engine.store.load(g.id)
     assert not saved.family.npcs[0].alive
     assert saved.family.npcs[0].death_reason == '势力征伐中阵亡'

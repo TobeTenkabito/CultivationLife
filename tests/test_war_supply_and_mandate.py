@@ -196,7 +196,7 @@ def test_scout_quote_after_first_battle_losses(api):
     account = logistics.wallet(w, 'attacker')
     transfer_value(g, 'background:human', account, 100000, '预拨军需')
     e.store.save(g)
-    public = post(g.id, 'war-action', war_id=w['id'], action='round')['war_system']['wars'][0]
+    public = post(g.id, 'war-action', war_id=w['id'], expected_battles=w['battles'], action='round')['war_system']['wars'][0]
     saved = e._load(g.id)
     current = requirements.refresh(saved, saved.wars[0], 'attacker', persist=False)
     assert sum(current.values()) < len(w['roster']['attacker'])

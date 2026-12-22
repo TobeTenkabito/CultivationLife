@@ -237,6 +237,7 @@ def _conclude_war(deps: WarPeaceDependencies, game: GameState, war: dict[str, An
     war["end_age"] = game.player.age
     war["peace_term"] = term
     war["winner"] = None if term == "white_peace" else beneficiary
+    war["loser"] = None if term == "white_peace" else loser
     truce_until = game.diplomacy_unit + int(deps._war_rules().get("truce_units", 5))
     for attacker_id in deps._coalition_ids(war, "attacker"):
         for defender_id in deps._coalition_ids(war, "defender"):

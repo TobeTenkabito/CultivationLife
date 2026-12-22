@@ -190,9 +190,14 @@ def test_instance_field_stays_with_original_instance_and_does_not_grow_outside(e
 @pytest.mark.parametrize('term', ['annex', 'dissolve'])
 def test_dynamic_sect_peace_transfers_one_original_person_after_reload(engine, term):
     game, war = war_game(engine)
-    engine.war_action(game.id, war['id'], 'retreat')
+    # Only the battlefield winner may still choose to concede its own sect.
+    war['morale']['defender'] = 0.
+    assert engine._finish_war_by_morale(game, war) and war['winner'] == 'attacker'
+    engine.store.save(game)
     engine.war_peace(game.id, war['id'], term, concede=True)
     game = engine.store.load(game.id)
+    ended = next(w for w in game.wars if w['id'] == war['id'])
+    assert (ended['winner'], ended['loser']) == ('defender', 'attacker')
     identity = 'audit-loser-disciple'
     assert game.sects['audit-loser-sect'].extinct
     assert not any(n.id == identity for n in game.sects['audit-loser-sect'].npcs)

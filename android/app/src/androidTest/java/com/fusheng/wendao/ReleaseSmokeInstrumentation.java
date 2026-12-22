@@ -274,7 +274,8 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
     }
 
     private void openEconomicDetails(String selector) throws Exception {
-        if(Boolean.TRUE.equals(js("!!document.querySelector('.economy-overview') && !document.querySelector('.economy-overview').open"))) tapSelector(".economy-overview > summary");
+        waitForJs("!!document.querySelector("+JSONObject.quote(selector)+")", "Economic panel loaded: "+selector);
+        revealSubpage(selector);
         if(Boolean.TRUE.equals(js("!document.querySelector("+JSONObject.quote(selector)+").open"))) tapSelector(selector+" > summary");
     }
 
@@ -2503,14 +2504,14 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                 }
                 result.putString("war_logistics_scope","Four themes, hidden enemy stock, real scout and delayed approval/collection, paid conversion, narrow layouts");
             } else if(phase.equals("economy-governance")) {
-                for(String theme:new String[]{"a","b","d","f"}) {
+                for(String theme:new String[]{"light","dark"}) {
                     String id=(String)async("(async()=>{const g=await api('/api/games',{method:'POST',body:JSON.stringify({name:'商势验收',preset_id:'core',seed:419})});return g.id;})()");
-                    python("from cultivation_life import server\nfrom cultivation_life.system.economy.ledger import transfer_value\nfrom cultivation_life.system.faction_geography import faction_site\ne=server.ENGINE\ng=e._load("+JSONObject.quote(id)+")\ng.pending_event=None\ng.player.realm_index=4\ng.player.next_tribulation_age=None\ng.player.faction_id='tianjian'\ng.sects['tianjian'].founded_by_player=True\ntransfer_value(g,'background:human','player',10000000,'验收资本')\nr=e._war_relation(g,'sect','tianjian','wanmo')\ne._set_diplomatic_relation(g,r,'war','tianjian','wanmo','sect',-75)\ng.wars[-1].update(war_score=100,battles=2,controller='player',status='peace_ready')\ng.player.location_id=faction_site(g.sects['wanmo'])['id']\ne.store.save(g)");
+                    python("from cultivation_life import server\nfrom cultivation_life.system.economy.ledger import transfer_value\nfrom cultivation_life.system.faction_geography import faction_site\ne=server.ENGINE\ng=e._load("+JSONObject.quote(id)+")\ng.pending_event=None\ng.player.realm_index=4\ng.player.next_tribulation_age=None\ng.player.faction_id='tianjian'\ng.sects['tianjian'].founded_by_player=True\ntransfer_value(g,'background:human','player',10000000,'验收资本')\nr=e._war_relation(g,'sect','tianjian','wanmo')\ne._set_diplomatic_relation(g,r,'war','tianjian','wanmo','sect',-75)\ng.wars[-1].update(war_score=100,battles=2,controller='player')\ng.wars[-1]['morale']['defender']=0.\ne._finish_war_by_morale(g,g.wars[-1])\nassert g.wars[-1]['winner']=='attacker'\ng.player.location_id=faction_site(g.sects['wanmo'])['id']\ne.store.save(g)");
                     async("loadGame("+JSONObject.quote(id)+")");
-                    js("document.querySelector('[data-theme-picker=dialog] [data-theme-choice="+theme+"]').click()");async("GameThemes.saved");
+                    tapSelector("#theme-open");tapSelector("#theme-dialog [data-pixel-theme-choice="+theme+"]");async("GameThemes.saved");tapSelector("[data-close-dialog=theme-dialog]");
                     tapSelector("[data-panel-target=war]");
                     if(Boolean.TRUE.equals(js("!document.querySelector('.war-card').open")))tapSelector(".war-card > summary");
-                    js("document.querySelector('.war-peace-form select').value='economic_rights';true");
+                    check(Boolean.TRUE.equals(js("(()=>{const s=document.querySelector('.war-peace-form select');s.value='economic_rights';s.dispatchEvent(new Event('change'));return s.value==='economic_rights';})()")), "Economic rights offered to winner");
                     tapSelector(".war-peace-form button[type=submit]");
                     waitForJs("!busy && game.war_system.wars.some(w=>w.economic_transfers?.length)","Native economic peace");
                     tapSelector("[data-panel-target=map]");tapSelector("#map-view-tabs button[aria-controls=map-economy]");openEconomicDetails("#market-governance");
@@ -2524,7 +2525,7 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                     async("loadGame("+JSONObject.quote(id)+")");
                     check(Boolean.TRUE.equals(js("game.map.economy.competition.control.policy==='reinvest'&&!busy")),"Native governance persistence");
                 }
-                result.putString("economy_governance_scope","Four themes, native peace, fee policy, real funding, paid annual supply, layout and reload");
+                result.putString("economy_governance_scope","Both pixel palettes, native peace, fee policy, real funding, paid annual supply, layout and reload");
             } else if(phase.equals("economy-enterprises")) {
                 for(String theme:new String[]{"a","b","d","f"}) {
                     String id=(String)async("(async()=>{const g=await api('/api/games',{method:'POST',body:JSON.stringify({name:'实业验收',preset_id:'core',seed:419})});return g.id;})()");
@@ -2942,7 +2943,7 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                         if(followupCase.equals("production")) {
                             tapSelector("[data-action=rest]");
                             waitForJs("!busy && game.faction.finance.labor_capacity===0","Native jailed member has no production labor",120000);
-                        } else async("(async()=>{const g=await api('/api/games/"+id+"');const w=g.war_system.wars.find(w=>w.attacker_id==='followup_org');return api('/api/games/"+id+"/war-action',{method:'POST',body:JSON.stringify({war_id:w.id,action:'round'})});})()");
+                        } else async("(async()=>{const g=await api('/api/games/"+id+"');const w=g.war_system.wars.find(w=>w.attacker_id==='followup_org');return api('/api/games/"+id+"/war-action',{method:'POST',body:JSON.stringify({war_id:w.id,action:'round',expected_battles:w.battles})});})()");
                     }
                     python(assetText("followup_fixes_release.py")+"\nfrom cultivation_life import server\ninspect_followup(server.ENGINE,"+JSONObject.quote(id)+","+JSONObject.quote(followupCase)+")");
                     capture("audit-followup-"+followupCase+"-"+arguments.getString("orientation","portrait"));

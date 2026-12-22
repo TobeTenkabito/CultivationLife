@@ -481,6 +481,8 @@ def _combat(deps: CombatDependencies, game: GameState, target: dict[str, Any], l
         if not lethal:
             result = "defeat"
             deps._record_player_combat(game, target, resolution, result)
+            if target.get("war_id"):
+                return result, lead + f"你在战场上不敌{target['target_name']}，败退回阵。"
             return result, lead + f"你在切磋中败给了{target['target_name']}，预案及时收手，无人伤及性命。"
         if resolution.retreat_impossible and resolution.death_prevented:
             result = "defeat_survived"
