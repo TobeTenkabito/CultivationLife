@@ -135,7 +135,7 @@ window.NpcArt = (() => {
     if(n.combat_power!=null)fact('战力',Number(n.combat_power).toLocaleString('zh-CN',{maximumFractionDigits:0}));
     if(n.wounds)fact('伤势',n.wounds+' 级');
     fact('交情',[n.attitude,n.affinity!=null?'好感 '+Math.round(n.affinity):''].filter(Boolean).join(' · '));
-    if(Object.hasOwn(n,'breakthrough_chance'))fact('宗门贡献',n.contribution);
+    if(Object.prototype.hasOwnProperty.call(n,'breakthrough_chance'))fact('宗门贡献',n.contribution);
     if(n.breakthrough_chance!=null)fact('突破把握',Math.round(n.breakthrough_chance*100)+'%');
     if(n.spirit_state?.mode)fact('身魂',n.spirit_state.mode==='wandering'?'神游':'在身');
     fact('道侣',n.social_hint?.companion_name);

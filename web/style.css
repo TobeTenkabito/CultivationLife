@@ -118,6 +118,8 @@ button, input[type="button"], input[type="submit"] {
 .war-ally-form { display:flex; gap:.35rem; align-items:center; }
 .war-peace-form { border-top:1px solid color-mix(in srgb, var(--tone-gold) 18%, transparent); padding-top:.7rem; }
 .war-peace-form b { width:100%; }
+.war-peace-quote,.war-retreat-hint { flex-basis:100%; min-width:0; overflow-wrap:anywhere; color:var(--muted); }
+.war-peace-quote.danger { color:var(--tone-red); }
 .war-coalitions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
 .war-coalitions section,.war-peace-offer { display:flex; flex-direction:column; gap:.25rem; padding:.55rem; border:1px solid color-mix(in srgb, var(--tone-gold) 18%, transparent); border-radius:.35rem; }
 .war-coalitions span,.war-peace-offer span { font-size:.82rem; }

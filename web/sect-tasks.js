@@ -59,7 +59,7 @@
         if(d.permissions.recruit)body.append(btn(d.recruitment_open?'暂停招新':'恢复招新','recruitment',{enabled:!d.recruitment_open}));
         if(d.permissions.dismiss){body.append(node('p','欠薪且不满达到20时可罢免掌门：不满−25，每年限一次；此后每次欠薪额外＋2不满，累积叠加。'));
           const next=select('继任掌门',d.successors),b=btn('罢免掌门并任命继任者','dismiss',{},!d.can_dismiss||!d.successors.length);b.onclick=()=>send('dismiss',{successor:next.value});body.append(form(next,b));}
-        if(d.permissions.expel){const who=select('开除弟子',d.members.filter(r=>r.id!=='player'&&r.id!==d.leader)),b=btn('开除弟子 · 不满＋5','expel',{},!who.options.length);b.onclick=()=>send('expel',{npc_id:who.value});body.append(form(who,b));}
+        if(d.permissions.expel){const who=select('开除弟子',d.members.filter(r=>!r.war_assigned&&r.id!=='player'&&r.id!==d.leader)),b=btn('开除弟子 · 不满＋5','expel',{},!who.options.length);b.onclick=()=>send('expel',{npc_id:who.value});body.append(form(who,b));}
         if(!Object.values(d.permissions).some(Boolean))body.append(node('p','当前没有宗门治理权限。'));
       }else{
         for(const r of [...d.history].reverse())body.append(node('p',`${r.year}岁 · ${r.text}`));

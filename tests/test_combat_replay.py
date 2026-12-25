@@ -15,6 +15,12 @@ from cultivation_life.engine import engine_combat_runtime
 from cultivation_life.models import SectNpc
 
 ROOT = Path(__file__).resolve().parents[1]
+SUPPORT_ART = {
+    'mechanical-puppet', 'mechanical-bastion', 'mechanical-crane', 'mechanical-deva',
+    'mechanical-dragon', 'mechanical-yaksha', 'mechanical-flora', 'mechanical-serpent',
+    'mechanical-kinnara', 'mechanical-bird', 'corpse-male', 'corpse-female',
+    'corpse-marshal', 'corpse-lotus', 'duelist-companion-pine', 'duelist-companion-apricot',
+}
 
 
 @pytest.fixture(scope='module')
@@ -251,12 +257,12 @@ def test_known_npc_visual_identity_uses_real_gender_and_path(engine):
 def test_runtime_atlases_are_local_reviewed_bounded_and_hash_verified():
     root = ROOT / 'web/assets/pixel/combat'
     data = json.loads((root/'manifest.json').read_text(encoding='utf-8'))
-    assert len(data['actors']) == 31 and data['requires'] == []
+    assert len(data['actors']) == 37 and data['requires'] == []
     assert not any(path.suffix.lower() == '.gif' for path in root.iterdir())
     groups = {}
     for identity, actor in data['actors'].items():
         defeat = actor['animations']['defeat']
-        assert defeat['facing'] == (1 if identity.startswith(('companion-', 'corpse-', 'mechanical-')) else -1)
+        assert defeat['facing'] == (1 if identity in SUPPORT_ART or identity.startswith('companion-') else -1)
         assert defeat['cell'] == [384, 288]
         assert defeat['poses'][-1]['pose'] == 'defeat'
         for group in actor['animations'].values():
@@ -316,9 +322,8 @@ def test_corpse_and_living_use_authoritative_source_sex_not_mutable_proxy(engine
     before = copy.deepcopy(game.to_dict())
     result = combat_identity(game, dict(target_name='对手'), player_units=units)
     team = result['teams']['hero']
-    assert team[1]['asset'] == 'corpse-female' and team[1]['gender'] == 'female'
-    from cultivation_life.combat_visuals import DUELISTS
-    assert team[2]['asset'] in {'duelist-' + key for key in DUELISTS['dao', 'female']} and team[2]['gender'] == 'female'
+    assert team[1]['asset'] in {'corpse-female', 'corpse-lotus'} and team[1]['gender'] == 'female'
+    assert team[2]['asset'] == 'duelist-companion-apricot' and team[2]['gender'] == 'female'
     assert game.to_dict() == before
 
 
@@ -329,9 +334,37 @@ def test_mechanical_and_beasts_never_borrow_human_portraits_to_avoid_duplicates(
     members = [dict(name='裂岩妖狼', kind='beast', power=10), dict(name='青翎灵鹫', kind='beast', power=10),
                dict(name='碧甲刀螳', kind='beast', power=10)]
     result = combat_identity(game, dict(members=members), player_units=units)
-    assert [row['asset'] for row in result['teams']['hero']] == ['mechanical-puppet'] * 3
+    assert {row['asset'] for row in result['teams']['hero']} == {
+        'mechanical-puppet', 'mechanical-bastion', 'mechanical-crane'}
     assert {row['asset'] for row in result['teams']['npc']} == {'hunt-rock-wolf', 'hunt-jade-eagle', 'hunt-jade-mantis'}
     assert all(row['gender'] is None for team in result['teams'].values() for row in team)
+
+
+def test_support_variants_keep_form_and_sex_and_reuse_only_after_exhaustion(engine):
+    from cultivation_life.puppet_content import FORMS
+    game, _, _ = fight(engine)
+    forms = [key for key in FORMS if key != 'humanoid']
+    game.player.puppets = [dict(id='unit-' + key, type='mechanical', form=key) for key in forms]
+    units = [dict(id=row['id'], kind='mechanical') for row in game.player.puppets]
+    units.extend(dict(id=f'{sex}-{i}', gender=sex, kind='corpse')
+                 for sex in ('male', 'female') for i in range(2))
+    companions = [dict(id='ally-' + sex, kind='companion', path='dao', gender=sex)
+                  for sex in ('male', 'female')]
+    target = dict(members=[dict(npc_id='foe-' + sex, kind='corpse', gender=sex)
+                           for sex in ('male', 'female')])
+    before = copy.deepcopy(game.to_dict())
+    visual = combat_identity(game, target, player_units=units)
+    assert visual == combat_identity(game, target, player_units=units)
+    allies = combat_identity(game, target, player_units=companions)
+    assert before == game.to_dict()
+    own = [row['asset'] for row in visual['teams']['hero']]
+    assert own[:7] == ['mechanical-' + key for key in forms]
+    assert set(own[7:9]) == {'corpse-male', 'corpse-marshal'}
+    assert set(own[9:]) == {'corpse-female', 'corpse-lotus'}
+    assert visual['teams']['npc'][0]['asset'] in own[7:9]
+    assert visual['teams']['npc'][1]['asset'] in own[9:]
+    assert [row['asset'] for row in allies['teams']['hero']] == [
+        'duelist-companion-pine', 'duelist-companion-apricot']
 
 
 def test_snapshot_uses_actual_deployment_caps_only_display_and_survives_changes(engine):
@@ -415,13 +448,30 @@ def test_all_painted_defeat_poses_use_explicit_body_scale_not_canvas_fit():
     path = ROOT/'scripts/combat_asset_scale.json'
     recipe = json.loads(path.read_text(encoding='utf-8'))
     assert data['scale_contract']['sha256'] == hashlib.sha256(path.read_bytes()).hexdigest()
-    new={f'mechanical-{k}' for k in ('deva','dragon','yaksha','flora','serpent','kinnara','bird')}
-    assert set(data['actors']) == set(recipe['actors'])|new
+    assert set(data['actors']) == set(recipe['actors']) | SUPPORT_ART
+    sources = {row['id']: row for row in data['provenance'] if row.get('id') in SUPPORT_ART}
+    assert set(sources) == SUPPORT_ART
     for identity, actor in data['actors'].items():
         ref = actor['scale_reference']
-        if identity in new:
-            assert ref['kind']=='common-pose-sheet' and ref['pose_scales']==[ref['common_scale']]*9
-            assert ref['source_sha256']==hashlib.sha256((ROOT/'design/controlled-352'/f'{identity[11:]}.png').read_bytes()).hexdigest()
+        if identity in SUPPORT_ART:
+            source = sources[identity]
+            assert ref['kind'] == 'common-pose-sheet' and ref['pose_scales'] == [ref['common_scale']] * 6
+            assert ref['source_sha256'] == source['sha256']
+            if (ROOT / source['file']).is_file():
+                assert source['sha256'] == hashlib.sha256((ROOT / source['file']).read_bytes()).hexdigest()
+            groups = actor['animations']
+            action = data['actions'][actor.get('attack_action', actor['faction'])]
+            assert action['duration'] == groups['attack']['duration']
+            for t in action['contacts']:
+                assert groups['attack']['poses'][int(t * data['fps'])]['painted_pose'] == 'release'
+            assert {g['sha256'] for g in groups.values()} == {source['output_sha256']}
+            assert set(groups) == {'idle', 'attack', 'brace', 'hit', 'defeat'}
+            parts = {tuple(r) for group in groups.values() for r in group['rects']}
+            assert len(parts) == len(source['source_rects']) == 6
+            assert all(y + h == actor['anchor'][1] for _, _, _, h, _, y in parts)
+            assert groups['defeat']['rects'][-1][2] > groups['defeat']['rects'][-1][3]
+            with Image.open(root / source['output']) as sheet:
+                assert len({sheet.crop((x,y,x+w,y+h)).tobytes() for x,y,w,h,_,_ in parts}) == 6
             continue
         assert ref['standing_height'] == (None if actor.get('creature') else 176)
         if not actor.get('creature') and not identity.startswith(('companion-', 'corpse-', 'mechanical-')):

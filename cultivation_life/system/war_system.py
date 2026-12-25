@@ -219,9 +219,9 @@ class WarSystemMixin:
         return war_lifecycle._finish_war_by_morale(self._war_dependencies.lifecycle, game, war)
 
     def war_action(self, game_id: str, war_id: str, action: str, *,
-        expected_battles: int | None = None, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
+        expected_revision: str | None = None, expected_battles: int | None = None, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
         return war_actions.war_action(self._war_dependencies.actions, game_id, war_id, action,
-                                      expected_battles=expected_battles, ally_id=ally_id, offer_revision=offer_revision)
+                                      expected_revision=expected_revision, expected_battles=expected_battles, ally_id=ally_id, offer_revision=offer_revision)
 
     def _resolve_war_vanguard(self, game: GameState, pending: dict[str, Any], mode: str, rng: random.Random) -> tuple[str, str]:
         return war_combat._resolve_war_vanguard(self._war_dependencies.combat, game, pending, mode, rng)
@@ -238,12 +238,16 @@ class WarSystemMixin:
 
     def _conclude_war(self, game: GameState, war: dict[str, Any], term: str, beneficiary: str, *, automatic: bool = False,
                       target_id: str = "", target_power_id: str = "", third_party_id: str = "",
-                      third_status: str = "neutral", finalize: bool = True) -> str:
-        return war_peace._conclude_war(self._war_dependencies.peace, game, war, term, beneficiary, automatic=automatic, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, finalize=finalize)
+                      third_status: str = "neutral", finalize: bool = True, beneficiary_id: str = "",
+                      prior_terms: tuple[tuple[str, str], ...] = ()) -> str:
+        return war_peace._conclude_war(self._war_dependencies.peace, game, war, term, beneficiary, automatic=automatic, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status,
+                                       finalize=finalize, beneficiary_id=beneficiary_id, prior_terms=prior_terms)
 
     def war_peace(self, game_id: str, war_id: str, term: str, *, target_id: str = "", target_power_id: str = "",
-                  third_party_id: str = "", third_status: str = "neutral", concede: bool = False) -> dict[str, Any]:
-        return war_peace.war_peace(self._war_dependencies.peace, game_id, war_id, term, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, concede=concede)
+                  third_party_id: str = "", third_status: str = "neutral", concede: bool = False,
+                  expected_revision: str | None = None) -> dict[str, Any]:
+        return war_peace.war_peace(self._war_dependencies.peace, game_id, war_id, term, expected_revision=expected_revision,
+                                   target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, concede=concede)
 
     def _public_war_system(self, game: GameState) -> dict[str, Any]:
         return war_presentation._public_war_system(self._war_dependencies.presentation, game)

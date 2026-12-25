@@ -26,9 +26,25 @@
 
 合体期起可消耗四分之一法力上限自行开缝；秘境还须达到本实例的随机界壁门槛。秘境每隔 160 年有 35% 概率重开出口，也可能多次不开。通道为单程，跨界不检查通常飞升资格；落地后仍判定界面排斥。本界随机落点忽略普通地图的境界准入风险。
 
+自然出口开放时，下一次判定排在该出口闭合 160 年后。提前消耗出口则从消耗时起计 160 年，即使随机落回原地也照常恢复判定。手动开缝与自然出口分别记录，消耗手动裂缝不延长自然出口的间隔。随机落回原地时日志明确标注原地，换图时显示落点名称。800 年寿命的裂缝从剩余 200 年起显示“濒临崩溃”。
+
+地图与提交共用 `spatial.opening_quote` 核对境界、界壁和当前法力。开辟须提交 `spatial.opening_requirement.opening_revision`，扣费前复核存档、年份、界面、实例、实际地点、境界、界壁门槛、法力、费用及空间生成序号。进入裂缝须提交该条公开预览的 `entry_revision`。服务端在扣除护符和移除裂缝前复核存档、年份、界面、实例、实际地点、裂缝、护持和会消耗的符箓。旧页面或缺少预览时拒绝，页面刷新后须重新点击。预览不含隐蔽终点，不消耗随机数，不写入存档。
+
+护持评分显示三位小数，门槛显示两位，等于门槛可通行。最新提示已注明必死时仍可主动强渡。
+
+本界落点、穿越裂缝和落地后的界面排斥均不消耗已服用的突破丹药。药效继续按原来的突破类型与境界匹配，在实际冲关时结算。随身受控人物的地点随玩家在实例内移动或经本地裂缝换图而更新，保留原人物身份与拘管状态。第二元婴仍无独立地点。
+
 ## 独立空间与三种上限
 
 不世秘境独立于界面层级，修炼收益六倍，魔修免自然修炼折损；保留寿元、魂蚀、突破和雷劫。失落界面为零级，首次抵达才生成，之后保存；未占用的实例暂停模拟。
+
+主修按年计算修炼特质与气血法力回复，秘境倍率和失落界面的资源倍率各按原条件生效。炼体和锻炼神识每开始一个行动单位支付一次对应能量、气血及法力，年度中断不会预扣后续单位。神识经验按功法气源权重、当前实例地点的气经验效率和气浓度逐年计算，不世秘境另乘一次六倍。独立空间调息沿用原来的恢复规则。
+
+空间内的探索与移动均须提交当前 `spatial.site_revision`。服务端在扣年、移动或发奖前核验角色、年龄、界面、实例和实际地点，拒绝过期请求及前往所在地的请求。旧页面读取一次最新状态后，需要重新确认操作。地图与宗族驻地移动共用这套校验。
+
+独立空间人物按各自的年龄计算周期雷劫。原生人物从生成时计期，释放时尚无劫期的炼虚及以上人物从首次参与年度结算前的年龄计期。封存期间年龄与雷劫剩余年数同时暂停。寿元已尽的当年不再结算雷劫。
+
+结构 13 中已有的个人期限若超过一个完整雷劫周期，在人物下一次年度结算时按一个周期封顶，较短期限保留。没有来源标记的秘境出口按原闭合时间与重开期限识别。若出口已消耗且没有留下消耗年份，下一次年度结算从该行动年开始时算起，等待最多一个间隔再判定。仅查看页面不会修正计时。
 
 失落界面的三个概念独立：
 
@@ -50,6 +66,8 @@ NPC 人口使用保存的生成规则：领袖达到普通人口上限，其余�
 
 在普通界面，九阶真实道果且已秘法压制至八阶九层以内，可定向重访失落界面或随机生成新界面。独立空间内不能借“下界”绕过裂缝出口。控制台修改境界也经过排斥，只作用于隔离副本。
 
+下界入口按 `spatial.can_descend` 判定。压制到元婴以下仍可依真实道果和压制条件下界，但不能因此感知裂缝。没有压制或真实道果不足时，已显示的下界按钮禁用。
+
 ## 开发与工具
 
 `system/talismans.py` 管理炼制、统一估值与消耗；`talisman_content.py` 为无引擎依赖的确定性目录。`system/spatial.py` 管理实例、可见性和衰变；`spatial_population.py` 生成独立人口规则；`world_boundary.py` 决定排斥。通过冻结的 `ExplorationDependencies` 接入正式流程，没有新增 Mixin。不得把实例专属物品、功法或符材加入外界全局货源。
@@ -61,12 +79,12 @@ game view /talismans
 talisman action learn talisman_human_1_protection
 talisman action craft talisman_human_1_protection talisman_human_1_paper talisman_human_1_ink metal
 game view /spatial
-spatial action enter rift_1
+spatial action enter rift_1 <entry_revision>
 spatial action explore
 spatial action descend lost_2
 ```
 
-交易使用具名参数，例如 `{"command":"talisman action","arguments":{"action":"sell","talisman_id":"talisman_1"},"session_id":"..."}`。商盟和黑市复用 `merchant preview`、`merchant action`、`black market sell`；参数名与正式 API 一致。修订号、幂等键约定见 [Debug 开发规范](debug-development.md)。
+进入时从 `game view /spatial` 的同一条 `rifts` 记录取 `id` 和 `entry_revision`。交易使用具名参数，例如 `{"command":"talisman action","arguments":{"action":"sell","talisman_id":"talisman_1"},"session_id":"..."}`。商盟和黑市复用 `merchant preview`、`merchant action`、`black market sell`；参数名与正式 API 一致。修订号、幂等键约定见 [Debug 开发规范](debug-development.md)。
 
 回归入口：`tests/test_spatial_talismans.py`、`tests/test_talisman_economy.py`、商盟与交易测试。浏览器：`tests/browser_spatial_royal.py`。Android 签名包另验 `spatial-talisman` 横竖屏，不能用源码测试替代二进制验收。
 

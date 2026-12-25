@@ -2,6 +2,23 @@
 from ...content_registry import WORLD_SYSTEMS, RACE_DEFINITIONS
 
 
+def side_score(war, side):
+    """Stored scores are signed from the attacker's perspective."""
+    score = float(war.get('war_score', 0))
+    return -score if side == 'defender' else score
+
+
+def retreat_award(war, retreating_side):
+    # Only the opponent's existing advantage survives withdrawal or a rout.
+    return min(100., max(20., -side_score(war, retreating_side)))
+
+
+def demand_cost(term, base_cost, rules, *, ally):
+    if ally and term not in {'white_peace', 'destroy_outpost'}:
+        return int(round(base_cost * float(rules.get('ally_term_cost_multiplier', 1.25))))
+    return base_cost
+
+
 def strategic_conflicts(game, first, second):
     """Original opposite commitments remain binding through total settlement."""
     result=[]

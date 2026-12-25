@@ -35,6 +35,8 @@ def api(tmp_path_factory):
         thread.start()
         base = f'http://127.0.0.1:{http.server_port}'
         def act(identity, operation, status=200, **payload):
+            if operation in ('war-action', 'war-peace') and 'expected_revision' not in payload:
+                payload['expected_revision'] = engine.store.load(identity).updated_at
             request = Request(base + f'/api/games/{identity}/{operation}', method='POST',
                               data=json.dumps(payload).encode(),
                               headers={'Content-Type':'application/json', 'Origin':base})

@@ -6,11 +6,12 @@
   let selectedTier=null;
   function render(game, mutate, mapOnly=false) {
     const locked=!game.player.alive || !!game.pending_event || !!game.trial?.active;
+    const s=game.spatial;
     const button=(title,kind,action,payload={},disabled=false)=>{
+      if(kind==='spatial' && ['explore','move'].includes(action))payload={...payload,site_revision:s.site_revision};
       const b=node('button',title); b.type='button'; b.disabled=locked||disabled;
       b.className='exploration-action';b.dataset.unavailable=disabled?'1':'0';b.onclick=()=>mutate(`/api/games/${game.id}/${kind}-action`,{action,...payload}); return b;
     };
-    const s=game.spatial;
     if(!mapOnly){
     const t=game.talismans;
     if(t){
@@ -93,7 +94,7 @@
     document.querySelectorAll('.spatial-map-tools,.spatial-rift').forEach(e=>e.remove());
     let root=document.getElementById('spatial-panel');root?.remove();
     root=node('section');root.id='spatial-panel';root.className='spatial-map-tools';
-    if(s.visible || s.scene)maps.prepend(root);
+    if(s.visible || s.scene || s.can_descend)maps.prepend(root);
     document.getElementById('map-view-tabs')?.classList.toggle('spatial-unavailable',s.inside);
     document.getElementById('map-directory')?.classList.toggle('spatial-unavailable',s.inside);
     if(s.scene){
@@ -109,16 +110,21 @@
       const open=node('button','查看诸天机关与返程');open.type='button';open.onclick=()=>{window.HeavensPanel?.openTarget(s.scene.heavens_target);document.querySelector('[data-panel-target="heavens"]')?.click();};root.append(open);return;
     }
     if(s.visible){
-      root.append(node('p',`护持评分 ${s.protection.score.toFixed(1)} = 符箓防护 × ${s.weights.protection} + 阵法生势 × ${s.weights.growth}。裂缝越接近崩溃，护持要求越高；不足则身死道消。`));
-      if(s.can_open)root.append(button('消耗四分之一法力开辟裂缝','spatial','open'));
-      else root.append(node('small',`主动开辟裂缝须达到${s.opening_requirement.name}${s.opening_requirement.layer}层，消耗四分之一法力上限。`));
+      root.append(node('p',`护持评分 ${s.protection.score.toFixed(3)} = 符箓防护 × ${s.weights.protection} + 阵法生势 × ${s.weights.growth}。裂缝越接近崩溃，护持要求越高；不足则身死道消。`));
+      if(s.can_open)root.append(button(`开辟裂缝 · 消耗 ${s.opening_requirement.cost} 法力（上限的四分之一）`,'spatial','open',{opening_revision:s.opening_requirement.opening_revision}));
+      else root.append(node('small',s.opening_requirement.reason));
       if(!s.rifts.length)root.append(node('small','当前未发现仍开放的裂缝。'));
     }
     const appendRifts=(parent,locationId)=>{
       s.rifts.filter(r=>r.location_id===locationId).forEach(r=>{
         const card=node('section');card.className='spatial-rift';card.dataset.riftId=r.id;
-        const left=r.expires_age-game.player.age,dying=left/(r.expires_age-r.created_age)<.25;
-        card.append(node('strong',`${r.name}${dying?' · 濒临崩溃':''}`),node('p',`护持要求 ${r.requirement} · 尚存 ${left} 年 · 跨界概率 ${(r.passage_chance*100).toFixed(0)}%`),button(s.protection.score<r.requirement?'进入（护持不足，必死）':`进入${r.name}`,'spatial','enter',{target_id:r.id},locationId!==(s.scene?.location_id||game.player.location_id)));parent.append(card);
+        const left=r.expires_age-game.player.age,dying=left*4<=r.expires_age-r.created_age;
+        const label=s.protection.score<r.requirement?'进入（护持不足，必死）':`进入${r.name}`;
+        const here=locationId===(s.scene?.location_id||game.player.location_id);
+        card.append(node('strong',`${r.name}${dying?' · 濒临崩溃':''}`),
+          node('p',`护持要求 ${r.requirement.toFixed(2)} · 尚存 ${left} 年 · 跨界概率 ${(r.passage_chance*100).toFixed(0)}%`),
+          button(label,'spatial','enter',{target_id:r.id,entry_revision:r.entry_revision},!here));
+        parent.append(card);
       });
     };
     if(!s.scene)maps.querySelectorAll('.map-location').forEach(row=>appendRifts(row,row.dataset.location));
@@ -135,10 +141,10 @@
         window.NpcArt?.traits(entry,n);root.append(entry);
       });
     }
-    if(s.visible && !s.inside && (game.secret_arts?.suppression?.active || (game.player.realm_index>=6) || s.visited.length)){
+    if(!s.inside && (s.can_descend || (s.visible && (game.secret_arts?.suppression?.active || game.player.realm_index>=6 || s.visited.length)))){
       const panel=node('details');panel.append(node('summary','秘法下界至失落界面'));
-      panel.append(node('p','须有九阶真实道果，并先用压制秘法将显露修为降至大乘九层以内。可定向重访，或生成一个新界面。'),button('随机新界面','spatial','descend'));
-      s.visited.forEach(v=>panel.append(button(`重访${v.name}`,'spatial','descend',{target_id:v.id})));root.append(panel);
+      panel.append(node('p','须有九阶真实道果，并先用压制秘法将显露修为降至大乘九层以内。可定向重访，或生成一个新界面。'),button('随机新界面','spatial','descend',{},!s.can_descend));
+      s.visited.forEach(v=>panel.append(button(`重访${v.name}`,'spatial','descend',{target_id:v.id},!s.can_descend)));root.append(panel);
     }
   }
   window.ExplorationPanel={render,renderMap:(game,mutate)=>render(game,mutate,true)};

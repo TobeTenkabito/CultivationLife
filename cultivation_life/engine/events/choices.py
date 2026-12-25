@@ -18,8 +18,10 @@ def choose(deps: ChoiceDependencies, game_id: str, choice_id: str, *, event_id: 
     pending = game.pending_event
     if not pending:
         raise ValueError("当前没有待处理事件")
-    # Existing structure-13 saves can have one pre-update vanguard without an ID.
+    # Older structure-13 pending encounters may have no instance ID.
     if pending.get("vanguard_id") != vanguard_id:
+        if pending['id'] == 'EVT_ENCOUNTER_AMBUSH_001':
+            raise ValueError("战区遭遇已变化，请核对当前伏击者后再选择")
         raise ValueError("先锋对阵已变化，请核对当前名单后再选择")
     if buildings.is_event(pending):
         return deps._building_action(game_id, 'choose', choice_id=choice_id, event_id=event_id)

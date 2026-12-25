@@ -12,6 +12,8 @@ def public(game):
     sect=game.sects.get(game.player.faction_id or '')
     if not s.active(game,sect):return None
     board=s.snapshot(game,sect);row=s.record(game,sect);q=s.quota(game,sect)
+    from ..war.occupancy import assigned_people
+    assigned = assigned_people(game)
     stock=depot.find(game,sect)
     goods=s.ordinary(sect.world)
     local=game.player.location_id==s.faction_site(sect,persist=False)['id']
@@ -45,4 +47,4 @@ def public(game):
         materials=[dict(key=k,**v) for k,v in goods.items() if v['tier']<=game.player.realm_index+1],
         stock=[dict(key=k,name=goods[k]['name'],quantity=n,value=depot.unit_value(game,stock,k),cost=ceil(depot.unit_value(game,stock,k)/10))
                for k,n in (stock or {}).get('stock',{}).items() if n>0 and k in goods and goods[k]['tier']<=game.player.realm_index+1],
-        members=[dict(id=k,name=n.name,contribution=s.contribution(game,sect,k),influence=s.influence(game,sect,k)) for k,n in s.members(game,sect).items()])
+        members=[dict(id=k,name=n.name,war_assigned=k in assigned,contribution=s.contribution(game,sect,k),influence=s.influence(game,sect,k)) for k,n in s.members(game,sect).items()])

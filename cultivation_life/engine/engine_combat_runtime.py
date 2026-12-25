@@ -46,9 +46,19 @@ def _player_combat_units(deps: CombatDependencies, game: GameState, target: dict
     )]
     if (target or {}).get('mentorship_contest') or (target or {}).get('single_combat'):
         return units
+    excluded = set((target or {}).get('exclude_allied_ids', ()))
+    if target and target.get('war_id') and target.get('npc_id'):
+        # Recheck the actual opposing roster for pending encounters saved before the war filter.
+        excluded.add(target['npc_id'])
+        for war in game.wars:
+            if war.get('id') == target['war_id']:
+                for roster in war.get('roster', {}).values():
+                    if target['npc_id'] in roster:
+                        excluded.update(roster)
+                break
     from ..system.mentorship_advanced import avatar_unit
     avatar = avatar_unit(game, deps._npc_power)
-    if avatar and avatar.id not in (target or {}).get('exclude_allied_ids', []):
+    if avatar:
         units.append(avatar)
     for identity in [*(target or {}).get('mentorship_allies', []), *(target or {}).get('dungeon_allies', [])]:
         npc = find_person(game, identity)
@@ -59,8 +69,7 @@ def _player_combat_units(deps: CombatDependencies, game: GameState, target: dict
     if second:
         units.append(second)
     from ..system.clone_support import units as clone_units
-    units.extend(u for u in clone_units(game) if u.id not in (target or {}).get('exclude_allied_ids',[])
-                 and u.id not in {unit.id for unit in units})
+    units.extend(u for u in clone_units(game) if u.id not in {unit.id for unit in units})
     for puppet in player.puppets:
         kind = str(puppet.get("type", "mechanical"))
         if not usable_puppet(puppet, game) or not puppet_can_deploy(player,puppet) or kind not in {"mechanical", "corpse"}:
@@ -75,7 +84,7 @@ def _player_combat_units(deps: CombatDependencies, game: GameState, target: dict
         ))
 
     for relation in (() if (target or {}).get('local_dungeon') else deps._combat_party(game)):
-        if str(relation.get("id")) in (target or {}).get("exclude_allied_ids", []) or str(relation.get('id')) in {u.id for u in units}:
+        if str(relation.get('id')) in {u.id for u in units}:
             continue
         units.append(BattleUnit(str(relation["id"]), relation["name"], "companion",
                                max(0.0, float(relation["combat_power"])), int(relation["realm_index"]), relation["path"]))
@@ -104,7 +113,7 @@ def _player_combat_units(deps: CombatDependencies, game: GameState, target: dict
             effective_power, ally_realm, str(ally.get("path", "dao")),
             full_power=deps._story_unit_full_power(ally, ally_realm, effective_power),
         ))
-    return units
+    return [unit for unit in units if unit.id not in excluded]
 
 
 def _combat_battlefield_tags(deps: CombatDependencies, game: GameState, target: dict[str, Any]) -> list[str]:
@@ -175,6 +184,20 @@ def _combat_report_lead(resolution: Any, hp_loss: float, mp_loss: float) -> str:
     )
 
 
+def _enemy_ambusher(deps, game, target):
+    """Check deployment before combat can remove the attacker from active service."""
+    from ..system.war.requirements import deployed_people
+    war = next((w for w in game.wars if w.get('id') == target.get('war_id')
+                and w.get('kind') == 'sect' and w.get('status') == 'active'
+                and w.get('location_id') == game.player.location_id), None)
+    own = deps._player_war_side(game, war) if war else None
+    if not own:
+        return None
+    enemy = 'defender' if own == 'attacker' else 'attacker'
+    return next((n.id for n in deployed_people(game, war, enemy, arrived_only=True)
+                 if n.id == target.get('npc_id')), None)
+
+
 def _combat(deps: CombatDependencies, game: GameState, target: dict[str, Any], lethal: bool, rng: random.Random) -> tuple[str, str]:
     """Resolve player-involved combat through the detailed automatic system.
 
@@ -182,6 +205,8 @@ def _combat(deps: CombatDependencies, game: GameState, target: dict[str, Any], l
         their legacy aggregate-power logic.
         """
     player = game.player
+    if target.get("war_counterattack"):
+        target["enemy_ambusher_id"] = _enemy_ambusher(deps, game, target)
     target.pop("resolved_capture_ids", None)
     target.pop("disabled_combat_objects", None)
     if lethal and not target.get("player_defending") and not target.get("execution"):
@@ -578,6 +603,10 @@ def _settle_combat_kill(deps: CombatDependencies, game: GameState, target: dict[
     tianji_spoils = deps._tianji_handle_npc_kill(game, str(victim.get("npc_id", "")))
     victim.update(in_combat=True, defending=bool(target.get("player_defending")),
                   execution=bool(target.get("execution")), penalty_handled=bool(target.get("penalty_handled")))
+    if target.get("war_id"):
+        victim["war_id"] = target["war_id"]
+        victim["enemy_ambusher"] = bool(target.get("enemy_ambusher_id")
+                                         and victim.get("npc_id") == target["enemy_ambusher_id"])
     loot = deps._apply_cultivator_kill(game, victim, rng)
     demonic_gain = deps._grant_demonic_kill_opportunity(player, int(victim["realm_index"]))
     spoils = f" 你夺得{'、'.join(loot)}。" if loot else ""
@@ -661,7 +690,14 @@ def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: di
         player.party = [row for row in player.party if str(row.get("id")) != str(npc_id)]
     npc = find_person(game, str(npc_id)) if npc_id else None
     if npc:
-        kill_person(game, npc.id, f"被{player.name}击杀夺宝")
+        war = next((row for row in game.wars if row.get("id") == victim.get("war_id")
+                    and row.get("status") == "active" and row.get("world") == player.world
+                    and any(npc.id in ids for ids in row.get("roster", {}).values())), None) if victim.get("war_id") else None
+        if war:
+            from ..system.war.combat import record_fallen
+            record_fallen(deps, game, war, npc)
+        else:
+            kill_person(game, npc.id, f"被{player.name}击杀夺宝")
         player.party = [entry for entry in player.party if entry.get("id") != npc.id]
         if player.dao_companion and player.dao_companion.get("id") == npc.id:
             player.dao_companion["alive"] = False
@@ -680,7 +716,8 @@ def _apply_cultivator_kill(deps: CombatDependencies, game: GameState, victim: di
     if faction_id:
         key = deps._hostility_key("sect", str(faction_id))
         if faction_id == player.faction_id:
-            deps._handle_same_sect_kill(game, str(faction_id), str(npc_id) if npc_id else None)
+            if not victim.get("enemy_ambusher"):
+                deps._handle_same_sect_kill(game, str(faction_id), str(npc_id) if npc_id else None)
         elif not wartime_opponent and deps._kill_generates_hostility(game, "sect", str(faction_id), int(victim["realm_index"])):
             player.hostility[key] = player.hostility.get(key, 0) + float(config["kill_hostility_gain"])
         sect = game.sects.get(str(faction_id))
@@ -718,9 +755,8 @@ def _is_wartime_opponent(deps: CombatDependencies, game: GameState, faction_id: 
         if war.get("status") not in {"active", "peace_ready"}:
             continue
         deps._ensure_war_shape(game, war)
-        own_id = player.faction_id if war.get("kind") == "sect" else player_race
         target_id = faction_id if war.get("kind") == "sect" else race_id
-        own_side = deps._participant_side(war, own_id)
+        own_side = deps._player_war_side(game, war)
         target_side = deps._participant_side(war, target_id)
         if own_side and target_side and own_side != target_side:
             return True
@@ -735,6 +771,7 @@ def _is_wartime_opponent(deps: CombatDependencies, game: GameState, faction_id: 
 def _handle_same_sect_kill(deps: CombatDependencies, game: GameState, faction_id: str, current_victim_id: str | None = None) -> None:
     player = game.player
     config = WORLD_SYSTEMS["faction_conflict"]
+    from ..system.sect_membership import clear_player_membership
     control_realm = int(config["control_realm"].get(player.world, 4))
     living = [
         npc for npc in game.sects[faction_id].npcs
@@ -744,7 +781,7 @@ def _handle_same_sect_kill(deps: CombatDependencies, game: GameState, faction_id
     warning_key = f"same_sect_kill:{faction_id}"
     hostility_key = deps._hostility_key("sect", faction_id)
     if player.realm_index < control_realm:
-        player.faction_id = None
+        clear_player_membership(player)
         player.hostility[hostility_key] = max(60.0, player.hostility.get(hostility_key, 0) + 45)
         summary = "你残杀同门，被当场逐出宗门并列入全宗通缉。"
         result = "expelled"
@@ -756,7 +793,7 @@ def _handle_same_sect_kill(deps: CombatDependencies, game: GameState, faction_id
         if event:
             game.pending_event = deps._instantiate_event(event, game, random.Random(f"warning:{game.seed}:{player.age}"))
     elif not is_first:
-        player.faction_id = None
+        clear_player_membership(player)
         player.hostility[hostility_key] = max(90.0, player.hostility.get(hostility_key, 0) + 55)
         summary = "你无视顺位第一的警告再杀同门，宗门上下奉诛杀令追索你的性命。"
         result = "hunted"

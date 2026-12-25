@@ -12,6 +12,7 @@ from cultivation_life.models import GameState
 from cultivation_life.rules import add_item, has_item, max_mp, opportunity_required
 from cultivation_life.runtime import encode_rng
 from cultivation_life.system import spatial, talismans
+from rift_helpers import entry_payload
 from cultivation_life.talisman_content import catalog, local_catalog, WORLD_TIERS, DIMENSIONS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,7 +205,7 @@ def test_rifts_hidden_before_nascent_multiple_and_decay_actual_failure(ready):
     g.player.age = rifts[0]['expires_age'] - 1
     assert spatial.rift_requirement(rifts[0], g.player.age) > 20
     e.store.save(g)
-    assert not e.spatial_action(g.id, 'enter', {'target_id': rifts[0]['id']})['player']['alive']
+    assert not e.spatial_action(g.id, 'enter', entry_payload(g, rifts[0]['id']))['player']['alive']
 
 
 def test_lost_resource_ceiling_lazy_stable_and_enforced(ready):
@@ -314,7 +315,8 @@ def test_lost_quick_start_all_paths_maps_and_training(ready, path):
     for technique in scene['techniques']:
         assert technique['sources'] and all(source in sources for source in technique['sources'])
     previous_qi = sum(g.player.qi_experience.values())
-    moved = e.spatial_action(g.id, 'move', {'target_id': scene['locations'][1]['id']})
+    moved = e.spatial_action(g.id, 'move', {'target_id': scene['locations'][1]['id'],
+                                           'site_revision': spatial.site_revision(g)})
     assert moved['spatial']['scene']['location_id'] == scene['locations'][1]['id']
     e.advance(g.id, 'cultivate', 1)
     loaded = e._load(g.id)

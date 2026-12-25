@@ -1461,8 +1461,10 @@ function paintIntrigue(system) {
         [['reward','赏'],['punish','罚'],['dismiss','撤职'],['expel','逐出']].forEach(([action,label]) => {
           const button = document.createElement('button'); button.textContent = label;
           button.onclick = () => mutate(`/api/games/${game.id}/intrigue-personnel`, {kind:section.kind, action, npc_id:member.id});
-          button.dataset.intrigueUnavailable = member.imprisoned ? '1' : '0';
-          button.disabled = locked() || member.imprisoned; tools.appendChild(button);
+          const serving = action === 'expel' && member.war_assigned;
+          if (serving) button.title = '参战中，暂不可逐出';
+          button.dataset.intrigueUnavailable = member.imprisoned || serving ? '1' : '0';
+          button.disabled = locked() || member.imprisoned || serving; tools.appendChild(button);
         });
         const prison = document.createElement('button'); prison.textContent = member.imprisoned ? '释放' : '关押';
         prison.onclick = () => mutate(`/api/games/${game.id}/intrigue-personnel`, {kind:section.kind, action:member.imprisoned ? 'release' : 'imprison', npc_id:member.id, years:10, reason:'违抗势力法令'});
@@ -2007,6 +2009,8 @@ function paintFaction(faction) {
 }
 
 function renderWars(system) {
+  const {id, updated_at: revision} = game;
+  const sendWar = (operation, payload) => mutate(`/api/games/${id}/${operation}`, {...payload, expected_revision:revision});
   const list = $('#war-list'); list.innerHTML = '';
   window.StrategicWarPanel?.render(system.strategic, game.id, payload=>mutate(`/api/games/${game.id}/strategic-war`,payload));
   const strategicCount=(system.strategic?.wars||[]).filter(w=>w.status!=='ended').length;
@@ -2023,7 +2027,7 @@ function renderWars(system) {
     card.open = ['active', 'peace_ready'].includes(war.status);
     const summary = document.createElement('summary');
     const state = war.status === 'ended' ? '已结束' : war.kind==='race' ? '旧族战待接续' : war.status === 'peace_ready' ? '胜负已定' : war.controller === 'player' ? '由你指挥' : 'AI 演算中';
-    summary.innerHTML = htmlText`<b>${war.attacker_name || '未知进攻方'} vs ${war.defender_name || '未知防御方'}</b><span>${state} · 战争分数 ${number(war.war_score || 0)}</span>`;
+    summary.innerHTML = htmlText`<b>${war.attacker_name || '未知进攻方'} vs ${war.defender_name || '未知防御方'}</b><span>${state} · ${war.player_side ? '本方' : '攻方'}战争分数 ${number(war.display_score)}</span>`;
     const body = document.createElement('div'); body.className = 'war-body';
     const morale = document.createElement('div'); morale.className = 'war-morale';
     const attackPower = war.power_summary?.attacker || {};
@@ -2035,7 +2039,7 @@ function renderWars(system) {
       : '无统御阵势';
     morale.innerHTML = htmlText`<div><b>${war.attacker_name || '未知进攻方'}</b><span>士气 ${number(war.morale.attacker)} · 厌战 ${number(war.exhaustion.attacker)}%</span><small>总战力 ${number(attackPower.total || 0)} · 高阶战力 ${number(attackPower.elite || 0)} · 阵势后 ${number(attackPower.effective_composite || attackPower.composite || 0)}</small><small>${formationLine(attackFormation)}</small><i style="width:${Math.min(100, war.morale.attacker)}%"></i></div><div><b>${war.defender_name || '未知防御方'}（守方战力 +10%）</b><span>士气 ${number(war.morale.defender)} · 厌战 ${number(war.exhaustion.defender)}%</span><small>总战力 ${number(defendPower.total || 0)} · 高阶战力 ${number(defendPower.elite || 0)} · 阵势后 ${number(defendPower.effective_composite || defendPower.composite || 0)}</small><small>${formationLine(defendFormation)}</small><i style="width:${Math.min(100, war.morale.defender)}%"></i></div>`;
     body.appendChild(morale);
-    window.WarLogistics?.render(body, war, action => mutate(`/api/games/${game.id}/war-action`, {war_id:war.id, action}));
+    window.WarLogistics?.render(body, war, action => sendWar('war-action', {war_id:war.id, action}));
     const coalitions = document.createElement('div'); coalitions.className = 'war-coalitions';
     ['attacker', 'defender'].forEach(side => {
       const column = document.createElement('section');
@@ -2058,8 +2062,9 @@ function renderWars(system) {
       const heading = document.createElement('h3'); heading.textContent = side === 'attacker' ? '进攻方参战修士' : '防御方参战修士'; column.appendChild(heading);
       (war.roster?.[side] || []).forEach(npc => {
         const row = document.createElement('small');
+        const death = ({battle:'阵亡', execution:'依约处死'})[npc.war_death] || '已故';
         row.className = !npc.alive ? 'fallen' : npc.escaped ? 'escaped' : '';
-        row.textContent = `${npc.name || '无名修士'}〔${npc.owner_name || '势力未明'}〕 · ${npc.realm_name || '境界未明'} · 战力 ${number(npc.combat_power)}${!npc.alive ? ' · 阵亡' : npc.escaped ? ' · 逃脱' : npc.wounds ? ` · 负伤${npc.wounds}级` : ''}`;
+        row.textContent = `${npc.name || '无名修士'}〔${npc.owner_name || '势力未明'}〕 · ${npc.realm_name || '境界未明'} · 战力 ${number(npc.combat_power)}${!npc.alive ? ` · ${death}` : npc.escaped ? ' · 逃脱' : npc.wounds ? ` · 负伤${npc.wounds}级` : ''}`;
         window.NpcArt?.traits(row,npc);
         column.appendChild(row);
       });
@@ -2075,7 +2080,13 @@ function renderWars(system) {
       if (war.can_call_allies && war.status === 'active') actions.appendChild(warAllyForm(war));
       if (!war.preliminary_resolved && war.status === 'active') actions.appendChild(warButton(war.id, 'conquest', '先锋出阵'));
       if (war.status === 'active') actions.appendChild(warButton(war.id, 'round', war.preliminary_resolved ? '命主力会战（本人不参战）' : '跳过先锋，命主力会战', false, roundOrder));
-      if (war.status === 'active') actions.appendChild(warButton(war.id, 'retreat', '主动撤退', true));
+      if (war.status === 'active') {
+        actions.appendChild(warButton(war.id, 'retreat', '主动撤退', true));
+        const hint = document.createElement('small');
+        hint.className = 'war-retreat-hint';
+        hint.textContent = `撤退视为战败，对方可用 ${war.retreat_budget} 分提出和约。`;
+        actions.appendChild(hint);
+      }
       if (war.peace_offer?.recipient_side === war.player_side) body.appendChild(warPeaceOffer(war));
       else if (war.can_negotiate) body.appendChild(warPeaceForm(war, system.terms || {}));
     } else if (war.status !== 'ended' && war.kind === 'race') {
@@ -2101,7 +2112,7 @@ function renderWars(system) {
   function warButton(warId, action, label, danger = false, options = {}) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
     if (danger) button.className = 'danger';
-    button.onclick = () => mutate(`/api/games/${game.id}/war-action`, {war_id:warId, action, ...options});
+    button.onclick = () => sendWar('war-action', {war_id:warId, action, ...options});
     return button;
   }
 
@@ -2115,20 +2126,20 @@ function renderWars(system) {
     });
     const button = document.createElement('button'); button.type = 'submit'; button.textContent = '发送参战邀请';
     form.append(select, button);
-    form.onsubmit = event => { event.preventDefault(); mutate(`/api/games/${game.id}/war-action`, {war_id:war.id, action:'call_allies', ally_id:select.value}); };
+    form.onsubmit = event => { event.preventDefault(); sendWar('war-action', {war_id:war.id, action:'call_allies', ally_id:select.value}); };
     return form;
   }
 
   function warPeaceForm(war, terms) {
     const form = document.createElement('form'); form.className = 'war-peace-form';
-    if (war.status === 'peace_ready' && !war.winner) {
+    if (war.white_peace_only) {
       const peace = document.createElement('button');
       peace.type = 'submit';
-      peace.textContent = '双方相持，签订白和';
+      peace.textContent = war.no_peace_partner ? '签约一方已灭亡，签订无条件和平' : war.status === 'active' ? '签订无条件和平' : '双方相持，签订白和';
       form.appendChild(peace);
       form.onsubmit = event => {
         event.preventDefault();
-        mutate(`/api/games/${game.id}/war-peace`, {war_id:war.id, term:'white_peace'});
+        sendWar('war-peace', {war_id:war.id, term:'white_peace'});
       };
       return form;
     }
@@ -2136,12 +2147,25 @@ function renderWars(system) {
     const term = document.createElement('select');
     Object.entries(terms).forEach(([id, def]) => {
       if (war.kind !== 'sect' && ['dissolve', 'annex', 'economic_rights','remove_influence','destroy_outpost'].includes(id)) return;
-      const powerRequirement = def.power_ratio ? `，总战力比至少 ${def.power_ratio}` : '';
-      const option = document.createElement('option'); option.value = id; option.textContent = `${def.name}${def.cost ? `（需战争分数 ${def.cost}${powerRequirement}）` : ''}`; term.appendChild(option);
+      term.add(new Option(def.name, id));
     });
     const targetPower = document.createElement('select'); targetPower.className = 'conditional-power';
     const enemySide = war.player_side === 'attacker' ? 'defender' : 'attacker';
-    (war.coalitions?.[enemySide] || []).forEach(power => { const option = document.createElement('option'); option.value = power.id; option.textContent = `和谈对象：${power.name}${power.role === 'leader' ? '' : '（盟友；捣毁据点仍需 5 分，其余成本 +25%）'}`; targetPower.appendChild(option); });
+    const opponents = war.coalitions[enemySide].filter(power =>
+      !war.demand_ratios || Object.prototype.hasOwnProperty.call(war.demand_ratios, power.id));
+    const ownName = war[war.player_side + '_name'];
+    opponents.forEach(power => targetPower.add(new Option(
+      `和谈对象：${power.name}${power.role === 'leader' ? '' : '（盟友）'}`, power.id)));
+    const quote = document.createElement('small');
+    quote.className = 'war-peace-quote';
+    quote.setAttribute('aria-live', 'polite');
+    const opponent = () => opponents.find(power => power.id === targetPower.value);
+    const cost = id => opponent().role === 'leader' ? terms[id].cost : terms[id].ally_cost;
+    const concessionWarning = () => {
+      if (term.value === 'dissolve') return `让步将解散本方的${ownName}，由${opponent().name}接收相关资产。`;
+      if (term.value === 'annex') return `让步将使本方的${ownName}并入${opponent().name}，原势力不再独立。`;
+      return '';
+    };
     const target = document.createElement('select'); target.className = 'conditional-target';
     const ownTarget = document.createElement('select');
     ownTarget.className = 'conditional-concession-target';
@@ -2153,7 +2177,7 @@ function renderWars(system) {
     const fillTargets = () => {
       target.innerHTML = '';
       if(['remove_influence','destroy_outpost'].includes(term.value)){
-        (war.territory_targets?.[targetPower.value]||[]).filter(r=>term.value!=='destroy_outpost'||r.outpost).forEach(r=>{const option=document.createElement('option');option.value=r.id;option.textContent=`${r.name}${r.headquarters?'（驻地，将强制迁移）':''}`;target.append(option);});return;
+        (war.territory_targets?.[targetPower.value]||[]).filter(r=>term.value!=='destroy_outpost'||r.outpost).forEach(r=>{const option=document.createElement('option');option.value=r.id;option.textContent=`${r.name}${r.headquarters ? (term.value === 'remove_influence' ? '（驻地，将强制迁移）' : '（驻地，仅捣毁据点）') : ''}`;target.append(option);});return;
       }
       (war.roster?.[enemySide] || []).filter(npc => npc.can_execute && npc.owner_id === targetPower.value).forEach(npc => { const option = document.createElement('option'); option.value = npc.id; option.textContent = `索赔处死敌方 ${npc.name}`; target.appendChild(option); });
     };
@@ -2170,19 +2194,48 @@ function renderWars(system) {
       third.classList.toggle('hidden', term.value !== 'change_relation');
       thirdStatus.classList.toggle('hidden', term.value !== 'change_relation');
       const missingThird = term.value === 'change_relation' && !third.value;
-      demand.disabled = ((term.value === 'execute' || territorial) && !target.value) || missingThird;
-      concede.disabled = territorial || missingThird || (term.value === 'execute' && !ownTarget.value);
+      for (const option of term.options) {
+        const id = option.value, def = terms[id];
+        const name = id === 'annex' ? '合并势力' : id === 'dissolve' ? '解散势力' : def.name;
+        const ratio = def.power_ratio ? `，总战力比至少 ${def.power_ratio}` : '';
+        option.textContent = def.cost ? `${name}（索赔需 ${cost(id)} 分${ratio}）` : name;
+      }
+      const required = cost(term.value);
+      const insufficient = required > 0 && war.display_score < required;
+      const reason = required > 100 ? '，超过战分上限 100' : insufficient ? '，本方战分不足' : '';
+      const threshold = terms[term.value].power_ratio;
+      const weakDemand = threshold && war.demand_ratios?.[targetPower.value] < threshold;
+      const weakConcession = threshold && war.concession_ratio < threshold;
+      const warning = (weakDemand ? '本方战力比不足，无法索赔。' : '')
+        + (weakConcession ? '对方战力比不足，无法接受此项让步。' : concessionWarning());
+      const party = war.third_parties?.find(p => p.id === third.value);
+      let direction = '';
+      if (term.value === 'change_relation' && thirdStatus.value === 'vassal' && party?.family_overlord) {
+        const ownClan = war.family_id === war[war.player_side + '_id'];
+        if (ownClan || war.family_id === opponent().id) {
+          const clan = ownClan ? ownName : opponent().name;
+          const [subject, lord] = party.family_overlord === war.family_id ? [party.name, clan] : [clan, party.name];
+          direction = `${ownClan ? '让步' : '索赔'}后，${subject}将依附${lord}。`;
+        }
+      }
+      quote.textContent = required ? `向${opponent().name}索赔需 ${required} 分${reason}。${warning}${direction}` : '';
+      quote.hidden = !required;
+      quote.classList.toggle('danger', Boolean(warning));
+      demand.disabled = insufficient || weakDemand || ((term.value === 'execute' || territorial) && !target.value) || missingThird;
+      concede.disabled = weakConcession || territorial || missingThird || (term.value === 'execute' && !ownTarget.value);
     };
-    ownTarget.onchange = sync;
+    third.onchange = thirdStatus.onchange = ownTarget.onchange = sync;
     targetPower.onchange = term.onchange = () => { ownTarget.value = ''; fillTargets(); sync(); };
     fillTargets(); sync();
-    form.append(heading, term, targetPower, target, third, thirdStatus, demand, ownTarget, concede);
+    form.append(heading, term, targetPower, target, third, thirdStatus, quote, demand, ownTarget, concede);
     const payload = forceConcede => ({war_id:war.id, term:term.value, target_power_id:targetPower.value || '', target_id:target.value || '', third_party_id:third.value || '', third_status:thirdStatus.value || 'neutral', concede:forceConcede});
-    form.onsubmit = event => { event.preventDefault(); mutate(`/api/games/${game.id}/war-peace`, payload(false)); };
+    form.onsubmit = event => { event.preventDefault(); if (!demand.disabled) sendWar('war-peace', payload(false)); };
     concede.onclick = () => {
       const execute = term.value === 'execute';
       if (execute && (!ownTarget.value || !window.confirm(`确认以「${ownTarget.selectedOptions[0].textContent}」为条件求和？签约后无法撤销。`))) return;
-      mutate(`/api/games/${game.id}/war-peace`, {...payload(true), target_power_id:war[war.player_side + '_id'], target_id:execute ? ownTarget.value : ''});
+      const warning = concessionWarning();
+      if (warning && !window.confirm(`${warning}签约后无法撤销，确认让步求和？`)) return;
+      sendWar('war-peace', {...payload(true), target_id:execute ? ownTarget.value : ''});
     };
     return form;
   }
@@ -2192,7 +2245,11 @@ function renderWars(system) {
     const heading = document.createElement('b'); heading.textContent = `敌方和约要求（可用 ${war.peace_offer.budget} / 已用 ${war.peace_offer.total_cost} 战争分数）`; offer.appendChild(heading);
     (war.peace_offer.demands || []).forEach(row => {
       const line = document.createElement('span');
-      line.textContent = `${row.label}：${row.target_power_name}${row.target_name ? ` · ${row.target_name}` : ''}（${row.cost}）`; offer.appendChild(line);
+      const description = ['annex', 'dissolve', 'vassal'].includes(row.term)
+        ? row.label
+        : `${row.label}：${row.target_power_name}${row.target_name ? ` · ${row.target_name}` : ''}`;
+      line.textContent = `${description}（${row.cost}）`;
+      offer.appendChild(line);
     });
     const revision = war.peace_offer.revision || 0;
     if (revision) heading.prepend('和约已更新，请重新核对。');

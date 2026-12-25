@@ -152,6 +152,9 @@ def _effect(deps: EffectDependencies, effect: dict[str, Any], game: GameState, p
         event_tags = deps.events_by_id.get(str(pending.get("id", "")), {}).get("tags", [])
         target["non_story_combat"] = "story_chain" not in event_tags
         action = str(target.get("action", "slay"))
+        if (pending.get("id") == "EVT_ENCOUNTER_AMBUSH_001" and pending.get("_choice_id") == "fight"
+                and target.get("war_id") and target.get("player_defending")):
+            target["war_counterattack"] = True
         target["player_defending"] = bool(target.get("player_defending") or "ambush" in event_tags
                                            or "AMBUSH" in str(pending.get("id", "")))
         result, summary = deps._combat(game, target, bool(effect.get("lethal", False)), rng)

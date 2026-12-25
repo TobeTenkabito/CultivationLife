@@ -1015,7 +1015,8 @@ class GameEngine:
             refresh_market=self._ensure_market, load=self._load, save=self.store.save, present=self.present,
             die=self._die, _advance_world_year=self._advance_world_year,
             body_step=self._body_training_step, body_required=self._body_progress_required,
-            sense_step=self._sense_training_step, _advance_soul_erosion_time=self._advance_soul_erosion_time,
+            sense_step=self._sense_training_step, apply_resources=self._apply_action_resources,
+            _advance_soul_erosion_time=self._advance_soul_erosion_time,
             prepare_sage=self._prepare_sage_action, finish_sage=self._finish_sage_action,
             advance_natal=self._advance_natal_artifact, select_event=self._select_event,
             instantiate_event=self._instantiate_event,
@@ -3366,17 +3367,21 @@ class GameEngine:
 
     def _conclude_war(self, game: GameState, war: dict[str, Any], term: str, beneficiary: str, *, automatic: bool = False,
                       target_id: str = "", target_power_id: str = "", third_party_id: str = "",
-                      third_status: str = "neutral", finalize: bool = True) -> str:
-        return war_peace._conclude_war(self._dependencies.war.peace, game, war, term, beneficiary, automatic=automatic, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, finalize=finalize)
+                      third_status: str = "neutral", finalize: bool = True, beneficiary_id: str = "",
+                      prior_terms: tuple[tuple[str, str], ...] = ()) -> str:
+        return war_peace._conclude_war(self._dependencies.war.peace, game, war, term, beneficiary, automatic=automatic, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status,
+                                       finalize=finalize, beneficiary_id=beneficiary_id, prior_terms=prior_terms)
 
     def war_peace(self, game_id: str, war_id: str, term: str, *, target_id: str = "", target_power_id: str = "",
-                  third_party_id: str = "", third_status: str = "neutral", concede: bool = False) -> dict[str, Any]:
-        return war_peace.war_peace(self._dependencies.war.peace, game_id, war_id, term, target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, concede=concede)
+                  third_party_id: str = "", third_status: str = "neutral", concede: bool = False,
+                  expected_revision: str | None = None) -> dict[str, Any]:
+        return war_peace.war_peace(self._dependencies.war.peace, game_id, war_id, term, expected_revision=expected_revision,
+                                   target_id=target_id, target_power_id=target_power_id, third_party_id=third_party_id, third_status=third_status, concede=concede)
 
     def war_action(self, game_id: str, war_id: str, action: str, *,
-        expected_battles: int | None = None, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
+        expected_revision: str | None = None, expected_battles: int | None = None, ally_id: str = "", offer_revision: int = 0) -> dict[str, Any]:
         return war_actions.war_action(self._dependencies.war.actions, game_id, war_id, action,
-                                      expected_battles=expected_battles, ally_id=ally_id, offer_revision=offer_revision)
+                                      expected_revision=expected_revision, expected_battles=expected_battles, ally_id=ally_id, offer_revision=offer_revision)
 
     def _maybe_map_war_encounter(self, game, rng):
         return war_actions._maybe_map_war_encounter(self._dependencies.war.actions, game, rng)
@@ -3457,6 +3462,10 @@ class GameEngine:
 
     def _family_total_power(self, game, family):
         return character_family._family_total_power(self._dependencies.character.family_society, game, family)
+
+    def _family_vassal_parties(self, game, other):
+        return character_family._family_vassal_parties(
+            game, other, elites=self._family_elites, total_power=self._family_total_power)
 
     def _family_elites(self, game, entity):
         return character_family._family_elites(self._dependencies.character.family_society, game, entity)

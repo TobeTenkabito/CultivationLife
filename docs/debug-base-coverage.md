@@ -39,6 +39,8 @@
 
 <!-- The reviewed command mapping below is checked against server routes by tests. -->
 
+普通战争指令、和谈、特质配置及本界族议的参数 `expected_revision` 使用副本 `game inspect /updated_at` 返回的时间戳。结构化请求外层的会话修订号仍按原规则独立提交。
+
 种族战争使用 `strategic war`，复用正式命令的修订号、唯一命令编号、单调序号与报价校验；先从副本的 `/war_system/strategic` 获取当前状态，再按 `help strategic war` 的参数提交。不会绕过统帅授权、闲置组织、真实行军或托管清算。
 
 | 控制台指令 | 正式操作入口 | 类型 |
@@ -55,10 +57,10 @@
 | `heavens view [view] [target_id]` | `heavens-view` | preview |
 | `heavens preview <action> <options> [target_id]` | `heavens-preview` | preview |
 | `heavens command <command_seq> <expected_revision> <action> <options> [target_id]` | `heavens-command` | simulation |
-| `spatial action <action> [target_id]` | `spatial-action` | simulation |
+| `spatial action <action> [target_id] [entry_revision] [opening_revision] [site_revision]` | `spatial-action` | simulation |
 | `talisman action <action> [method_id] [material1] [material2] [element] [npc_id] [talisman_id]` | `talisman-action` | simulation |
 | `action advance <action> <units>` | `advance` | simulation |
-| `event choose <choice_id> [event_id]` | `choice` | simulation |
+| `event choose <choice_id> [event_id] [vanguard_id]` | `choice` | simulation |
 | `npc contact <npc_id> <action> [target_id] [expected_unit]` | `npc-contact` | simulation |
 | `relationship violence <kind> <target_id> [capture]` | `relationship-violence` | simulation |
 | `doctrine action <action> [doctrine_id] [manual_id] [confirm_origin] [npc_id]` | `doctrine-action` | simulation |
@@ -169,11 +171,13 @@
 | `race diplomacy <target_id> <status>` | `race-diplomacy` | simulation |
 | `faction diplomacy <target_id> <status>` | `faction-diplomacy` | simulation |
 | `vassal transfer <kind> <target_id> <npc_id>` | `vassal-transfer` | simulation |
-| `war action <war_id> <action> [ally_id]` | `war-action` | simulation |
-| `war peace <war_id> [term] [target_id] [target_power_id] [third_party_id] [third_status] [concede]` | `war-peace` | simulation |
+| `war action <war_id> <expected_revision> <action> [ally_id] [offer_revision] [expected_battles]` | `war-action` | simulation |
+| `war peace <war_id> <expected_revision> [term] [target_id] [target_power_id] [third_party_id] [third_status] [concede]` | `war-peace` | simulation |
 | `issue bounty <npc_id> <authority>` | `issue-bounty` | simulation |
 | `faction intercept <npc_id>` | `faction-intercept` | simulation |
 | `organization action <action> <kind> <owner_id> <location_id> [policy] [rival_id] [goal]` | `organization-action` | simulation |
+| `trait config <action> <key> <expected_revision>` | `trait-config` | simulation |
+| `race council <command_id> <command_seq> <expected_revision> <world> <race> <motion> [target] [sect_vote] [offer]` | `race-council` | simulation |
 | `strategic war <action> <command_id> <command_seq> [war_id] [expected_revision] [org_id] [org_kind] [campaign_id] [side] [stance] [expected_budget] [expected_cost] [relation_key] [legacy_id] [expected_battles] [expected_status] [term] [expected_quote] [expected_total] [reply]` | `strategic-war` | simulation |
 | `intrigue personnel <kind> <action> <npc_id> [position_id] [years] [reason]` | `intrigue-personnel` | simulation |
 | `intrigue guest <kind> <action> <npc_id>` | `intrigue-guest` | simulation |

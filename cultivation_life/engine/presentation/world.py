@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ...system.war.state import in_enemy_service
 
 from ...race_diplomacy import relations_for
 
@@ -145,7 +146,7 @@ def _public_world_npcs(deps: WorldViewDependencies, game: GameState) -> list[dic
             ) if same_world else "生死不明",
             "in_party": any(entry.get("id") == npc.id for entry in game.player.party),
             "can_invite_party": bool(
-                same_world and npc.alive
+                same_world and npc.alive and not in_enemy_service(game, npc.id)
                 and not is_imprisoned(game, npc.id)
                 and len(game.player.party) < int(WORLD_SYSTEMS["party"]["max_companions"])
                 and not any(entry.get("id") == npc.id for entry in game.player.party)

@@ -70,7 +70,7 @@ def _sect_members(deps: NpcDependencies, game: GameState, sect: SectState) -> li
 
 
 def _find_npc(deps: NpcDependencies, game: GameState, npc_id: str) -> SectNpc | None:
-    existing = find_person(game, npc_id)
+    existing = find_person(game, npc_id, include_inactive=True)
     if existing is not None:
         from ...person_assignments import research_assignment
         if research_assignment(game, npc_id):

@@ -11,7 +11,9 @@ from cultivation_life.runtime import encode_rng
 from cultivation_life.rules import add_item
 from cultivation_life.relationship_records import find_person
 from cultivation_life.system import spatial, trial_sites
+from cultivation_life.system.cultivation_ranks import rank_for
 from test_npc_transition_training import person
+from rift_helpers import entry_payload
 from test_trial_sites import enter, complete_events, act
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -57,7 +59,7 @@ def enter_rift(e,g,kind):
     seed=next(seed for seed in range(1000) if random.Random(seed).choices(
         list(weights),weights=list(weights.values()))[0]==wanted)
     g.rng_state=encode_rng(random.Random(seed));e.store.save(g)
-    e.spatial_action(g.id,'enter',{'target_id':rift['id']})
+    e.spatial_action(g.id,'enter',entry_payload(g, rift['id']))
     g=e.store.load(g.id)
     assert spatial.current(g)['kind']==kind
     return g
@@ -66,6 +68,17 @@ def enter_rift(e,g,kind):
 def stable(e,gid):
     e.get_game(gid)
     return e.store._path(gid).read_bytes()
+
+
+def training_case(engine):
+    # Prove the area restriction itself blocks training, even for a known target.
+    game = make_game(engine)
+    student = game.world_npcs['outside-student']
+    game.player.divine_sense_rank = rank_for(student.realm_index, student.layer)
+    engine.store.save(game)
+    targets = engine.npc_development(game.id)['targets']
+    assert not next(row for row in targets if row['id'] == student.id)['reason']
+    return engine.store.load(game.id)
 
 
 def new_action(e,gid,payload):
@@ -100,7 +113,7 @@ def blocked_writes(e,gid,*,teaching=True):
 
 @pytest.mark.parametrize('trapped',[False,True])
 def test_guixu_blocks_all_growth_teaching_and_energy_without_spending(tmp_path,trapped):
-    e=GameEngine(ROOT,tmp_path);g=enter_guixu(e,make_game(e))
+    e=GameEngine(ROOT,tmp_path);g=enter_guixu(e,training_case(e))
     if trapped:
         g.guixu_state['player_session']['remaining_days']=1;e.store.save(g)
         e.guixu_action(g.id,'rest',{})
@@ -121,7 +134,7 @@ def test_guixu_blocks_all_growth_teaching_and_energy_without_spending(tmp_path,t
 
 @pytest.mark.parametrize('kind',['lost','secluded'])
 def test_real_rift_entry_isolates_outside_person_and_keeps_held_training_rules(tmp_path,kind):
-    e=GameEngine(ROOT,tmp_path);original=make_game(e)
+    e=GameEngine(ROOT,tmp_path);original=training_case(e)
     address=find_person(original,'outside-student').location_id
     assets=copy.deepcopy(original.player.puppets)
     g=enter_rift(e,original,kind)
@@ -141,7 +154,7 @@ def test_real_rift_entry_isolates_outside_person_and_keeps_held_training_rules(t
 
 
 def test_trial_session_blocks_even_between_events_and_restores_after_pause(tmp_path):
-    e=GameEngine(ROOT,tmp_path);g=make_game(e)
+    e=GameEngine(ROOT,tmp_path);g=training_case(e)
     g.player.location_id=trial_sites.bound_site(g,e.maps,'human')['location_id']
     find_person(g,'outside-student').location_id=g.player.location_id
     e.store.save(g);enter(e,g)

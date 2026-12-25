@@ -14,14 +14,14 @@ sys.path.insert(0, str(ROOT))
 from playwright.sync_api import sync_playwright
 from cultivation_life import server
 from cultivation_life.engine import GameEngine
-from cultivation_life.engine.actions.exploration import enter_scene
+from cultivation_life.engine.actions.exploration import enter_scene, move_world
 from cultivation_life.rules import add_item, max_mp
 from cultivation_life.runtime import encode_rng
 from cultivation_life.system import spatial, asura_court
 from cultivation_life.system.upper_institutions import account
 
 
-from scripts.browser_navigation import navigation_locator
+from scripts.browser_navigation import navigation_locator, click_control, set_theme
 
 def main():
     with tempfile.TemporaryDirectory() as directory:
@@ -81,9 +81,9 @@ def main():
                     panel.get_by_role("button", name="启用", exact=True).click()
                     page.wait_for_function("!busy && game.talismans.rows[0].enabled")
                     navigation_locator(page,'[data-panel-target=market]').click()
-                    page.locator('#talisman-market-offers .market-buy:not([disabled])').first.click()
+                    click_control(page.locator('#talisman-market-offers .market-buy:not([disabled])').first)
                     page.wait_for_function('!busy && game.market.talisman_material_offers.some(r=>r.sold)')
-                    page.locator('#market-talisman-sellables button').click()
+                    click_control(page.locator('#market-talisman-sellables button'))
                     page.wait_for_function('!busy && game.talismans.rows.length===0')
                     page.evaluate("UtilityPanels.open('map')")
                     with patch.dict(
@@ -107,11 +107,8 @@ def main():
                     assert page.locator("#map-locations .map-location").count() == 4
                     for width, height in [(1440, 1000), (412, 915), (915, 412)]:
                         page.set_viewport_size({"width": width, "height": height})
-                        for theme in "abdf":
-                            page.evaluate(
-                                't=>document.querySelector(`[data-theme-choice="${t}"]`).click()',
-                                theme,
-                            )
+                        for theme in ("light", "dark"):
+                            set_theme(page, theme)
                             page.wait_for_timeout(350)
                             assert page.locator("#spatial-panel").is_visible()
                             assert page.evaluate(
@@ -138,14 +135,13 @@ def main():
                     assert page.locator("#spatial-panel button").count() >= 10
                     page.set_viewport_size({"width": 1440, "height": 1000})
                     navigation_locator(page,'[data-panel-target=relationship]').click()
-                    page.locator('#npc-contacts .contact-directory button').first.click()
+                    click_control(page.locator('#npc-contacts .contact-directory button').first)
                     page.locator('[data-contact-action=improve]').click()
                     page.wait_for_function('!busy && game.world_npcs.some(n=>n.affinity>0)')
                     assert page.locator('#npc-contacts').is_visible()
                     market_game = engine.store.load(gid)
-                    market_game.player.world = 'human'
-                    market_game.spatial_state['current'] = None
-                    market_game.player.location_id = engine.maps.default_location('human')
+                    move_world(engine._exploration_dependencies(), market_game, 'human', rng)
+                    market_game.rng_state = encode_rng(rng)
                     market_game.auction_state = dict(status='black_market', world='human',
                         location_id=market_game.player.location_id, lots=[], attendees=[])
                     engine.store.save(market_game)
@@ -164,9 +160,7 @@ def main():
                         court.get_by_role("heading", name=label, exact=True).count()
                         for label in ["政治", "外交", "军事"]
                     )
-                    court.get_by_role(
-                        "button", name="削权（军事）", exact=True
-                    ).first.click()
+                    court.get_by_role('button', name="削权（军事）").first.click()
                     page.wait_for_function(
                         "!busy && game.upper_institution.court.factions.target_at >= 0"
                     )
@@ -200,7 +194,7 @@ def main():
                 httpd.shutdown()
                 httpd.server_close()
                 thread.join(timeout=5)
-    print("Spatial/talisman/royal UI passed in four themes at three viewport sizes.")
+    print("Spatial/talisman/royal UI passed in both pixel themes at three viewport sizes.")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ from cultivation_life.system import spatial
 from cultivation_life.system.ghost.progression import apply_soul_erosion, perform_reincarnation, spend_wangsheng_energy
 from cultivation_life.engine.actions.exploration import enter_scene
 from test_spatial_talismans import ready, occupy
+from rift_helpers import entry_payload, opening_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,13 +67,13 @@ def test_rift_gate_cost_and_natural_exit(ready, boundary):
                 engine.spatial_action(game.id,'open')
             assert engine.store.load(game.id).to_dict()==before
         else:
-            engine.spatial_action(game.id,'open')
+            engine.spatial_action(game.id,'open',opening_payload(game))
             assert engine.store.load(game.id).player.mp==pytest.approx(max_mp(game.player)*.75)
     game.player.realm_index,game.player.layer=4,1
     rift=spatial.new_rift(game,random.Random(3),engine.maps,controlled=True)
     rift['destination']='human';engine.store.save(game)
     with patch.dict(spatial.cfg(),outcome_weights={'passage':1}):
-        result=engine.spatial_action(game.id,'enter',{'target_id':rift['id']})
+        result=engine.spatial_action(game.id,'enter',entry_payload(game, rift['id']))
     assert result['player']['world']=='human'
 
 
@@ -100,7 +101,9 @@ def test_local_societies_use_original_people_and_keep_outside_identity(ready):
     with pytest.raises(ValueError,match='已经学过'):
         engine.spatial_action(game.id,'study_sect',{'target_id':sect['id']})
     family=view['spatial']['scene']['society']['families'][0]
-    engine.spatial_action(game.id,'move',{'target_id':family['location_id']})
+    if not family['here']:
+        engine.spatial_action(game.id,'move',{'target_id':family['location_id'],
+            'site_revision':engine.get_game(game.id)['spatial']['site_revision']})
     engine.spatial_action(game.id,'join_family',{'target_id':family['id']})
     restored=engine._load(game.id)
     assert restored.player.faction_id==external[0] and restored.family==external[1]

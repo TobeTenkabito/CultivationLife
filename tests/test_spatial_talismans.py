@@ -12,6 +12,7 @@ from cultivation_life.runtime import decode_rng, encode_rng
 from cultivation_life.system import spatial, talismans, world_boundary
 from cultivation_life.engine.actions.exploration import enter_scene
 from cultivation_life.debug.runtime import Runtime
+from rift_helpers import entry_payload, opening_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -118,7 +119,7 @@ def test_rift_failure_kills_and_spends_protection_once(ready):
     r = spatial.new_rift(g, random.Random(2), e.maps, controlled=True)
     r["requirement"] = 100
     e.store.save(g)
-    result = e.spatial_action(g.id, "enter", {"target_id": r["id"]})
+    result = e.spatial_action(g.id, "enter", entry_payload(g, r["id"]))
     assert not result["player"]["alive"]
     assert e.store.load(g.id).player.talismans[0]["uses"] == 2
     assert not e.store.load(g.id).spatial_state["rifts"]
@@ -136,7 +137,7 @@ def test_local_rift_ignores_map_lethal_gate(ready, monkeypatch):
         "choice",
         lambda self, seq: max(seq, key=lambda row: row.get("min_realm_index", 0)),
     )
-    view = e.spatial_action(g.id, "enter", {"target_id": r["id"]})
+    view = e.spatial_action(g.id, "enter", entry_payload(g, r["id"]))
     assert view["player"]["alive"]
     assert (
         e.maps.location(g.player.world, view["player"]["location_id"]).get(
@@ -188,7 +189,7 @@ def test_exclusive_rewards_never_join_global_catalogs(ready):
         assert row["id"] not in TECHNIQUE_CATALOG and restricted_acquisition(
             "technique", row["id"]
         )
-    result = e.spatial_action(g.id, "explore")
+    result = e.spatial_action(g.id, "explore", {"site_revision": spatial.site_revision(g)})
     assert result["spatial"]["scene"]["explored"] == 1
 
 
@@ -429,7 +430,7 @@ def test_secluded_late_breakthrough_and_manual_exit_need_no_smuggling(
     g.player.realm_index, g.player.layer = 8, 7
     g.player.mp = max_mp(g.player)
     e.store.save(g)
-    opened = e.spatial_action(g.id, "open")
+    opened = e.spatial_action(g.id, "open", opening_payload(g))
     rift = opened["spatial"]["rifts"][-1]
     # Endpoints are now bound at creation, not rerolled at entry.
     stored = e.store.load(g.id)
@@ -442,7 +443,7 @@ def test_secluded_late_breakthrough_and_manual_exit_need_no_smuggling(
         "choice",
         lambda self, seq: "human" if "human" in seq else original(self, seq),
     )
-    result = e.spatial_action(g.id, "enter", {"target_id": rift["id"]})
+    result = e.spatial_action(g.id, "enter", {"target_id": rift["id"], "entry_revision": rift["entry_revision"]})
     assert result["player"]["world"] == "spirit"
     assert not result["spatial"]["inside"] and result["spatial"]["scene"] is None
 
@@ -455,10 +456,11 @@ def test_lost_rifts_track_instance_map_and_npc_thunder(ready):
     assert rift["location_id"] == scene["location_id"]
     high = people(g, scene)[0].__dict__
     high.update(realm_index=6, lifespan=None)
-    high["next_tribulation_age"] = g.player.age
+    assert high["next_tribulation_age"] == high["age"] + 3000
+    high["next_tribulation_age"] = high["age"] + 1
     spatial.tick(g, random.Random(2), e.maps)
     assert high["tribulation_count"] == 1
-    assert high["next_tribulation_age"] == g.player.age + 3000
+    assert high["next_tribulation_age"] == high["age"] + 3000
 
 
 def test_combat_consumes_each_enabled_dimension_once(ready):

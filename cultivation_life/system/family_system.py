@@ -3,6 +3,8 @@ from __future__ import annotations
 from ..definition_data import definition as _content_definition
 
 from ..npc_custody import is_free
+from .war.occupancy import assigned_people, require_releasable
+from .war.state import in_enemy_service, require_party_eligibility
 from ..relationship_records import find_person
 
 import copy
@@ -124,6 +126,15 @@ def _family_elites(deps: FamilySocietyDependencies, game, entity):
     return ranks
 
 
+def _family_vassal_parties(game, other, *, elites, total_power):
+    """Return (overlord, subject) using the same tie-break in treaties and clan decisions."""
+    def strength(org):
+        return len(elites(game, org)), total_power(game, org)
+
+    family = game.family
+    return (family.id, other.id) if strength(family) > strength(other) else (other.id, family.id)
+
+
 def _family_infusion(deps: FamilySocietyDependencies, game, npc):
     tier = deps._family_world_tier(npc.world)
     heavenly = ROOT_DEFINITIONS.get(npc.spirit_root, {}).get('tier') == '天灵根'
@@ -183,12 +194,12 @@ def family_action(deps: FamilyActionsDependencies, game_id, action, payload):
     deps._family_register_children(game)
     rng = decode_rng(game.seed, game.rng_state)
     child = next((c for c in player.offspring if c.get('id') == payload.get('npc_id')), None)
-    authority = find_person(game, str(payload.get('npc_id', '')))
+    authority = find_person(game, str(payload.get('npc_id', '')), include_inactive=True)
     if authority and authority.roster_state != 'active':
         raise ValueError('受控或离册人物不能参与家族事务')
     npc = next((n for n in family.npcs if n.id == payload.get('npc_id')), None) if family and not family.extinct else None
     if not npc and child:
-        npc = deps._family_child_npc(child)
+        npc = authority or deps._family_child_npc(child)
     if action in {'expel', 'send_sect'} and npc and deps._intrigue_is_imprisoned(game, npc.id):
         raise ValueError('请先释放该族人，再办理离册或任职')
     personal = action in {'teach', 'gift_equipment', 'invite', 'infuse'}
@@ -213,6 +224,7 @@ def family_action(deps: FamilyActionsDependencies, game_id, action, payload):
         if child and not authority:
             npc=deps._family_child_npc(child)
     elif action == 'invite':
+        require_party_eligibility(game, npc.id)
         if any(m.get('id') == npc.id for m in player.party):
             raise ValueError('该后代已在同行队伍中')
         if len(player.party) >= int(WORLD_SYSTEMS['party']['max_companions']):
@@ -269,7 +281,9 @@ def family_action(deps: FamilyActionsDependencies, game_id, action, payload):
             raise ValueError('须选择成年族人与同界宗门')
         if deps._family_relation(game, sect)['status'] not in {'alliance','vassal'}:
             raise ValueError('家族须与目标宗门结盟或确立依附关系')
-        if npc.faction_id:
+        # Earlier annexations could leave this clan's ID in the job slot.
+        # A new appointment may replace that marker, never a real sect post.
+        if npc.faction_id and npc.faction_id != family.id:
             raise ValueError('该族人已经在宗门任职')
         require_faction_admission(sect, npc)
         npc.faction_id = sect.id
@@ -288,9 +302,9 @@ def family_action(deps: FamilyActionsDependencies, game_id, action, payload):
             raise ValueError('本年度已向该势力交涉')
         game.family_state[cooldown] = player.age
         if status == 'vassal':
-            own_elites, their_elites = len(deps._family_elites(game, family)), len(deps._family_elites(game, other))
-            dominant = family if (own_elites, deps._family_total_power(game,family)) > (their_elites,deps._family_total_power(game,other)) else other
-            relation.update(overlord=dominant.id, subject=other.id if dominant is family else family.id)
+            overlord, subject = _family_vassal_parties(
+                game, other, elites=deps._family_elites, total_power=deps._family_total_power)
+            relation.update(overlord=overlord, subject=subject)
         else:
             relation.pop('overlord', None); relation.pop('subject', None); relation.pop('vassal', None)
         relation.update(status=status, since_age=player.age)
@@ -330,10 +344,11 @@ def family_action(deps: FamilyActionsDependencies, game_id, action, payload):
         else:
             if not npc or npc not in family.npcs:
                 raise ValueError('该修士不在族籍')
+            require_releasable(game, npc.id)
             npc.family_traits['expelled'] = True
             family.npcs.remove(npc)
-            if not child:
-                game.notable_npcs[npc.id] = npc
+            # The offspring snapshot cannot own wounds, equipment or a later death.
+            game.notable_npcs[npc.id] = npc
             player.party[:] = [m for m in player.party if m.get('id') != npc.id]
             summary = f'{npc.name}被移出族籍，不再领取家族供养。'
     else:
@@ -484,12 +499,19 @@ def _family_presentation(deps: FamilyViewDependencies, game, result):
         protection_realm=REALMS[2+deps._family_world_tier(family.world if family else game.player.world)].name,
         total_power=deps._family_total_power(game,family) if family and not family.extinct else 0)
     result['can_manage'] = bool(family and not family.extinct and family.world==game.player.world and (family.founded_by_player or deps._has_family_voice(game)))
-    result['can_found'] = bool((not family or family.extinct) and any(is_free(c) and c.get('cultivation_started') and c.get('world')==game.player.world for c in game.player.offspring))
+    for child in result.get('offspring', []):
+        original = find_person(game, child['id'], include_inactive=True)
+        if original:
+            child.update(alive=original.alive, death_reason=original.death_reason, roster_state=original.roster_state)
+    result['can_found'] = bool((not family or family.extinct) and any(
+        is_free(c) and c.get('cultivation_started') and c.get('world') == game.player.world
+        and not c.get('family_traits', {}).get('expelled') for c in result.get('offspring', [])))
     known_techniques = [t for t in game.player.known_techniques if t.combat_bonus>0]
     result['teaching_options'] = [{'id':t.id,'name':t.name,'power':t.combat_bonus} for t in known_techniques]
     result['equipment_options'] = [{'id':i.id,'name':i.name,'power':equipment[0],'quantity':i.quantity} for i in game.player.inventory
         if (equipment := deps._family_equipment(game.player,i))
         and not (game.natal_artifact and i.id == game.natal_artifact.get('item_id'))]
+    assigned = assigned_people(game)
     for row in [*result.get('offspring',[]),*result.get('roster',[])]:
         npc = deps._find_npc(game,str(row.get('id')))
         if not npc:continue
@@ -503,6 +525,8 @@ def _family_presentation(deps: FamilyViewDependencies, game, result):
         row['can_marry'] = bool(is_free(npc) and npc.age>=16 and deps._family_is_kin(game,npc) and not npc.family_traits.get('spouse_id'))
         row['member_type'] = '本家' if deps._family_is_kin(game,npc) else '外姓门人'
         row['sect_name'] = game.sects[npc.faction_id].name if npc.faction_id in game.sects else None
+        row['war_assigned'] = npc.id in assigned
+        row['in_enemy_service'] = in_enemy_service(game, npc.id)
         row['in_party'] = any(m.get('id')==npc.id for m in game.player.party)
     powers = [s for s in game.sects.values() if not s.extinct and s.world==game.player.world]
     result['other_families'] = [{'id':s.id,'name':s.name,'total_power':deps._family_total_power(game,s),
@@ -551,6 +575,9 @@ class FamilySystemMixin:
     def _family_total_power(self, game, family):
         from .character.wiring import bind_family_society
         return _family_total_power(bind_family_society(self), game, family)
+
+    def _family_vassal_parties(self, game, other):
+        return _family_vassal_parties(game, other, elites=self._family_elites, total_power=self._family_total_power)
 
     def _family_elites(self, game, entity):
         from .character.wiring import bind_family_society

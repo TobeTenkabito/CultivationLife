@@ -6,6 +6,8 @@ from ...race_diplomacy import relations_for
 from ...npc_custody import is_free
 from ...system.intrigue.prison_state import is_imprisoned
 from copy import deepcopy
+from uuid import uuid4
+from ...system.sect_membership import clear_player_membership
 from ...system.combat.npc_lifecycle import initialize_native
 
 from ...system.semantic_events import emit
@@ -34,7 +36,8 @@ def create_faction(deps: FactionActionDependencies, game_id: str, name: str) -> 
         raise ValueError("你已有宗门归属，不能同时另立山门")
     if any(sect.name == clean_name and not sect.extinct for sect in game.sects.values()):
         raise ValueError("此宗门名号已经存在")
-    sect_id = f"player_sect_{game.id.replace('-', '')[:10]}"
+    # Former sects, founders, ledgers and treaties can all outlive the player's membership.
+    sect_id = f"player_sect_{uuid4().hex}"
     path = player.technique.path if player.technique else player.path
     sect = SectState(
         sect_id, clean_name, player.world, [],
@@ -105,6 +108,11 @@ def create_family(deps: FactionActionDependencies, game_id: str, name: str) -> d
     family_id = f"family_{game.id.replace('-', '')[:10]}"
     if game.family:
         # A rebuilt clan must not inherit the extinct clan's treasury, relations or NPC IDs.
+        # Also retain the old name for wars settled before names were recorded at signing.
+        from ...system.war.occupancy import participant_ids
+        for war in game.wars:
+            if game.family.id in participant_ids(war):
+                war.setdefault('power_names', {}).setdefault(game.family.id, game.family.name)
         generation = sum(row.event_id == 'SYS_FOUND_FAMILY' for row in game.history)
         family_id += f'_rebuilt_{generation}'
     family = SectState(
@@ -343,11 +351,7 @@ def leave_faction(deps: FactionActionDependencies, game_id: str) -> dict[str, An
         sect.founder_player_id = None
         sect.founded_by_npc = True
         sect.founder_npc_id = successor.id if successor else None
-    player.faction_id = None
-    player.allegiance_race = player.lineage_race or player.race
-    player.faction_join_age = None
-    player.faction_contribution = 0
-    player.faction_reward_preference = None
+    clear_player_membership(player)
     game.history.append(HistoryRecord(
         "SYS_PLAYER_LEAVE_FACTION",1,player.age,"退出宗门",old_id,"left",
         f"你退出{old_name}，与旧日同门的好感统一重置为中立，不会因退宗立即遭到寻仇。",

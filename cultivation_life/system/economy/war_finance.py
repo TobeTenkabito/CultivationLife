@@ -1,7 +1,9 @@
 """War reparations use existing faction cash and purchased goods."""
 from .ledger import account, balance, transfer_value
 from .organizations import register
-from .state import ensure_state, ensure_regional_market, reprice
+from .state import ensure_state, ensure_regional_market
+from .basket_trade import purchase
+from .market_power import record_trade
 from .local_market import quote
 from ...rules import add_item
 
@@ -26,6 +28,48 @@ def reparations(game, war, winner, loser, amount):
     return paid
 
 
+def _supply_plan(market, world, funds, stock):
+    """Choose each eligible item once, subject to cash and free depot slots."""
+    from ...content_registry import ITEM_CATALOG
+    from . import depot
+    slots = 3 if stock is None else min(3, 10000 - depot.occupied(stock))
+    plan = []
+    for item, row in market['commodities'].items():
+        if len(plan) >= slots:
+            break
+        if item not in ITEM_CATALOG or not {'pill', 'equipment', 'artifact', 'weapon'}.intersection(ITEM_CATALOG[item].tags):
+            continue
+        if stock is not None and 'item:' + item not in depot.catalog(world):
+            continue
+        if row['stock'] < 1:
+            continue
+        bill = quote(row, 'buy', 1)
+        if funds >= bill['total']:
+            plan.append((item, bill))
+            funds -= bill['total']
+    return plan
+
+
+def quoted_supplies(game, maps, world, receiver, funds):
+    """Quote a defeated player's payment to the winner's local depot, read-only."""
+    from . import depot
+    from ..faction_geography import faction_site
+    if not receiver or receiver.extinct or receiver.world != world or funds <= 0:
+        return 0
+    location = faction_site(receiver, persist=False)['id']
+    key = f'{world}:{location}'
+    market = game.economy_v2['markets'].get(key)
+    if not market or market['last_year'] < game.player.age or market.get('goods_policy') != 4:
+        # Lazy market settlement may change prices and balances. Never commit
+        # that preparation just because the player inspected an offer.
+        from copy import deepcopy
+        preview = deepcopy(game)
+        ensure_regional_market(preview, maps, world, location)
+        market = preview.economy_v2['markets'][key]
+    stock = depot.find(game, receiver) or {'stock': {}, 'requests': []}
+    return sum(bill['total'] for _, bill in _supply_plan(market, world, funds, stock))
+
+
 def supplies(game, maps, war, loser, receive, *, receiver=None):
     source = war_account(game, war['kind'], loser, war['world'])
     from . import depot
@@ -43,31 +87,18 @@ def supplies(game, maps, war, loser, receive, *, receiver=None):
     market = game.economy_v2['markets'][f'{war["world"]}:{location}']
     supplied = []
     from ...content_registry import ITEM_CATALOG
-    for item, row in market['commodities'].items():
-        if item not in ITEM_CATALOG or not {'pill', 'equipment', 'artifact', 'weapon'}.intersection(ITEM_CATALOG[item].tags):
+    for item, bill in _supply_plan(market, war['world'], balance(game, source), stock):
+        quantity, paid = purchase(game, market, source, item, 1, bill['total'], '战败方采购交付战争资材')
+        if not quantity:
             continue
-        if stock is not None:
-            if depot.occupied(stock) >= 10000:
-                break
-            if 'item:' + item not in depot.catalog(war['world']):
-                continue
-        if row['stock'] < 1:
-            continue
-        bill = quote(row, 'buy', 1)
-        if balance(game, source) < bill['total']:
-            continue
-        transfer_value(game, source, f'market:{market["id"]}', bill['total'], '战败方采购交付战争资材')
-        transfer_value(game, f'market:{market["id"]}', f'operator:{market["id"]}', bill['fee'], '和约资材采购手续费')
-        row['stock'] -= 1
-        reprice(game, market, row)
+        market['war_income'] = market.get('war_income', 0) + paid
+        record_trade(game, market, item, source, 'buy', quantity)
         if stock is None:
             add_item(game.player, item)
         else:
             key = 'item:' + item
             stock['stock'][key] = stock['stock'].get(key, 0) + 1
         supplied.append(ITEM_CATALOG[item].name)
-        if len(supplied) == 3:
-            break
     if stock is not None and supplied:
         depot.record(stock, game, '和约交付物资：' + '、'.join(supplied))
     return supplied

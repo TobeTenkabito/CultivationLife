@@ -128,10 +128,8 @@ def _check_sect_extinction(deps: FactionDependencies, game: GameState, sect: Sec
     sect.extinct = True
     summary = f"{sect.name}最后一盏 NPC 魂灯熄灭，传承断绝，宗门正式灭亡。"
     if game.player.faction_id == sect.id:
-        game.player.faction_id = None
-        game.player.faction_join_age = None
-        game.player.faction_contribution = 0
-        game.player.faction_reward_preference = None
+        from ...system.sect_membership import clear_player_membership
+        clear_player_membership(game.player)
     game.history.append(HistoryRecord(
         "SYS_SECT_EXTINCT",1,game.player.age,"宗门灭亡",sect.id,"extinct",summary,
         {"sect_id":sect.id,"extinct":True},["system","faction","extinction","world_news",f"world:{sect.world}"],
@@ -147,10 +145,8 @@ def _dissolve_player_sect(deps: FactionDependencies, game: GameState, sect: Sect
             npc.faction_id = None
             game.notable_npcs.setdefault(npc.id, npc)
     if game.player.faction_id == sect.id:
-        game.player.faction_id = None
-        game.player.faction_join_age = None
-        game.player.faction_contribution = 0
-        game.player.faction_reward_preference = None
+        from ...system.sect_membership import clear_player_membership
+        clear_player_membership(game.player)
     game.history.append(HistoryRecord(
         "SYS_PLAYER_SECT_DISSOLVED",1,game.player.age,"山门解散",sect.id,"dissolved",
         f"{sect.name}因{reason}解散，幸存门人各奔东西。",
@@ -754,9 +750,13 @@ def _set_diplomatic_relation(
     if status == "truce":
         relation["truce_until_unit"] = game.diplomacy_unit + int(RACE_SYSTEMS.get("diplomacy", {}).get("truce_units", 3))
     elif status == "vassal":
-        power = deps._race_power if kind == "race" else deps._sect_power
-        first_power, second_power = power(game, first), power(game, second)
-        relation["overlord"], relation["subject"] = ((first, second) if first_power >= second_power else (second, first))
+        if kind == "sect" and game.family and game.family.id in (first, second):
+            other = game.sects[second if first == game.family.id else first]
+            relation["overlord"], relation["subject"] = deps._family_vassal_parties(game, other)
+        else:
+            power = deps._race_power if kind == "race" else deps._sect_power
+            first_power, second_power = power(game, first), power(game, second)
+            relation["overlord"], relation["subject"] = ((first, second) if first_power >= second_power else (second, first))
 
 
 def _race_power(deps: FactionDependencies, game: GameState, race_id: str) -> float:

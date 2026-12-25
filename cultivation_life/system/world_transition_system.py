@@ -6,6 +6,7 @@ costs/trials. Direction describes geography, never permission or cleanup.
 from __future__ import annotations
 from ..relationship_records import RelationshipRecord, find_person
 from ..npc_custody import sync_offspring
+from .spatial_capabilities import site_key
 
 import copy
 from dataclasses import dataclass
@@ -185,7 +186,7 @@ def plan_world_transition(game, request, systems, maps):
         raise ValueError("跨界落点的境界要求高于你抵达后的修为")
     return WorldTransitionPlan(player.world, request.destination, direction, mode, request.route_id,
                                request.reason, location, current, target, action, copy.deepcopy(player.sealed_cultivation),
-                               player.location_id, source_instance, request.instance_id)
+                               site_key(game), source_instance, request.instance_id)
 
 
 def apply_world_transition(game, plan, ports, *, entourage=None):
@@ -199,7 +200,7 @@ def apply_world_transition(game, plan, ports, *, entourage=None):
     if (player.world != plan.source or (player.realm_index, player.layer) != plan.source_rank
             or player.sealed_cultivation != plan.seal_snapshot
             or plan.source_instance != (game.spatial_state.get('current') if player.world in {'rift', 'lost'} else None)
-            or plan.source_location is not None and player.location_id != plan.source_location):
+            or plan.source_location is not None and site_key(game) != plan.source_location):
         raise ValueError("跨界计划已失效，请重新规划")
     from ..regional_context import synchronize
     synchronize(game, [plan.source, plan.destination], entering=True)
@@ -279,7 +280,9 @@ def apply_world_transition(game, plan, ports, *, entourage=None):
         player.awaiting_major_breakthrough = False
         player.awaiting_minor_breakthrough = False
         player.awaiting_spirit_realm_crossing = False
-        player.active_breakthrough_aids = []
+        # A rift (including immediate expulsion on landing) is not an attempt.
+        if plan.mode not in {TransitionMode.RIFT, TransitionMode.EXPULSION}:
+            player.active_breakthrough_aids = []
         player.hp, player.mp = max_hp(player) * hp, max_mp(player) * mp
     if plan.destination == 'celestial' and not player.immortal_power_converted:
         player.mp = min(player.mp, max_mp(player) * player.immortal_conversion_stage / 5)

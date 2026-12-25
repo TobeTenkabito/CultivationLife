@@ -211,7 +211,11 @@ def test_family_diplomacy_war_uses_family_roster(engine):
     g=engine.store.load(g.id);war=g.wars[-1]
     assert war['attacker_id']==g.family.id and war['controller']=='player'
     assert engine._war_side_name(g,'sect',g.family.id)==g.family.name
-    assert any(n.id=='family_heir' for n in engine._war_side_members(g,'sect',g.family.id,'human'))
+    assert war['roster']['attacker'].count('family_heir') == 1
+    assert 'family_heir' not in war['roster']['defender']
+    assert war['roster_owner']['family_heir'] == g.family.id
+    # A deployed heir cannot be recruited again.
+    assert all(n.id != 'family_heir' for n in engine._war_side_members(g, 'sect', g.family.id, 'human'))
 
 def test_npc_families_are_in_family_directory_not_sect_directory(engine):
     g=family_game(engine);g.sects['npc_family']=SectState('npc_family','顾氏','human',[],kind='family')

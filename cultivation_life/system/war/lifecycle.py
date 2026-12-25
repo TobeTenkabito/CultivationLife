@@ -5,7 +5,8 @@ from ...content_registry import WORLD_SYSTEMS
 from ..doctrine.provider import battle_sources
 import random
 from . import logistics
-from .combat import finish_empty_field
+from .policy import retreat_award
+from .combat import finish_empty_field, record_fallen
 from ..combat.npc_battle import resolve_npc_engagement
 from .dependencies import WarLifecycleDependencies
 
@@ -140,7 +141,8 @@ def _advance_wars_unit(deps: WarLifecycleDependencies, game: GameState, rng: ran
         if voisinage_result is not None:
             for side,roster in voisinage_rosters.items():
                 for npc in roster:
-                    if npc.id in voisinage_result.killed:npc.death_reason='势力征伐中阵亡'
+                    if npc.id in voisinage_result.killed:
+                        record_fallen(deps, game, war, npc)
                     if npc.id in voisinage_result.escaped:
                         escaped=war.setdefault('escaped',{}).setdefault(side,[])
                         if npc.id not in escaped:escaped.append(npc.id)
@@ -214,7 +216,7 @@ def _finish_war_by_morale(deps: WarLifecycleDependencies, game: GameState, war: 
     war["status"] = "peace_ready"
     war["winner"] = winner
     war["loser"] = loser
-    decisive = max(20.0, abs(float(war.get("war_score", 0))))
+    decisive = retreat_award(war, loser)
     war["war_score"] = decisive if winner == "attacker" else -decisive
     deps._append_war_log(game, war, "士气崩溃", f"{deps._war_side_name(game, war['kind'], war[f'{loser}_id'])}阵营士气归零，战争胜负已定，等待签订和约。")
     if war.get("controller") == "player" and deps._player_war_side(game, war) == loser:

@@ -13,10 +13,24 @@ from .policy import system_war_allowed
 
 
 def _war_player_identity(deps: WarStateDependencies, game, war):
+    if war.get('status') == 'ended':
+        # Historical power summaries must not count the player for a new employer.
+        side = war.get('player_side')
+        return war.get(f'{side}_id') if side else None
     if war['kind'] == 'race':
         return deps._player_allegiance_race(game.player)
-    if game.family and not game.family.extinct and deps._participant_side(war, game.family.id):
-        return game.family.id
+    return sect_identity(game, war)
+
+
+def sect_identity(game, war):
+    family = game.family
+    if family and not family.extinct:
+        side = participant_side(war, family.id)
+        if side:
+            # A supporting clan must not displace the player's own principal.
+            if game.player.faction_id and game.player.faction_id == war.get(f'{side}_id'):
+                return game.player.faction_id
+            return family.id
     return game.player.faction_id
 
 
@@ -130,12 +144,38 @@ def _coalition_ids(deps: WarStateDependencies, war: dict[str, Any], side: str) -
 
 
 def _participant_side(deps: WarStateDependencies, war: dict[str, Any], power_id: str | None) -> str | None:
+    return participant_side(war, power_id)
+
+
+def participant_side(war, power_id):
     if not power_id:
         return None
     for side in ("attacker", "defender"):
-        if power_id in deps._coalition_ids(war, side):
+        if power_id == war.get(f'{side}_id') or any(
+                row['id'] == power_id for row in war.get('coalitions', {}).get(side, ())):
             return side
     return None
+
+
+def in_enemy_service(game, npc_id):
+    """Check the entire opposing roster, including reserves, before a new invitation."""
+    for war in game.wars:
+        if (war.get('status') not in {'active', 'peace_ready'} or war.get('kind') != 'sect'
+                or war.get('world') != game.player.world or npc_id not in war.get('roster_owner', {})):
+            continue
+        side = participant_side(war, sect_identity(game, war))
+        if not side:
+            from ..intrigue.guests import defending_guest
+            if defending_guest(game, war):
+                side = 'defender'
+        if side and npc_id in war['roster']['defender' if side == 'attacker' else 'attacker']:
+            return True
+    return False
+
+
+def require_party_eligibility(game, npc_id):
+    if in_enemy_service(game, npc_id):
+        raise ValueError('此人正在敌方参战，战争结束前无法邀请同行')
 
 
 def _power_exists_in_world(deps: WarStateDependencies, game: GameState, kind: str, power_id: str, world: str) -> bool:
@@ -157,20 +197,9 @@ def _war_npc(deps: WarStateDependencies, game: GameState, npc_id: str) -> SectNp
 
 def _available_warriors(deps: WarStateDependencies, game: GameState, war: dict[str, Any], side: str, power_id: str = "") -> list[SectNpc]:
     deps._ensure_war_shape(game, war)
-    if war.get('strategic_war_id') or war.get('outpost_id'):
-        from .requirements import deployed_people
-        return [npc for npc in deployed_people(game, war, side, arrived_only=True)
-                if not power_id or war['roster_owner'].get(npc.id) == power_id]
-    escaped = set(war.get("escaped", {}).get(side, [])) | set(war.get("voisinage_suppressed", []))
-    from .requirements import deployed_ids
-    from ...npc_custody import is_free
-    from ...person_assignments import research_assignment
-    source_world=war.get('logistics',{}).get('sides',{}).get(side,{}).get('world',war['world'])
-    return [npc for npc_id in deployed_ids(war,side)
-            if npc_id not in escaped and (not power_id or war["roster_owner"].get(npc_id) == power_id)
-            and (npc := deps._war_npc(game, npc_id)) and is_free(npc) and npc.world==source_world
-            and not research_assignment(game,npc.id, exclude_war=war["id"])
-            and not deps._intrigue_is_imprisoned(game, npc.id)]
+    from .requirements import deployed_people
+    return [npc for npc in deployed_people(game, war, side, arrived_only=True)
+            if not power_id or war['roster_owner'].get(npc.id) == power_id]
 
 
 def _ensure_wars(deps: WarStateDependencies, game: GameState) -> bool:

@@ -100,7 +100,7 @@ def test_spatial_year_defers_original_world_prison_until_catchup(api):
     game = engine._load(game.id)
     occupy(engine, game, 'secluded')
     before = engine._load(game.id)
-    act(game.id, 'spatial-action', action='explore')
+    act(game.id, 'spatial-action', action='explore', site_revision=engine.get_game(game.id)['spatial']['site_revision'])
     saved = engine._load(game.id)
     assert saved.player.age==before.player.age+1
     # The isolated player has no live task depending on this original prison.

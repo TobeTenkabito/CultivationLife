@@ -87,6 +87,7 @@ def bind_world_relationships(engine: GameEngine, *, bloodline_content_available:
 
 def bind_world_factions(engine: GameEngine) -> FactionDependencies:
     return FactionDependencies(
+        _family_vassal_parties=lambda game, other: engine._family_vassal_parties(game, other),
         _actual_player_realm=lambda *args, **kwargs: engine._actual_player_realm(*args, **kwargs),
         _add_opportunity=lambda *args, **kwargs: engine._add_opportunity(*args, **kwargs),
         _advance_diplomacy_unit=lambda *args, **kwargs: engine._advance_diplomacy_unit(*args, **kwargs),

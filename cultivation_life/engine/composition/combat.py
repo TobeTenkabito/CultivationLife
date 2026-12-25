@@ -52,6 +52,7 @@ def bind_combat_runtime(engine: GameEngine) -> CombatDependencies:
         _natal_artifact_combat_effects=lambda *args, **kwargs: engine._natal_artifact_combat_effects(*args, **kwargs),
         _npc_formation_power_multiplier=lambda *args, **kwargs: engine._npc_formation_power_multiplier(*args, **kwargs),
         _npc_formation_profile=lambda *args, **kwargs: engine._npc_formation_profile(*args, **kwargs),
+        _player_war_side=lambda *args, **kwargs: engine._player_war_side(*args, **kwargs),
         _participant_side=lambda *args, **kwargs: engine._participant_side(*args, **kwargs),
         _player_allegiance_race=lambda *args, **kwargs: engine._player_allegiance_race(*args, **kwargs),
         _player_combat_units=lambda *args, **kwargs: engine._player_combat_units(*args, **kwargs),

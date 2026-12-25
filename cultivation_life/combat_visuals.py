@@ -44,21 +44,30 @@ DEMONIC_ALTERNATES = {
     'female': ('silver-thread', 'jade-rings', 'rain-umbrella'),
 }
 
+COMPANION_ART = {'male': 'duelist-companion-pine', 'female': 'duelist-companion-apricot'}
+HUMANOID_ART = ('mechanical-puppet', 'mechanical-bastion', 'mechanical-crane')
+CORPSE_ART = {'male': ('corpse-male', 'corpse-marshal'), 'female': ('corpse-female', 'corpse-lotus')}
+
+
+def _ordered_art(choices, identity):
+    """Stable first choice for a lone unit. The shared selector resolves duplicates."""
+    offset = int.from_bytes(sha256(identity.encode()).digest()[:2], 'big') % len(choices)
+    return choices[offset:] + choices[:offset]
+
 
 def _human_assets(path, gender, identity, *, companion=False, adult=True):
     faction = 'demonic' if path == 'demonic' else 'dao'
-    seed = sha256(identity.encode()).digest()
     if adult:
         designs = DUELISTS.get((path, gender), DUELISTS[faction, gender])
-        offset = int.from_bytes(seed[:2], 'big') % len(designs)
-        pool = ['duelist-' + key for key in designs[offset:] + designs[:offset]]
+        pool = ['duelist-' + key for key in _ordered_art(designs, identity)]
         if path == 'demonic':
             pool.extend('duelist-demonic-' + key for key in DEMONIC_ALTERNATES[gender])
         elif len(designs) < 4:
             pool.extend('duelist-' + key for key in DUELISTS['dao', gender] if key not in designs)
+        if companion and path == 'dao':
+            pool.insert(0, COMPANION_ART[gender])
         return pool
-    first = int.from_bytes(seed[:2], 'big') % 3
-    pool = [f"{faction}-{(first + i) % 3 + 1}-{'m' if gender == 'male' else 'f'}" for i in range(3)]
+    pool = [f"{faction}-{i}-{'m' if gender == 'male' else 'f'}" for i in _ordered_art((1, 2, 3), identity)]
     if faction == 'dao':
         if companion:
             pool.insert(0, f'companion-{gender}')
@@ -106,11 +115,12 @@ def _team_visuals(game, target, hero, player_units=None):
                     gender = None
             elif kind == 'mechanical':
                 from .puppet_content import FORMS
-                form=facts.get('form','humanoid')
-                pool = ['mechanical-'+form if form in FORMS and form!='humanoid' else 'mechanical-puppet']
+                form = facts.get('form', 'humanoid')
+                pool = ([f'mechanical-{form}'] if form in FORMS and form != 'humanoid'
+                        else _ordered_art(HUMANOID_ART, key))
                 gender = None
             elif kind == 'corpse':
-                pool = [f'corpse-{gender}']
+                pool = _ordered_art(CORPSE_ART[gender], source_id)
             elif kind == 'beast':
                 pool = [beast_asset(str(row.get('name', target.get('target_name', '妖兽'))))]
                 gender = None

@@ -2,13 +2,13 @@
 
 《浮生问道》是一款在本地运行的修仙人生模拟游戏。你可以从凡人起步，也可以选用快速开局。闭关、游历、拜师或经营宗门都要花费时间。你出关时，昔日同门或许已经远行、突破或寿尽。
 
-**当前本体版本：v3.20.2**，以 [version.py](cultivation_life/version.py) 为准。当前更新见[3.20.2发行说明](docs/release-3202.md)及[更新日志](CHANGELOG.md)，历史发行与安装包见[GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)。
+**当前本体版本：v3.21.0**，以 [version.py](cultivation_life/version.py) 为准。当前更新见[3.21.0发行说明](docs/release-3210.md)及[更新日志](CHANGELOG.md)，历史发行与安装包见[GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)。
 
 存档结构 **13**，支持 **13 → 13**。使用结构 1–12 的旧存档请保留原文件，在本版新建角色。游戏提供松风笺和月下青岚两种像素主题、十一界地图及十二个官方 DLC。
 
 **查玩法**　打开“设置 → 新手百科与修行指南”。输入“同行战力”可查修为与情报，输入“遗宝的共鸣”可查赠装规则。第一次游玩可从“新手教程”开始练习。
 
-3.20.2 修复了单人亲征误判、旧窗口误出战、和约胜败记录和战败文案。可在游戏百科中查询“军需与战争成本”，或查阅[战争与和谈规则](docs/strategic-war-negotiation.md)。
+3.21.0 更新了傀儡、炼尸与队友的战斗立绘，修复空间裂缝出口重开和旧页面重复操作问题，完善战区遭遇、军需与和约结算。详见[战斗回放](docs/combat-replay.md)、[空间裂缝](docs/spatial-talismans.md)和[战争与军需](docs/war-logistics.md)。
 
 开发入口：[项目架构与边界](docs/project-diagnosis.md)、[引擎说明](cultivation_life/engine/README.md)、[Debug开发规范](docs/debug-development.md)。
 
@@ -16,7 +16,7 @@
 
 ### Android 12
 
-当前安卓版本为 3.20.2-android.117，仅携带新版浅暗两种配色与十二个 DLC，可离线运行。支持 64 位 ARM 手机及 x86_64 模拟器；设备验收范围为 Android 12 模拟器。支持离线存档码导入、导出与分段复制，可在支持相同存档结构的 Windows 与 Android 版本间互通。发行包和验收清单统一发布于 [GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)，`dist/`不保留安装包。使用与构建说明见 [安卓说明](android/README.md)。
+当前安卓版本为 3.21.0-android.118，仅携带新版浅暗两种配色与十二个 DLC，可离线运行。支持 64 位 ARM 手机及 x86_64 模拟器；设备验收范围为 Android 12 模拟器。支持离线存档码导入、导出与分段复制，可在支持相同存档结构的 Windows 与 Android 版本间互通。发行包和验收清单统一发布于 [GitHub Releases](https://github.com/TobeTenkabito/CultivationLife/releases)，`dist/`不保留安装包。使用与构建说明见 [安卓说明](android/README.md)。
 
 ### Windows 启动器
 

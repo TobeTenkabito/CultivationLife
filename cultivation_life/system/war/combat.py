@@ -12,6 +12,21 @@ from ..combat.npc_battle import resolve_npc_engagement
 from .dependencies import WarCombatDependencies
 
 
+def check_fallen_sect(deps, game, war, npc):
+    for identity in dict.fromkeys((war.get('roster_owner', {}).get(npc.id), npc.faction_id)):
+        sect = game.sects.get(identity)
+        if sect and sect.kind == 'sect':
+            deps._check_sect_extinction(game, sect)
+
+
+def record_fallen(deps, game, war, npc):
+    from ...npc_custody import kill_person
+    if kill_person(game, npc.id, "势力征伐中阵亡") is not npc:
+        raise ValueError("参战人物已变化，请重新核对战局")
+    war.setdefault('roster_deaths', {})[npc.id] = 'battle'
+    check_fallen_sect(deps, game, war, npc)
+
+
 def _resolve_abstract_defeat(deps: WarCombatDependencies, game: GameState, war: dict[str, Any], loser: str, rng: random.Random) -> str:
     candidates = deps._available_warriors(game, war, loser)
     if not candidates or rng.random() >= float(deps._war_rules().get("ai_casualty_roll_chance", 0.34)):
@@ -21,8 +36,7 @@ def _resolve_abstract_defeat(deps: WarCombatDependencies, game: GameState, war: 
     death_chance, escape_chance = deps._war_defeat_probabilities(target.realm_index)
     roll = rng.random()
     if roll < death_chance:
-        target.alive = False
-        target.death_reason = "势力征伐中阵亡"
+        record_fallen(deps, game, war, target)
         return f"{target.name}在溃阵中陨落。"
     winner_side = "defender" if loser == "attacker" else "attacker"
     victors = deps._available_warriors(game, war, winner_side)
@@ -132,7 +146,8 @@ def _resolve_field_attack(
                 escaped=war.setdefault('escaped',{}).setdefault(side,[])
                 if npc.id not in escaped:escaped.append(npc.id)
         for npc in (striker,target):
-            if npc.id in voisinage_result.killed:npc.death_reason='势力征伐中阵亡'
+            if npc.id in voisinage_result.killed:
+                record_fallen(deps, game, war, npc)
         war["last_voisinage_engagement"] = list(voisinage_result.rounds)
         war["voisinage_suppressed"] = list(dict.fromkeys([*war.get("voisinage_suppressed", []), *voisinage_result.suppressed]))
         if voisinage_result.outcome == "stalemate":
@@ -149,8 +164,7 @@ def _resolve_field_attack(
     threshold = max(1.25, REALMS[target.realm_index].kill_threshold * (0.50 + highness * 0.20))
     kill_chance = min(0.90, 0.64 + (ratio - threshold) * 0.15) * (1 - highness * 0.58)
     if ratio >= threshold and rng.random() < kill_chance:
-        target.alive = False
-        target.death_reason = "势力征伐中阵亡"
+        record_fallen(deps, game, war, target)
         deps._shift_war_morale(war, defending, 19.0, 5.0, attacker_kill=True)
         return f"{striker.name}击杀{target.name}；战场杀机令击杀门槛显著降低。"
     if ratio >= 1.35 and rng.random() < max(0.28, 0.68 - highness * 0.34):
@@ -218,6 +232,7 @@ def _resolve_personal_round(
     } for npc in opponents]
     target = {
         "war_id": war["id"],
+        "exclude_allied_ids": list(war["roster"][enemy]),
         "target_name": f"{deps._war_side_name(game, war['kind'], war[f'{enemy}_id'])}会战队",
         "player_defending": side == "defender",
         "war_supply_player": logistics.factor(war, side), "war_supply_enemy": logistics.factor(war, enemy),
@@ -239,6 +254,9 @@ def _resolve_personal_round(
                            if r['id'] in own and r['id'] not in war.get('withdrawn_orgs', ())), None)
         _record_contact(war, [*candidates, *deps._available_warriors(game, war, side)], player_org)
     result, combat_text = deps._combat(game, target, False, rng)
+    for npc in opponents:
+        if not npc.alive:
+            record_fallen(deps, game, war, npc)
     won = result == "victory"
     if won:
         deps._shift_war_morale(war, enemy, 12.0, 3.0)
@@ -305,6 +323,7 @@ def _resolve_war_vanguard(deps: WarCombatDependencies, game: GameState, pending:
     } for npc in opponents]
     result, combat_text = deps._combat(game, {
         "war_id": war["id"],
+        "exclude_allied_ids": list(war["roster"][enemy]),
         "target_name": enemy_name, "target_power": required,
         "player_defending": side == "defender",
         "war_supply_player": logistics.factor(war, side), "war_supply_enemy": logistics.factor(war, enemy),
@@ -313,6 +332,9 @@ def _resolve_war_vanguard(deps: WarCombatDependencies, game: GameState, pending:
         "combat_type": "cultivator", "members": members, "action": "repel",
         "enemy_objective": "repel", "max_rounds": 5,
     }, False, rng)
+    for npc in opponents:
+        if not npc.alive:
+            record_fallen(deps, game, war, npc)
     won = result == "victory"
     if won:
         war["morale"][side] = min(150.0, float(war["morale"][side]) + 30.0)

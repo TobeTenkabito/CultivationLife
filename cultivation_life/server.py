@@ -731,12 +731,14 @@ class Handler(BaseHTTPRequestHandler):
             elif operation == "war-action":
                 result = ENGINE.war_action(
                     game_id, payload.get("war_id", ""), payload.get("action", ""),
+                    expected_revision=payload.get("expected_revision") or "",
                     expected_battles=payload.get("expected_battles"),
                     ally_id=payload.get("ally_id", ""), offer_revision=payload.get("offer_revision", 0),
                 )
             elif operation == "war-peace":
                 result = ENGINE.war_peace(
                     game_id, payload.get("war_id", ""), payload.get("term", "white_peace"),
+                    expected_revision=payload.get("expected_revision") or "",
                     target_id=payload.get("target_id", ""),
                     target_power_id=payload.get("target_power_id", ""),
                     third_party_id=payload.get("third_party_id", ""),

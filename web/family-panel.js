@@ -10,14 +10,15 @@
       const items=(family.equipment_options || []).map(i=>`<option value="${esc(i.id)}">${esc(i.name)} ×${i.quantity} · +${num(i.power)}战力</option>`).join('');
       if(techniques)acts.push(`<label>传授功法<select data-family-technique>${techniques}</select>${button('传授','teach',id)}</label>`);
       if(items)acts.push(`<label>赠与装备<select data-family-item>${items}</select>${button('赠与','gift_equipment',id)}</label>`);
-      acts.push(button(row.in_party?'已在队伍':'邀请同行','invite',id,row.in_party));
+      acts.push(button(row.in_party?'已在队伍':row.in_enemy_service?'敌方参战中':'邀请同行',
+        'invite',id,row.in_party || row.in_enemy_service));
       acts.push(button(`灌顶 · ${num(infusion.cost)}机缘`,'infuse',id,!infusion.allowed));
     }
     if(registered && family.can_manage && row.alive) {
       if(row.can_marry)acts.push(button('安排外聘婚配','marry',id));
       const sects=(family.diplomacy || []).filter(s=>s.kind!=='family' && ['alliance','vassal'].includes(s.status));
       if(!row.imprisoned && !row.sect_name && row.age>=16 && sects.length)acts.push(`<label>安排入宗<select data-family-sect>${sects.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>${button('入宗','send_sect',id)}</label>`);
-      if(family.intrigue_enabled && !row.imprisoned)acts.push(button('移出族籍','expel',id));
+      if(family.intrigue_enabled && !row.imprisoned)acts.push(button(row.war_assigned?'参战中，暂不可移出族籍':'移出族籍','expel',id,row.war_assigned));
     }
     return `<article class="family-row family-member ${row.alive===false?'fallen':''}" data-family-member="${esc(row.id)}">
       <div class="family-member-heading"><b>${esc(row.name)}${registered?' · '+esc(row.member_type):''}</b><strong>${esc(row.realm_name)}</strong></div>

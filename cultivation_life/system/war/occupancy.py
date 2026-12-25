@@ -1,10 +1,14 @@
 """Whole-organization campaign occupancy, shared by every military entry."""
 
 
-def require_ordinary_entry(store, game_id, war_id):
+def require_ordinary_entry(store, game_id, war_id, expected_revision):
     # Reject a frontier command before ordinary load preparation can adopt
     # markets or rewrite unrelated state in an otherwise rejected request.
     game = store.load(game_id)
+    # HTTP and debug callers must supply the revision from the rendered page.
+    # Direct engine commands without a page operate on the current save.
+    if expected_revision is not None and (not expected_revision or expected_revision != game.updated_at):
+        raise ValueError('战局已变化，本次指令未执行，请核对最新战况后重新下令')
     war = next((w for w in game.wars if w.get('id') == war_id), {})
     if war.get('outpost_id'):
         raise ValueError('驻地战役须通过诸天开拓原军令入口办理')
@@ -22,6 +26,11 @@ def assigned_people(game):
     # Guests and members in the world registry need not be in org.npcs.
     return {identity for war in game.wars if war.get('status') in {'active', 'peace_ready', 'withdrawing'}
             for roster in war.get('roster', {}).values() for identity in roster}
+
+
+def require_releasable(game, identity):
+    if identity in assigned_people(game):
+        raise ValueError('该成员仍在参战名册中，战事结束并撤回后方可除名')
 
 
 def organization(game, identity):

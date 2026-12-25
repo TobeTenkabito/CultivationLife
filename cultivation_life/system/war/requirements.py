@@ -8,6 +8,7 @@ from ..economy.basket_rules import REALM_WEIGHTS, purpose_candidates
 from ..intrigue.prison_state import is_imprisoned
 from ...relationship_records import find_person
 from ...spatial_people import instance_of
+from .occupancy import organization
 
 SHARES = dict(medical=.04, material=.064, energy=.03)
 
@@ -16,6 +17,27 @@ def deployed_ids(war,side):
     roster=war.get('roster',{}).get(side,())
     ratio=war.get('deployment',{}).get(side,1.)
     return roster[:max(1,math.ceil(len(roster)*ratio))]
+
+
+def _serves_owner(game, war, side, npc):
+    """A roster ID alone cannot establish membership after a registry collision."""
+    if war.get('kind') != 'sect' or war.get('strategic_war_id'):
+        return True
+    entity = organization(game, war.get('roster_owner', {}).get(npc.id))
+    if not entity:
+        return False
+    member = next((n for n in entity.npcs if n.id == npc.id), None)
+    if member is not None:
+        return member is npc
+    if npc.faction_id == entity.id:
+        return True  # The person can live in the world registry or a family.
+    if side != 'defender':
+        return False
+    if war.get('outpost_id'):
+        return npc.id in war.get('defensive_guests', ())
+    factions = game.intrigue_state.get('factions', {})
+    return any(guest.get('npc_id') == npc.id for kind in {entity.kind, war['kind']}
+               for guest in factions.get(f'{kind}:{entity.id}', {}).get('guests', ()))
 
 
 def deployed_people(game, war, side, *, arrived_only=False):
@@ -36,12 +58,8 @@ def deployed_people(game, war, side, *, arrived_only=False):
         if (not npc or not is_free(npc) or npc.world != source_world or instance_of(game, identity)
                 or research_assignment(game, identity, exclude_war=war.get('id')) or is_imprisoned(game, identity)):
             continue
-        if war.get('outpost_id'):
-            from .occupancy import organization
-            entity = organization(game, war['roster_owner'].get(identity))
-            if not entity or not (npc.faction_id == entity.id or any(n.id == npc.id for n in entity.npcs)
-                                  or side == 'defender' and identity in war.get('defensive_guests', [])):
-                continue
+        if not _serves_owner(game, war, side, npc):
+            continue
         if managed:
             journey = journeys.get(identity, {})
             if journey.get('phase') not in ({'stationed'} if arrived_only else {'outbound', 'stationed'}):

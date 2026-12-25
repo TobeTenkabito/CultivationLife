@@ -28,6 +28,12 @@ def fixture(engine, case, *, terrain='开阔', conditions=None, enemy_scale=1):
     own = []
     if case == 'corpses':
         own = [('corpse', 'male'), ('corpse', 'female')]
+    elif case == 'corpse-pairs':
+        own = [('corpse', 'male'), ('corpse', 'female')] * 2
+    elif case == 'puppet-forms':
+        from cultivation_life.puppet_content import FORMS
+        forms = [*FORMS, 'humanoid', 'humanoid']
+        own = [('mechanical', None)] * len(forms)
     elif case == 'mechanical-living':
         own = [('mechanical', None), ('living', 'female')]
     elif case in ('companions-beasts', 'demonic-duplicates', 'three-one'):
@@ -35,6 +41,8 @@ def fixture(engine, case, *, terrain='开阔', conditions=None, enemy_scale=1):
         for i, npc in enumerate(people):
             npc.gender = 'male' if case == 'demonic-duplicates' else ('male', 'female')[i]
             npc.path = 'demonic' if case == 'demonic-duplicates' else 'dao'
+            if case == 'companions-beasts':
+                npc.age, npc.race = 30, 'human'
             npc.world = game.player.world
             game.player.party.append(dict(id=npc.id))
     elif case == 'display-cap':
@@ -46,6 +54,8 @@ def fixture(engine, case, *, terrain='开阔', conditions=None, enemy_scale=1):
         game.player.puppets.append(dict(id=f'support-{i}', name=f'随行{i+1}', type=kind, gender=sex,
             combat_power=power*.23, realm_index=game.player.realm_index, alive=True,
             durability=100, corpse_integrity=100, control=100, path='dao'))
+        if case == 'puppet-forms':
+            game.player.puppets[-1]['form'] = forms[i]
         if kind=='clone':game.player.puppets[-1].update(layer=game.player.layer,age=30,race='human',
             operating_energy=100,energy_source_id=f'npc_training_puppet_energy_rank_{game.player.realm_index}')
     total = sum(row.power * row.integrity for row in engine._player_combat_units(game))
@@ -90,7 +100,8 @@ def main():
                     page.goto(f'http://127.0.0.1:{http.server_port}')
                     page.wait_for_function('!!window.CombatReplay && !!configData')
                     page.evaluate('GameThemes.ready')
-                    for case in ('corpses', 'mechanical-living', 'companions-beasts', 'demonic-duplicates', 'display-cap', 'one-three', 'three-one','crowd-clones','crowd-overflow'):
+                    for case in ('corpses', 'mechanical-living', 'companions-beasts', 'puppet-forms', 'corpse-pairs',
+                                 'demonic-duplicates', 'display-cap', 'one-three', 'three-one','crowd-clones','crowd-overflow'):
                         if case.startswith('crowd-'):set_theme(page,'dark' if case=='crowd-overflow' else 'light')
                         identity = fixture(engine, case)
                         page.evaluate('id=>loadGame(id)', identity)
@@ -98,7 +109,13 @@ def main():
                         page.wait_for_function('CombatReplay.diagnostics().active && !document.querySelector("[data-combat-replay]").disabled')
                         before = engine.store._path(identity).read_bytes()
                         state = page.evaluate('CombatReplay.diagnostics()')
-                        assert len(state['participants']) == (24 if case.startswith('crowd-') else 9 if case=='display-cap' else 4 if case in ('one-three', 'three-one') else 6)
+                        counts = {'puppet-forms': 14, 'corpse-pairs': 8, 'display-cap': 9, 'one-three': 4, 'three-one': 4}
+                        assert len(state['participants']) == (24 if case.startswith('crowd-') else counts.get(case, 6))
+                        if case in ('puppet-forms', 'corpse-pairs', 'companions-beasts'):
+                            art = page.evaluate('game.last_combat_report.visual.teams.hero.slice(1).map(m=>m.asset)')
+                            assert len(set(art)) == len(art)
+                            if case == 'companions-beasts':
+                                assert set(art) == {'duelist-companion-pine', 'duelist-companion-apricot'}
                         assert state['cache'] <= 128 and state['decodedBytes'] < 96*1024*1024
                         assert page.evaluate('''async()=>{
                           const {A}=await CombatReplay.loadCatalog(game.last_combat_report.visual);const r=game.last_combat_report;

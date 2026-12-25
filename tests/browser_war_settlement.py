@@ -14,6 +14,7 @@ from cultivation_life import server
 from cultivation_life.engine import GameEngine
 from cultivation_life.content_registry import WORLD_SYSTEMS
 from cultivation_life.system.war import logistics
+from cultivation_life.system.territory import state as territory
 from cultivation_life.system.economy.ledger import transfer_value, balance
 from scripts.browser_navigation import navigation_locator, click_control
 from test_war_settlement_regressions import setup_war
@@ -275,10 +276,162 @@ def check(e, http, p):
     assert e._find_npc(saved, enemy).alive
     assert [n.id for n in candidates if not e._find_npc(saved, n.id).alive] == [selected.id]
     print('指挥权交接、过期先锋重选与让步点名通过', flush=True)
+    def funded():
+        g, w = setup_war(e)
+        for side in ('attacker', 'defender'):
+            transfer_value(g, 'background:human', logistics.wallet(w, side), 100000, '前线军费')
+        return g, w
+
+    def reject_old(old, label, endpoint='war-action'):
+        before = e.store._path(g.id).read_bytes()
+        revision = old.evaluate('game.updated_at')
+        assert revision != page.evaluate('game.updated_at')
+        with old.expect_response(lambda r: r.url.endswith('/' + endpoint)) as response:
+            click_control(old.locator('#war-list').get_by_role('button', name=label, exact=True))
+        assert response.value.request.post_data_json['expected_revision'] == revision
+        assert response.value.status == 400 and '战局已变化' in response.value.json()['error']
+        old.wait_for_function('v=>!busy && !document.body.classList.contains("busy") && game.updated_at===v',
+                              arg=page.evaluate('game.updated_at'))
+        assert e.store._path(g.id).read_bytes() == before
+        print('过期指令已拦截并刷新', label, flush=True)
+
+    g, w = funded()
+    w.update(battles=2, war_score=45., preliminary_resolved=True)
+    w['morale']['defender'] = 1.
+    w['logistics']['round'] = 2
+    for who in ('tianjian', 'wanmo'):
+        transfer_value(g, 'background:human', 'organization:sect:' + who, 100000, '战前府库')
+    show(g)
+    old = other_window(g.id)
+    old.locator('.war-peace-form select').first.select_option('stones')
+    assert submit('命主力会战（本人不参战）') == 200
+    assert e.store.load(g.id).wars[0]['winner'] == 'attacker'
+    reject_old(old, '出卖本方利益求和', 'war-peace')
+    assert old.evaluate('game.war_system.wars[0].winner') == 'attacker'
+    old.close()
+
+    g, w = funded()
+    show(g)
+    old = other_window(g.id)
+    assert submit('先锋出阵') == 200
+    choose(page, '率队出阵', 200)
+    assert page.evaluate('game.war_system.wars[0].preliminary_resolved')
+    assert page.evaluate('game.war_system.wars[0].battles') == 0
+    reject_old(old, '跳过先锋，命主力会战')
+    old.close()
+
+    g, w = funded()
+    show(g)
+    old = other_window(g.id)
+    stale_scout = other_window(g.id)
+    assert submit('侦察敌情') == 200
+    assert submit('跳过先锋，命主力会战') == 200
+    reject_old(old, '主动撤退')
+    reject_old(stale_scout, '侦察敌情')
+    assert stale_scout.locator('[data-war-strategy=scout]').is_enabled()
+    old.close()
+    stale_scout.close()
+
+    g, w = funded()
+    show(g)
+    assert submit('半数动员') == 200
+    for strategy, label in [('scout', '侦察敌情'), ('forage', '因粮于敌')]:
+        old = other_window(g.id)
+        assert submit('全员动员') == 200
+        selector = f'[data-war-strategy={strategy}] + small'
+        assert old.locator(selector).inner_text() != page.locator(selector).inner_text()
+        reject_old(old, label)
+        assert old.locator(selector).inner_text() == page.locator(selector).inner_text()
+        old.close()
+        assert submit('半数动员') == 200
+
+    g, w = funded()
+    w['escaped']['attacker'] = list(w['roster']['attacker'])
+    show(g)
+    for action in ('scout', 'forage'):
+        assert page.locator(f'[data-war-strategy={action}]').is_disabled()
+    assert page.locator('[data-war-strategy=deploy_half]').is_enabled()
+
+    g, w = setup_war(e)
+    transfer_value(g, 'background:human', logistics.wallet(w, 'attacker'), 500, '前线军费')
+    show(g)
+    assert submit('因粮于敌') == 200
+    assert '空手而归' in page.locator('#war-list').inner_text()
+    assert page.locator('[data-war-strategy=resupply]').is_disabled()
+    assert '补给机会保留' in page.locator('#war-list').inner_text()
+    assert submit('主动撤退') == 200
+    assert '预计实付 0' in page.locator('.war-peace-offer').inner_text()
+    assert submit('接受战败和约') == 200
+    assert '实付 0' in e.store.load(g.id).wars[0]['logs'][-1]['text']
+    print('无兵禁用、空补给、零缴获及零赔付通过', flush=True)
+    form = page.locator('.war-peace-form')
+    accounts = ['organization:sect:' + power for power in ('tianjian', 'wanmo', 'puti')]
+    for label, expected in [('出卖本方利益求和', [90000, 100000, 110000]),
+                            ('以战果提出条件', [110000, 100000, 90000])]:
+        g, w = setup_war(e)
+        e._add_war_participant(g, w, 'defender', 'puti', 'wanmo')
+        w.update(battles=2, war_score=80., preliminary_resolved=True)
+        for account in accounts:
+            transfer_value(g, 'background:human', account, 100000, '战前府库')
+        show(g)
+        form.locator('select').first.select_option('stones')
+        form.locator('.conditional-power').select_option('puti')
+        assert submit(label, 'war-peace') == 200
+        saved = e.store.load(g.id)
+        assert [balance(saved, key) for key in accounts] == expected
+    print('对敌方盟友让步和索赔的收付方向通过', flush=True)
+
+    for amount, payable in [(90, 28), (3500, 3500)]:
+        g, w = setup_war(e)
+        w.update(battles=2, war_score=-45. if amount == 90 else -50., preliminary_resolved=True)
+        if amount == 90:
+            w['escaped']['attacker'] = list(w['roster']['attacker'])
+        transfer_value(g, 'background:human', accounts[0], amount, '战败方府库')
+        show(g)
+        assert submit('主动撤退') == 200
+        assert f'预计实付 {payable}）' in page.locator('.war-peace-offer').inner_text()
+        before = e.store.load(g.id)
+        assert balance(before, accounts[0]) == amount
+        first = before.wars[0]['peace_offer']['demands'][0]
+        assert submit('接受战败和约') == 200
+        saved = e.store.load(g.id)
+        assert [balance(saved, key) for key in accounts[:2]] == [0, payable]
+        record, = [row for row in saved.history if row.event_id == 'SYS_WAR_PEACE']
+        assert record.summary == saved.wars[0]['logs'][-1]['text']
+        assert record.state_diff['terms'] == [first['term'], 'stones']
+        assert f'上供灵石 {payable}' in record.summary
+        if amount == 3500:
+            victim = e._find_npc(saved, first['target_id'])
+            assert not victim.alive and victim.name in record.summary
+            page.evaluate('async id=>loadGame(id)', g.id)
+            assert record.summary in page.locator('#history-list').text_content()
+        else:
+            assert '缴纳丹药与装备' in record.summary
+    print('组合和约报价、实付及重载履历通过', flush=True)
+
+    with patch.dict(WORLD_SYSTEMS['intrigue_dlc'], enabled=True):
+        for term, hint in [('destroy_outpost', '驻地，仅捣毁据点'), ('remove_influence', '驻地，将强制迁移')]:
+            g, w = setup_war(e)
+            w.update(battles=2, war_score=60., preliminary_resolved=True)
+            place = g.sects['wanmo'].location_id
+            territory.ensure(g, e.maps, 'human')[place]['wanmo']['outpost'] = True
+            show(g)
+            form.locator('select').first.select_option(term)
+            target = form.locator('.conditional-target')
+            target.select_option(place)
+            assert hint in target.locator('option:checked').inner_text()
+            assert submit('以战果提出条件', 'war-peace') == 200
+            saved = e.store.load(g.id)
+            assert saved.wars[0]['peace_term'] == term
+            assert (saved.sects['wanmo'].location_id == place) == (term == 'destroy_outpost')
+            after = territory.snapshot(saved, e.maps, 'human').get(place, {}).get('wanmo', {})
+            assert not after.get('outpost')
+            assert after.get('value', 0) == (100 if term == 'destroy_outpost' else 0)
+    print('驻地捣毁据点与强制迁移提示、实际结算通过', flush=True)
     browser.close()
 
 
-def main():
+def main(run_check=check):
     with tempfile.TemporaryDirectory() as path, patch.dict(WORLD_SYSTEMS['intrigue_dlc'], enabled=False):
         e = GameEngine(ROOT, Path(path) / 'saves')
 
@@ -292,7 +445,7 @@ def main():
                 t.start()
                 try:
                     with sync_playwright() as p:
-                        check(e, http, p)
+                        run_check(e, http, p)
                 finally:
                     http.shutdown()
                     t.join()

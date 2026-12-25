@@ -68,6 +68,8 @@ def execute(game,maps,payload,rng,combat,npc_power):
             raise ValueError('不能开除现任掌门、实际控制者或在押成员')
         from ...person_assignments import require_unassigned
         require_unassigned(game,identity)
+        from ..war.occupancy import require_releasable
+        require_releasable(game, identity)
         release(game,sect,row,npc)
         npc.affinity=float(npc.affinity or 0)-30
         row['unrest']=min(100.,row.get('unrest',0)+5)

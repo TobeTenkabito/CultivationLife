@@ -111,6 +111,7 @@ class CombatDependencies:
     _npc_formation_power_multiplier: Callable[..., float]
     _npc_formation_profile: Callable[..., dict[str, Any]]
     _participant_side: Callable[..., str | None]
+    _player_war_side: Callable[..., str | None]
     _player_allegiance_race: Callable[..., str]
     _player_combat_units: Callable[..., list[BattleUnit]]
     _post_battle_possession_candidates: Callable[..., list[dict[str, Any]]]
@@ -789,6 +790,7 @@ class RelationshipDependencies:
 
 @dataclass(frozen=True, slots=True)
 class FactionDependencies:
+    _family_vassal_parties: Callable[..., tuple[str, str]]
     _actual_player_realm: Callable[..., tuple[int, int]]
     _add_opportunity: Callable[..., float]
     _advance_diplomacy_unit: Callable[..., list[str]]

@@ -93,7 +93,11 @@ def replay(snapshots=None):
                     rift = spatial.new_rift(game, random.Random(8), engine.maps, controlled=True)
                     engine.store.save(game)
                     with patch.object(spatial, 'outcome_weights', return_value={'secluded': 1}):
-                        result = engine.spatial_action(identity, 'enter', {'target_id': rift['id']})
+                        shown = next(r for r in spatial.public(game)['rifts'] if r['id'] == rift['id'])
+                        request = {'target_id': rift['id']}
+                        if 'entry_revision' in shown:  # Also replay source archives predating risk previews.
+                            request['entry_revision'] = shown['entry_revision']
+                        result = engine.spatial_action(identity, 'enter', request)
                     capture('instance-entry', result)
                     capture('instance-reload', engine.get_game(identity))
                     game = engine._load(identity)

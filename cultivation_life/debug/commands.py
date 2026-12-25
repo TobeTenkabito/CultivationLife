@@ -271,10 +271,19 @@ def build_registry():
     add('action advance', 'simulation', 'Perform 1–10 action units through ordinary rules; events can interrupt.',
         lambda ctx, action, units: ctx.services.simulate(ctx.session, 'advance', {'action': action, 'years': units}),
         (Argument('action', tuple(ACTIONS)), Argument('units', type='integer', minimum=1, maximum=10)))
-    add('event choose', 'simulation', 'Resolve a pending event choice through ordinary rules.',
-        lambda ctx, choice_id, event_id: ctx.services.simulate(ctx.session, 'choice', {
-            'choice_id': choice_id, 'event_id': event_id if event_id is not None else (ctx.document.get('pending_event') or {}).get('id')}),
-        (Argument('choice_id'), Argument('event_id', required=False)))
+    def choose_event(ctx, choice_id, event_id, vanguard_id):
+        pending = ctx.document.get('pending_event') or {}
+        # The shorthand selects the current event. Explicit event references
+        # must identify the original draw, even if the event type is unchanged.
+        if event_id is None:
+            event_id = pending.get('id')
+            if vanguard_id is None:
+                vanguard_id = pending.get('vanguard_id')
+        return ctx.services.simulate(ctx.session, 'choice', {
+            'choice_id': choice_id, 'event_id': event_id, 'vanguard_id': vanguard_id})
+
+    add('event choose', 'simulation', 'Resolve the current choice or supply the exact event and vanguard IDs.',
+        choose_event, (Argument('choice_id'), Argument('event_id', required=False), Argument('vanguard_id', required=False)))
     add('save validate', 'query', 'Run lightweight, non-mutating validation.', lambda ctx: validate(ctx.document))
     add('snapshot create', 'snapshot', 'Save game, overrides and isolated achievements.',
         snapshot_create, (Argument('name'),))

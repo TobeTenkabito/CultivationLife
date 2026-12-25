@@ -2943,7 +2943,7 @@ public class ReleaseSmokeInstrumentation extends Instrumentation {
                         if(followupCase.equals("production")) {
                             tapSelector("[data-action=rest]");
                             waitForJs("!busy && game.faction.finance.labor_capacity===0","Native jailed member has no production labor",120000);
-                        } else async("(async()=>{const g=await api('/api/games/"+id+"');const w=g.war_system.wars.find(w=>w.attacker_id==='followup_org');return api('/api/games/"+id+"/war-action',{method:'POST',body:JSON.stringify({war_id:w.id,action:'round',expected_battles:w.battles})});})()");
+                        } else async("(async()=>{const g=await api('/api/games/"+id+"');const w=g.war_system.wars.find(w=>w.attacker_id==='followup_org');return api('/api/games/"+id+"/war-action',{method:'POST',body:JSON.stringify({war_id:w.id,action:'round',expected_battles:w.battles,expected_revision:g.updated_at})});})()");
                     }
                     python(assetText("followup_fixes_release.py")+"\nfrom cultivation_life import server\ninspect_followup(server.ENGINE,"+JSONObject.quote(id)+","+JSONObject.quote(followupCase)+")");
                     capture("audit-followup-"+followupCase+"-"+arguments.getString("orientation","portrait"));

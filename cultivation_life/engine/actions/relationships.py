@@ -642,6 +642,8 @@ def manage_party(deps: RelationshipActionDependencies, game_id: str, npc_id: str
         summary = "你与队友暂且分别。"
         result = "left"
     elif action == "invite":
+        from ...system.war.state import require_party_eligibility
+        require_party_eligibility(game, npc_id)
         if len(player.party) >= int(WORLD_SYSTEMS["party"]["max_companions"]):
             raise ValueError("当前队伍已经满员")
         if any(entry.get("id") == npc_id for entry in player.party):

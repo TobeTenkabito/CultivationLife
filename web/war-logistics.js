@@ -14,6 +14,7 @@
         const bar=node('progress');bar.max=1;bar.value=r.coverage;bar.setAttribute('aria-label','上一回合补给率');card.append(bar);
         card.append(node('small',`上一回合补给 ${Math.round(r.coverage*100)}% · 战力 ${Math.round(r.factor*100)}%`));
         card.append(node('small',`最近据点：${r.base||'待确定'} · 陆路 ${num(r.distance)} 年 · 运输损耗 ${Math.round(r.loss*100)}%`));
+        if(r.stock_base && r.stock_base !== r.base)card.append(node('small',`现有物资存放于${r.stock_base}`));
         card.append(node('small',`累计真实采购 ${num(r.purchased)} · 消耗及损毁 ${num(r.destroyed)}`));
         if(r.items?.length){const details=node('details'),title=node('summary','查看实物清单');details.append(title);
           r.items.forEach(i=>details.append(node('small',`${i.name} ×${num(i.quantity)} · 现值 ${num(i.value)}`)));card.append(details);}

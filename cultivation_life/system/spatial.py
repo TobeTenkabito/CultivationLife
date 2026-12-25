@@ -6,18 +6,21 @@ instances retain their data but have no yearly simulation cost.
 from ..definition_data import definition as _content_definition
 
 import copy
+import hashlib
+import json
 import math
 import random
 
 from ..content_registry import WORLD_SYSTEMS, REALMS
 from ..models import Item, Technique, SectNpc, HistoryRecord
-from ..rules import learn_technique
-from . import talismans
+from ..rules import learn_technique, max_mp
+from . import talismans, world_boundary
 from .formation_system import active_formation_profile
 from .spatial_population import generation_profile, initial_rank
 from ..npc_names import person_name
+from ..npc_custody import sync_carried_location
 from ..spatial_people import people, bind as bind_people
-from .spatial_capabilities import PERSONAL_COMMANDS, LOCAL_SOCIETY_COMMANDS, panels
+from .spatial_capabilities import PERSONAL_COMMANDS, LOCAL_SOCIETY_COMMANDS, panels, site_key
 
 SPECIAL_WORLDS = frozenset({"rift", "lost"})
 LOCAL_COMMANDS = frozenset(
@@ -89,10 +92,10 @@ def location_qi(location, field="qi_gain_efficiencies"):
             for key in ("spirit", "demon", "monster", "yin") for value in [source.get(key)]}
 
 
-def current_qi(game):
+def current_qi(game, field="qi_gain_efficiencies"):
     scene = current(game)
     location = next(row for row in scene["locations"] if row["id"] == scene["location_id"])
-    return location_qi(location)
+    return location_qi(location, field)
 
 
 def public_map(game):
@@ -134,7 +137,7 @@ def journal(game, text):
     )
 
 
-def new_rift(game, rng, maps, *, controlled=False):
+def new_rift(game, rng, maps, *, controlled=False, natural_exit=False):
     state, p = ensure(game), game.player
     state["sequence"] += 1
     scene = current(game)
@@ -154,6 +157,8 @@ def new_rift(game, rng, maps, *, controlled=False):
     )
     # Bind the unknown endpoint once. Opening views or reloading cannot reroll it.
     row['destination'] = rng.choice(destinations(p.world))
+    if scene and scene["kind"] == "secluded":
+        row["natural_exit"] = natural_exit
     state["rifts"].append(row)
     return row
 
@@ -163,36 +168,66 @@ def destinations(origin):
             if profile['enabled'] and world not in {origin, 'rift'}]
 
 
+def _resume_reopening(game, scene, since):
+    """Only a live natural exit can defer the next roll by more than one interval."""
+    interval = cfg()["reopen_interval"]
+    if scene["next_open_age"] <= since + interval:
+        return
+    for row in game.spatial_state["rifts"]:
+        if row["instance_id"] != scene["id"]:
+            continue
+        # Earlier structure-13 exits had only their scheduled closing age.
+        if row.get("natural_exit", row["expires_age"] + interval == scene["next_open_age"]):
+            return
+    scene["next_open_age"] = since + interval
+
+
+def consume_rift(game, rift):
+    game.spatial_state["rifts"].remove(rift)
+    scene = current(game)
+    if scene and scene["kind"] == "secluded":
+        _resume_reopening(game, scene, game.player.age)
+
+
+def _advance_resident(npc, rng):
+    if not npc.alive:
+        return
+    interval = WORLD_SYSTEMS["breakthrough"]["periodic_thunder"]["interval_years"]
+    # Newly released residents may have no deadline. A former player-age
+    # deadline can exceed a full personal interval; retain shorter deadlines.
+    if npc.realm_index >= 6 and (npc.next_tribulation_age is None or npc.next_tribulation_age > npc.age + interval):
+        npc.next_tribulation_age = npc.age + interval
+    npc.age += 1
+    if npc.lifespan is not None and npc.age >= npc.lifespan:
+        npc.alive = False
+        npc.death_reason = "寿元已尽"
+        return
+    if npc.realm_index >= 6 and npc.age >= npc.next_tribulation_age:
+        npc.tribulation_count += 1
+        npc.next_tribulation_age = npc.age + interval
+        if rng.random() < 0.2:
+            npc.alive = False
+            npc.death_reason = "失落界面雷劫"
+
+
 def tick(game, rng, maps):
     state, p = ensure(game), game.player
     state["rifts"][:] = [r for r in state["rifts"] if r["expires_age"] > p.age]
     scene = current(game)
     if scene:
+        if scene["kind"] == "secluded" and scene["next_open_age"] > p.age + cfg()["reopen_interval"]:
+            # Already-consumed exits in saved games have no consumption timestamp.
+            _resume_reopening(game, scene, p.age - 1)
         if scene["kind"] == "secluded" and p.age >= scene["next_open_age"]:
             if rng.random() < cfg()["reopen_chance"]:
-                new_rift(game, rng, maps, controlled=True)
+                exit_rift = new_rift(game, rng, maps, controlled=True, natural_exit=True)
                 journal(game, "秘境界壁再度出现空间裂缝；可于闭合前离开。")
-                scene["next_open_age"] = (
-                    p.age + cfg()["lifetime_years"] + cfg()["reopen_interval"]
-                )
+                scene["next_open_age"] = exit_rift["expires_age"] + cfg()["reopen_interval"]
             else:
                 scene["next_open_age"] = p.age + cfg()["reopen_interval"]
-        # Only the occupied instance ages, and all persons live in its own
-        # authoritative table. They never enter an outside NPC spawn pool.
+        # Each resident's own age pauses while the instance is unoccupied.
         for person in people(game, scene):
-            npc = person.__dict__
-            if not npc["alive"]:
-                continue
-            npc["age"] += 1
-            if npc["lifespan"] is not None and npc["age"] >= npc["lifespan"]:
-                npc["alive"] = False
-                npc["death_reason"] = "寿元已尽"
-            if npc["realm_index"] >= 6 and p.age >= npc["next_tribulation_age"]:
-                npc["tribulation_count"] += 1
-                npc["next_tribulation_age"] = p.age + 3000
-                if rng.random() < 0.2:
-                    npc["alive"] = False
-                    npc["death_reason"] = "失落界面雷劫"
+            _advance_resident(person, rng)
     if p.world != "rift" and p.age >= state["next_spawn_age"]:
         state["next_spawn_age"] = p.age + cfg()["spawn_interval"]
         local = [
@@ -301,9 +336,9 @@ def create_instance(game, rng, kind):
             faction_id=sects[i % 3]["id"],
             affinity=0,
             gender=generator.choice(['male', 'female']),
-            next_tribulation_age=game.player.age + 3000,
             tribulation_count=0,
             birth_seed=game.seed)
+        npc.next_tribulation_age = npc.age + WORLD_SYSTEMS["breakthrough"]["periodic_thunder"]["interval_years"]
         from .npc_possessions import initialize_new
         initialize_new(npc, game.seed)
         npcs.append(npc.to_dict())
@@ -338,13 +373,9 @@ def create_instance(game, rng, kind):
     return scene
 
 
-def protection(game, *, consume=False):
+def protection(game):
     p = game.player
-    ward = (
-        talismans.consume(p, "protection")
-        if consume
-        else talismans.read(p, "protection")
-    )
+    ward = talismans.read(p, "protection")
     profile = active_formation_profile(p)
     growth = (
         float(profile.get("metrics", {}).get("growth", 0))
@@ -395,6 +426,16 @@ def explore(game, rng):
     return f"参悟空间内独有的{technique.name}。"
 
 
+def site_revision(game):
+    facts = (game.id, game.player.age, game.player.world, game.spatial_state.get("current"), site_key(game))
+    return hashlib.sha256(json.dumps(facts).encode()).hexdigest()
+
+
+def arrive_in_scene(game, location_id):
+    current(game)["location_id"] = location_id
+    sync_carried_location(game, location_id)
+
+
 def local_action(game, action, target):
     scene = current(game)
     if not scene:
@@ -402,7 +443,9 @@ def local_action(game, action, target):
     if action == "move":
         if target not in {row["id"] for row in scene["locations"]}:
             raise ValueError("目标不属于当前空间")
-        scene["location_id"] = target
+        if target == scene["location_id"]:
+            raise ValueError("已经位于目标地点，无需再次移动")
+        arrive_in_scene(game, target)
         return "抵达空间内的新地点。"
     if action == "join":
         from .spatial_society import act
@@ -431,6 +474,22 @@ def opening_requirement(game):
     return max((7, 1), boundary)
 
 
+def opening_quote(game):
+    p = game.player
+    realm, layer = opening_requirement(game)
+    cost = max_mp(p) / 4
+    reason = ""
+    if (p.realm_index, p.layer) < (realm, layer):
+        reason = f"主动开辟裂缝须至少合体期，当前界壁要求{REALMS[realm].name}{layer}层。"
+    elif p.mp < cost:
+        reason = f"法力不足，开辟裂缝需要 {cost} 点法力（上限的四分之一）。"
+    facts = (game.id, p.age, p.world, game.spatial_state.get("current"), site_key(game),
+             p.realm_index, p.layer, realm, layer, cost, float(p.mp), game.spatial_state.get("sequence", 0))
+    revision = hashlib.sha256(json.dumps(facts).encode()).hexdigest()
+    return dict(realm=realm, layer=layer, name=REALMS[realm].name, cost=cost, reason=reason,
+                opening_revision=revision)
+
+
 def cultivation_block_reason(game):
     scene = current(game)
     cap = (scene or {}).get("resource_ceiling")
@@ -449,6 +508,19 @@ def outcome_weights(rift):
     return {"passage": 80, "secluded": 10, "local": 10} if rift.get("kind") == "node" else cfg()["outcome_weights"]
 
 
+def entry_preview(game, rift, guard):
+    """Bind the displayed risk and charges without exposing the hidden endpoint."""
+    p = game.player
+    requirement = rift_requirement(rift, p.age)
+    wards = [(t['id'], t['uses'], float(t['protection'])) for t in p.talismans
+             if t['enabled'] and t['uses'] > 0 and t['protection'] > 0]
+    facts = (game.id, p.age, p.world, game.spatial_state.get('current'), site_key(game),
+             rift['id'], rift.get('kind'), rift['location_id'], rift['created_age'],
+             rift['expires_age'], requirement, guard['score'], p.active_formation_id, wards)
+    revision = hashlib.sha256(json.dumps(facts).encode()).hexdigest()
+    return dict(requirement=requirement, entry_revision=revision)
+
+
 def public(game):
     p, state = game.player, game.spatial_state
     scene = copy.deepcopy(current(game))
@@ -457,13 +529,18 @@ def public(game):
         scene['npcs'] = [npc.to_dict() for npc in people(game)]
         from .spatial_society import public as society_view
         scene['society'] = society_view(game, current(game))
+    guard = protection(game) if visible(game) else None
+    opening = opening_quote(game)
     return dict(
         inside=p.world in SPECIAL_WORLDS,
         panels=panels(game),
         visible=visible(game),
+        can_descend=p.world not in SPECIAL_WORLDS and world_boundary.can_descend(p, 0),
+        site_revision=site_revision(game) if scene else None,
         scene=copy.deepcopy(scene),
         rifts=[
-            dict({key: copy.deepcopy(value) for key, value in r.items() if key != 'destination'}, requirement=rift_requirement(r, p.age),
+            dict({key: copy.deepcopy(value) for key, value in r.items() if key != 'destination'},
+                 **entry_preview(game, r, guard),
                  name="空间节点" if r.get("kind") == "node" else "空间裂缝",
                  passage_chance=outcome_weights(r).get("passage", 0) / sum(outcome_weights(r).values()))
             for r in state.get("rifts", [])
@@ -471,10 +548,9 @@ def public(game):
             and r["instance_id"] == state.get("current")
             and r["expires_age"] > p.age
         ],
-        protection=protection(game) if visible(game) else None,
-        can_open=(p.realm_index, p.layer) >= opening_requirement(game),
-        opening_requirement=dict(realm=opening_requirement(game)[0], layer=opening_requirement(game)[1],
-                                 name=REALMS[opening_requirement(game)[0]].name),
+        protection=guard,
+        can_open=not opening['reason'],
+        opening_requirement=opening,
         visited=[
             dict(id=r["id"], name=r["name"])
             for r in state.get("instances", {}).values()

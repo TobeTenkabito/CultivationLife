@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from test_regional_calendar import regional
+from rift_helpers import entry_payload
 from cultivation_life.engine.world import regions
 from cultivation_life.models import GameState
 from cultivation_life.rules import max_hp, max_mp
@@ -35,7 +36,7 @@ def enter(engine, identity, target, outcome='passage'):
     # Fix only the random branch, retaining the real guard, transition,
     # catch-up, payment, save and presentation machinery.
     with patch.object(spatial, 'outcome_weights', return_value={outcome:1}):
-        return engine.spatial_action(identity, 'enter', {'target_id':target})
+        return engine.spatial_action(identity, 'enter', entry_payload(engine.store.load(identity), target))
 
 
 @pytest.mark.parametrize('kind', ['node','rift'])

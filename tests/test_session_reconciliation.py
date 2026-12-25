@@ -13,6 +13,7 @@ from cultivation_life.engine.transactions import request_games, request_scope
 from cultivation_life.models import SectNpc
 from cultivation_life.rules import max_hp, max_mp
 from cultivation_life.system import spatial
+from rift_helpers import entry_payload
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ def session(tmp_path, request):
         target = spatial.new_rift(game, random.Random(8), engine.maps, controlled=True)
         engine.store.save(game)
         with patch.object(spatial, 'outcome_weights', return_value={'secluded': 1}):
-            engine.spatial_action(identity, 'enter', {'target_id': target['id']})
+            engine.spatial_action(identity, 'enter', entry_payload(game, target['id']))
     engine.get_game(identity)
     engine.get_game(identity)
     return engine, identity

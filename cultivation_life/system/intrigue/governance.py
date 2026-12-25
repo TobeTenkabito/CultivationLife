@@ -169,6 +169,8 @@ def intrigue_personnel_action(
         record["unrest"] = min(100.0, float(record.get("unrest", 0)) + 5)
         summary = f"你撤去了{npc.name}的{deps._intrigue_position_specs(kind).get(held, {}).get('name', '职位')}，此举引发不满。"
     elif action == "expel":
+        from ..war.occupancy import require_releasable
+        require_releasable(game, npc.id)
         if deps._intrigue_is_imprisoned(game, npc.id):
             raise ValueError('请先释放囚犯，再办理逐出')
         entity = deps._intrigue_entity(game, kind, faction_id)

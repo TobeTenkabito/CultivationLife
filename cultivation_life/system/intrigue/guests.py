@@ -182,9 +182,16 @@ def _intrigue_defensive_guest_ids(deps: IntrigueGuestsDependencies, game: GameSt
 def _intrigue_player_guest_side(deps: IntrigueGuestsDependencies, game: GameState, war: dict[str, Any]) -> str | None:
     if not deps._intrigue_enabled() or game.player.world != war.get("world"):
         return None
-    for faction_id in deps._coalition_ids(war, "defender"):
-        key = deps._intrigue_key(str(war.get("kind")), faction_id)
+    return "defender" if defending_guest(game, war, player_id=deps.PLAYER_ID) else None
+
+
+def defending_guest(game, war, *, player_id="player"):
+    from ...content_registry import WORLD_SYSTEMS
+    if not WORLD_SYSTEMS.get("intrigue_dlc", {}).get("enabled"):
+        return False
+    for faction in war.get("coalitions", {}).get("defender", ()):
+        key = f"{war['kind']}:{faction['id']}"
         record = game.intrigue_state.get('factions', {}).get(key, {})
-        if any(row.get("npc_id") == deps.PLAYER_ID and row.get("defense_required", True) for row in record.get("guests", [])):
-            return "defender"
-    return None
+        if any(row.get("npc_id") == player_id and row.get("defense_required", True) for row in record.get("guests", [])):
+            return True
+    return False

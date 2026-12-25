@@ -322,6 +322,8 @@ class Runtime:
 
     def simulate(self, session, operation, payload):
         before = session['current']
+        if operation == 'trait-config' and payload.get('expected_revision') != before['game']['updated_at']:
+            raise CommandError('特质页面已过期，请刷新后重新操作')
         if operation in {'advance', 'choice'} and not before['game']['player']['alive']:
             raise CommandError('The player is dead; ordinary actions are unavailable.')
         pending = before['game'].get('pending_event')

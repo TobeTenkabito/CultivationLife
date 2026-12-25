@@ -389,7 +389,7 @@ print(result["data"], result["revision"])
 | `action list` | 发现真实行动 ID 和配置，不承诺当前角色都可执行 |
 | `action advance rest 1` | 正式规则推进 1–10 个行动单位；单位对应年份按境界决定，事件可中断 |
 | `event inspect` | 查看已保存待处理事件及 choice_id；enabled 为保存时状态，执行时重新检查 |
-| `event choose <choice_id> [event_id]` | 正式事件选择；省略事件 ID 时读取同一隔离事务的权威待处理事件，显式旧 ID 仍拒绝；遵守条件、消费、随机与后续事件，不强制成功 |
+| `event choose <choice_id> [event_id] [vanguard_id]` | 省略事件编号时操作隔离副本当前的待处理事件，先锋战与战区伏击会一并读取当次对阵编号。显式指定这两类事件时须附对应的对阵编号，旧编号会被拒绝。选项条件、消费、随机和后续事件均按正式规则处理。 |
 | `journal list` | 查看最近 100 条记录、请求编号、状态差异与失败堆栈 |
 
 物品命令只用于普通背包条目；`immortal_trace` 在正式规则中映射到独立养成资源，当前明确拒绝，避免与背包数量混用。不会通过新增通用属性写入去绕开专属养成契约。

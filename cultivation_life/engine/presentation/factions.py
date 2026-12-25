@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ...system.war.state import in_enemy_service
 
 import copy
 from ...system.intrigue.custody import is_imprisoned
@@ -205,7 +206,7 @@ def _public_faction(deps: FactionViewDependencies, game: GameState) -> dict[str,
         entry.update(treasure_name=None, combat_artifact_name=None, learned_techniques=None)
         entry["in_party"] = any(member.get("id") == npc.id for member in player.party)
         entry["can_invite_party"] = bool(
-            not entry["in_party"]
+            not entry["in_party"] and not in_enemy_service(game, npc.id)
             and not is_imprisoned(game, npc.id)
             and len(player.party) < int(WORLD_SYSTEMS["party"]["max_companions"])
         )

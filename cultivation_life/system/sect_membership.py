@@ -1,4 +1,12 @@
 """Release the original member from offices and roster, without killing or cloning."""
+def clear_player_membership(player):
+    player.faction_id = None
+    player.allegiance_race = player.lineage_race or player.race
+    player.faction_join_age = None
+    player.faction_contribution = 0
+    player.faction_reward_preference = None
+
+
 def release(game, entity, record, npc):
     for key, holder in list(record.get('positions',{}).items()):
         if holder==npc.id:

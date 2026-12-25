@@ -6,7 +6,10 @@ from typing import Callable, Any, Protocol
 
 from ...content_registry import ACTIONS, WORLD_SYSTEMS
 from ...runtime import decode_rng, encode_rng, now_iso
-from ...rules import max_hp, max_mp, opportunity_multiplier, grant_qi_experience
+from ...rules import max_hp, max_mp, opportunity_multiplier
+from ...npc_custody import sync_carried_location
+from ...simulation import ActionUnitLedger
+from ...traits import practice_multiplier
 from ...system import spatial, talismans, world_boundary
 from ...system.possession_system import advance_player_age
 from ...time_flow import advance_elapsed_year
@@ -40,7 +43,8 @@ class ExplorationDependencies(WorldMoveDependencies):
     _advance_world_year: WorldYearPort
     body_step: Callable[[Player, Random], float]
     body_required: Callable[[Player], float]
-    sense_step: Callable[[Player], float]
+    sense_step: Callable[[Player, dict[str, float], dict[str, float]], float]
+    apply_resources: Callable[[Player, str, bool], None]
     _advance_soul_erosion_time: Callable[[GameState, int], bool]
     prepare_sage: Callable[[GameState, str], None]
     finish_sage: Callable[[GameState], None]
@@ -154,7 +158,7 @@ def enter_scene(deps: ExplorationDependencies, game, scene, rng):
 
 def spatial_action(deps: ExplorationDependencies, game_id, action, payload):
     if any(
-        key not in {"action", "target_id"} or not isinstance(value, str)
+        key not in {"action", "target_id", "entry_revision", "opening_revision", "site_revision"} or not isinstance(value, str)
         for key, value in payload.items()
     ):
         raise ValueError("空间参数必须使用已声明的文本字段")
@@ -165,10 +169,18 @@ def spatial_action(deps: ExplorationDependencies, game_id, action, payload):
     state, p = spatial.ensure(game), game.player
     rng = decode_rng(game.seed, game.rng_state)
     target = payload.get("target_id", "")
+    if action in {"move", "explore"}:
+        if not spatial.current(game):
+            raise ValueError("当前不在独立空间")
+        if payload.get("site_revision") != spatial.site_revision(game):
+            raise ValueError("空间地图已过期，请重新核对地点和年份")
     if action == "open":
-        if (p.realm_index, p.layer) < spatial.opening_requirement(game) or p.mp < max_mp(p) * 0.25:
-            raise ValueError("开辟裂缝须至少合体期，达到本秘境界壁门槛，并消耗四分之一法力上限")
-        p.mp -= max_mp(p) * 0.25
+        opening = spatial.opening_quote(game)
+        if opening['reason']:
+            raise ValueError(opening['reason'])
+        if payload.get('opening_revision') != opening['opening_revision']:
+            raise ValueError("开辟裂缝预览已过期，请重新核对地点和法力消耗")
+        p.mp -= opening['cost']
         spatial.new_rift(game, rng, deps.maps, controlled=True)
         spatial.journal(game, "以神通开辟可控裂缝。通往何处仍不可预知。")
     elif action == "enter":
@@ -185,16 +197,19 @@ def spatial_action(deps: ExplorationDependencies, game_id, action, payload):
             ),
             None,
         )
-        location_id = (spatial.current(game) or {}).get("location_id", p.location_id)
-        if not rift or rift["location_id"] != location_id:
+        if not rift or rift["location_id"] != spatial.site_key(game):
             raise ValueError("此裂缝已经消失或不在当前地图")
-        score = spatial.protection(game, consume=True)
-        state["rifts"].remove(rift)
-        requirement = spatial.rift_requirement(rift, p.age)
-        if score["score"] < requirement:
+        guard = spatial.protection(game)
+        preview = spatial.entry_preview(game, rift, guard)
+        if payload.get('entry_revision') != preview['entry_revision']:
+            raise ValueError("裂缝预览已过期，请重新核对护持和风险后再进入")
+        talismans.consume(p, "protection")
+        spatial.consume_rift(game, rift)
+        requirement = preview['requirement']
+        if guard["score"] < requirement:
             deps.die(
                 game,
-                f"空间裂缝撕裂护持：防护判定 {score['score']:.1f} / {requirement}，身死道消。",
+                f"空间裂缝撕裂护持：防护判定 {guard['score']:.3f} / {requirement:.2f}，身死道消。",
                 "SYS_RIFT_DEATH",
                 survival_stage='special',
             )
@@ -206,13 +221,17 @@ def spatial_action(deps: ExplorationDependencies, game_id, action, payload):
             enter_scene(deps, game, spatial.create_instance(game, rng, "secluded"), rng)
         elif outcome == "local" and spatial.current(game):
             scene = spatial.current(game)
-            scene["location_id"] = rng.choice(scene["locations"])["id"]
+            landing = rng.choice(scene["locations"])
+            same_site = landing["id"] == scene["location_id"]
+            spatial.arrive_in_scene(game, landing["id"])
             game.map_journey = None
-            spatial.journal(game, "裂缝将你安全送至当前独立空间内的另一处地图。")
+            spatial.journal(game, f"穿过裂缝后仍在原地：{landing['name']}。" if same_site
+                            else f"裂缝将你安全送至当前独立空间内的{landing['name']}。")
         elif outcome == "local":
             location = rng.choice(deps.maps.worlds[origin]["locations"])["id"]
             # Arrival deliberately does not invoke normal travel's lethal gate.
             p.location_id = location
+            sync_carried_location(game, location)
             game.map_journey = None
             deps.refresh_market(game, rng)
             spatial.journal(
@@ -244,8 +263,6 @@ def spatial_action(deps: ExplorationDependencies, game_id, action, payload):
             scene = spatial.create_instance(game, rng, "lost")
         enter_scene(deps, game, scene, rng)
     elif action == "explore":
-        if not spatial.current(game):
-            raise ValueError("当前不在独立空间")
         # Searching costs one year and retains normal lifespan and thunder checks.
         advance_player_age(p)
         advance_elapsed_year(deps, game, rng, [], encounters=False)
@@ -304,7 +321,15 @@ def train(deps: ExplorationDependencies, game, action, units):
     years = max(1, min(10, int(units))) * time_unit
     origin = p.world
     elapsed = 0
-    for _ in range(years):
+    scene = spatial.current(game)
+    secluded_bonus = spatial.cfg()["secluded_multiplier"] if scene["kind"] == "secluded" else 1
+    if action == "sense_train":
+        efficiencies = spatial.current_qi(game)
+        concentrations = spatial.current_qi(game, "qi_concentrations")
+    for year in range(years):
+        if year % time_unit == 0:
+            ledger = ActionUnitLedger(action, time_unit)
+        ledger.begin_year()
         advance_player_age(p)
         elapsed += 1
         if action == "cultivate":
@@ -312,7 +337,8 @@ def train(deps: ExplorationDependencies, game, action, units):
             gain = (
                 rng.randint(low, high)
                 * opportunity_multiplier(p)
-                * (spatial.cfg()["secluded_multiplier"] if spatial.current(game)['kind'] == 'secluded' else 1)
+                * practice_multiplier(p)
+                * secluded_bonus
             )
             if p.world == "lost" and p.path == "demonic":
                 gain *= WORLD_SYSTEMS["demonic_cultivation"][
@@ -329,12 +355,14 @@ def train(deps: ExplorationDependencies, game, action, units):
             )
             p.awaiting_body_breakthrough = p.body_progress >= deps.body_required(p)
         elif action == "sense_train":
-            p.divine_sense_experience += deps.sense_step(p)
+            p.divine_sense_experience += deps.sense_step(p, efficiencies, concentrations) * secluded_bonus
         elif action == 'rest':
             from ...system.soul_lifecycle import restore
             restore(p)
             p.hp = min(max_hp(p), p.hp + max_hp(p) * 0.05)
             p.mp = min(max_mp(p), p.mp + max_mp(p) * 0.05)
+        if action in {"cultivate", "body_train", "sense_train"}:
+            deps.apply_resources(p, action, ledger.claim_resource_cost())
         if (
             not advance_elapsed_year(deps, game, rng, [], encounters=False)
             or p.world != origin

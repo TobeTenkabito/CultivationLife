@@ -1,4 +1,5 @@
 """Physical military stock. Value is a projection, never an additional wallet."""
+from dataclasses import dataclass, field
 from math import ceil
 from ...content_registry import ITEM_CATALOG, MARKET_GOODS
 from ..economy import depot
@@ -9,15 +10,23 @@ from . import requirements
 from ..economy.deferred import frozen, market_change
 
 
-def order_plan(game,war,side,market,turns=4):
+def _shortages(game, war, side, market, turns):
+    """Allocate each front item once, prioritizing the highest realm first."""
     row=war['logistics']['sides'][side]
-    available=dict(row['items']);orders={}
+    available=dict(row['items'])
     for group,quantity in sorted(requirements.physical(game,war,side).items(),key=lambda x:-int(x[0].split(':')[1])):
         missing=requirements.pieces(quantity*turns+row.get('demand_credit',{}).get(group,0))
         eligible=requirements.suitable(market,group)
         for item in eligible:
             held=min(missing,available.get(item,0))
             available[item]=available.get(item,0)-held;missing-=held
+        if missing:
+            yield eligible, missing
+
+
+def order_plan(game,war,side,market,turns=4):
+    orders = {}
+    for eligible, missing in _shortages(game, war, side, market, turns):
         for item in eligible:
             product=market['commodities'][item]
             count=missing if frozen(game, market['world']) else min(missing,max(0,int(product['stock'])-orders.get(item,0)))
@@ -138,23 +147,95 @@ def consume_battle(game,war,side):
     return min(coverage)
 
 
-def mobilize(game,maps,war,side,entity,amount,distance):
+def shipping_loss(row, distance):
+    return min(.7, .02 + distance * .003 + (.2 if row.get('cross_realm') else 0))
+
+
+@dataclass
+class DepotOffer:
+    stock: dict
+    loss: float
+    weight: int
+    budget: float | None = None
+    shipments: dict = field(default_factory=dict)
+
+    def capacity(self, item, unit):
+        prior = self.shipments.get(item, 0)
+        limit = self.stock['stock'].get('item:' + item, 0) - prior
+        if self.budget is not None:
+            limit = min(limit, int(self.budget / unit))
+        return self.delivered(prior, limit)
+
+    def delivered(self, prior, count):
+        # Adjacent grades can use the same item. Round once per depot shipment.
+        return count - round((prior + count) * self.loss) + round(prior * self.loss)
+
+    def allocate(self, item, unit, needed):
+        prior = self.shipments.get(item, 0)
+        low, high = 1, self.stock['stock']['item:' + item] - prior
+        while low < high:
+            mid = (low + high) // 2
+            if self.delivered(prior, mid) >= needed:
+                high = mid
+            else:
+                low = mid + 1
+        self.shipments[item] = prior + low
+        if self.budget is not None:
+            self.budget -= unit * low
+
+
+def plan_shipments(game, war, side, offers):
+    """Allocate whole delivered pieces. Only the local quotes are changed."""
+    if not offers:
+        return
+    row = war['logistics']['sides'][side]
+    market = game.economy_v2['markets'][f"{row['world']}:{row['location']}"]
+    for eligible, missing in _shortages(game, war, side, market, 4):
+        for item in eligible:
+            if item not in ITEM_CATALOG:
+                continue
+            unit = price(game, row, item)
+            pool = [offer for offer in offers if offer.capacity(item, unit) > 0]
+            while missing and pool:
+                total = sum(offer.weight for offer in pool)
+                target = missing
+                for offer in pool:
+                    share = ceil(target * offer.weight / total)
+                    count = min(missing, share, offer.capacity(item, unit))
+                    if count:
+                        offer.allocate(item, unit, count)
+                        missing -= count
+                pool = [offer for offer in pool if offer.capacity(item, unit) > 0]
+            if not missing:
+                break
+
+
+def depot_plan(game, war, side, stock, amount, loss):
+    """Explicit mobilisation budgets (including expeditions) remain hard caps."""
+    if not stock or amount <= 0:
+        return {}
+    offer = DepotOffer(stock, loss, 1, amount)
+    plan_shipments(game, war, side, [offer])
+    return offer.shipments
+
+
+def dispatch(game, row, stock, shipments, loss):
+    value = 0
+    for item, quantity in shipments.items():
+        stock['stock']['item:' + item] -= quantity
+        add_shipment(game, row, item, quantity, loss)
+        value += price(game, row, item) * quantity
+        depot.record(stock,game,f'调拨前线：{ITEM_CATALOG[item].name} ×{quantity}，运输损耗按距离结算')
+    return value
+
+
+def mobilize(game,maps,war,side,entity,amount,distance,*,cash_only=False):
     row=war['logistics']['sides'][side];stock=depot.find(game,entity)
-    loss=min(.7,.02+distance*.003+(.2 if row.get('cross_realm') else 0))
+    loss = shipping_loss(row, distance)
     value=0
-    if stock and not frozen(game, entity.world):
-        market=game.economy_v2['markets'][f"{row['world']}:{row['location']}"]
-        allowed={k for group in requirements.physical(game,war,side) for k in requirements.suitable(market,group)}
-        for key in sorted(stock['stock']):
-            if not key.startswith('item:') or stock['stock'][key]<=0:continue
-            item=key[5:]
-            if item not in ITEM_CATALOG or item not in allowed:continue
-            quantity=min(stock['stock'][key],int(max(0,amount-value)/price(game,row,item)))
-            if not quantity:continue
-            stock['stock'][key]-=quantity
-            add_shipment(game,row,item,quantity,loss)
-            value+=price(game,row,item)*quantity
-            depot.record(stock,game,f'调拨前线：{ITEM_CATALOG[item].name} ×{quantity}，运输损耗按距离结算')
+    if not cash_only and stock and not frozen(game, entity.world):
+        shipments = depot_plan(game, war, side, stock, amount, loss)
+        value = dispatch(game, row, stock, shipments, loss)
     desired=max(0,int(amount-value))
     cash=desired if frozen(game, entity.world) else min(desired,balance(game,depot.treasury(game,entity)))
     transfer_value(game,depot.treasury(game,entity),wallet(war,side),cash,'势力筹备战争采购金与灵石能源')

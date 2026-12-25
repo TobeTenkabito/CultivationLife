@@ -7,6 +7,7 @@ from ..npc_system import attitude_label
 from .dependencies import IntriguePresentationDependencies
 from .custody import imprisonment_error
 from ..war.policy import can_intervene
+from ..war.occupancy import assigned_people
 
 
 def _intrigue_public_member(deps: IntriguePresentationDependencies, game: GameState, npc: SectNpc, record: dict[str, Any]) -> dict[str, Any]:
@@ -22,6 +23,7 @@ def _intrigue_public_member(deps: IntriguePresentationDependencies, game: GameSt
         "governance_style": deps.STYLE_LABELS.get(personality.get("governance_style"), ""),
         "position_id": position, "position": spec.get("name", npc.title or "普通成员"),
         "decision_authority": deps._intrigue_has_decision_authority(game, record["kind"], record["id"], npc.id),
+        "war_assigned": npc.id in assigned_people(game),
         "imprisoned": deps._intrigue_is_imprisoned(game, npc.id),
         "contribution": int(record.get("member_contribution", {}).get(npc.id, 0)),
     }

@@ -25,6 +25,16 @@ def sync_offspring(game, npc):
             child.update(npc.to_dict())
 
 
+def sync_carried_location(game, location_id):
+    """Follow a local move without changing custody, roster or world."""
+    for npc in game.inactive_npcs.values():
+        custody = npc.custody or {}
+        if (npc.alive and npc.roster_state == 'held' and npc.world == game.player.world
+                and custody.get('holder_id') == game.id and custody.get('kind') != 'second_nascent'):
+            npc.location_id = location_id
+            sync_offspring(game, npc)
+
+
 def family_rosters(scene):
     """Freeze existing membership before changing the free spatial roster."""
     if 'families' in scene:
@@ -82,10 +92,16 @@ def _detach(game, npc):
     return origins
 
 
-def transfer_free_person(game, npc, faction=None):
+def transfer_free_person(game, npc, faction=None, *, preserve_family=False):
     """Move the original free roster entry; keep its physical address and life."""
     if not is_free(npc):
         return False
+    # An external sect appointment belongs to the person, not to a second roster.
+    if (preserve_family and game.family and not game.family.extinct
+            and any(member is npc for member in game.family.npcs)):
+        npc.faction_id = faction.id if faction and faction is not game.family else None
+        sync_offspring(game, npc)
+        return True
     # A change of faction is not detention: preserve party, scene and encounter
     # references, and remove only competing authoritative person containers.
     for field in ('world_npcs', 'notable_npcs', 'relationship_npcs'):
@@ -93,7 +109,8 @@ def transfer_free_person(game, npc, faction=None):
     for group in [game.family, *game.sects.values()]:
         if group is not None:
             group.npcs[:] = [entry for entry in group.npcs if entry.id != npc.id]
-    npc.faction_id = faction.id if faction else None
+    # The family roster is the membership record. Only a sect occupies the job slot.
+    npc.faction_id = faction.id if faction and faction.kind == 'sect' else None
     if faction is not None:
         faction.npcs.append(npc)
     else:

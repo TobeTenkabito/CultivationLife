@@ -84,6 +84,7 @@ class WarPowerDependencies:
 
 @dataclass(frozen=True, slots=True)
 class WarCombatDependencies:
+    _check_sect_extinction: Callable[..., Any]
     _get_maps: Callable[[], MapPort]
 
     @property
@@ -114,6 +115,7 @@ class WarCombatDependencies:
 
 @dataclass(frozen=True, slots=True)
 class WarLifecycleDependencies:
+    _check_sect_extinction: Callable[..., Any]
     _get_maps: Callable[[], MapPort]
 
     @property
@@ -145,6 +147,7 @@ class WarLifecycleDependencies:
 
 @dataclass(frozen=True, slots=True)
 class WarPeaceDependencies:
+    _check_sect_extinction: Callable[..., Any]
     _get_maps: Callable[[], MapPort]
     _append_war_log: Callable[..., Any]
     _available_warriors: Callable[..., Any]
@@ -230,6 +233,9 @@ class WarActionsDependencies:
 
 @dataclass(frozen=True, slots=True)
 class WarPresentationDependencies:
+    _war_entity_power: Callable[..., Any]
+    _war_total_power: Callable[..., Any]
+    _family_vassal_parties: Callable[..., tuple[str, str]]
     _available_warriors: Callable[..., Any]
     _get_maps: Callable[[], MapPort]
     _allied_powers: Callable[..., Any]

@@ -84,6 +84,7 @@ def bind_war_power(host) -> WarPowerDependencies:
 
 def bind_war_combat(host) -> WarCombatDependencies:
     return WarCombatDependencies(
+        _check_sect_extinction=lambda *args, **kwargs: host._check_sect_extinction(*args, **kwargs),
         _get_maps=lambda: host.maps,
         _append_war_log=lambda *args, **kwargs: host._append_war_log(*args, **kwargs),
         _available_warriors=lambda *args, **kwargs: host._available_warriors(*args, **kwargs),
@@ -109,6 +110,7 @@ def bind_war_combat(host) -> WarCombatDependencies:
 
 def bind_war_lifecycle(host) -> WarLifecycleDependencies:
     return WarLifecycleDependencies(
+        _check_sect_extinction=lambda *args, **kwargs: host._check_sect_extinction(*args, **kwargs),
         _get_maps=lambda: host.maps,
         _append_war_log=lambda *args, **kwargs: host._append_war_log(*args, **kwargs),
         _available_warriors=lambda *args, **kwargs: host._available_warriors(*args, **kwargs),
@@ -135,6 +137,7 @@ def bind_war_lifecycle(host) -> WarLifecycleDependencies:
 
 def bind_war_peace(host, *, _get_WAR_TERM_DEFS: Callable[..., Any], decode_rng: Callable[..., Any]) -> WarPeaceDependencies:
     return WarPeaceDependencies(
+        _check_sect_extinction=lambda *args, **kwargs: host._check_sect_extinction(*args, **kwargs),
         _get_maps=lambda: host.maps,
         _append_war_log=lambda *args, **kwargs: host._append_war_log(*args, **kwargs),
         _available_warriors=lambda *args, **kwargs: host._available_warriors(*args, **kwargs),
@@ -198,6 +201,9 @@ def bind_war_actions(host, *, decode_rng: Callable[..., Any]) -> WarActionsDepen
 
 def bind_war_presentation(host, *, _get_WAR_TERM_DEFS: Callable[..., Any]) -> WarPresentationDependencies:
     return WarPresentationDependencies(
+        _war_entity_power=lambda *args, **kwargs: host._war_entity_power(*args, **kwargs),
+        _war_total_power=lambda *args, **kwargs: host._war_total_power(*args, **kwargs),
+        _family_vassal_parties=lambda game, other: host._family_vassal_parties(game, other),
         _available_warriors=lambda *args, **kwargs: host._available_warriors(*args, **kwargs),
         _get_maps=lambda: host.maps,
         _allied_powers=lambda *args, **kwargs: host._allied_powers(*args, **kwargs),

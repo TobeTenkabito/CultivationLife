@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ...system.war.state import in_enemy_service
 
 from ...npc_custody import is_free
 
@@ -145,7 +146,7 @@ def _public_dao_companion(deps: CharacterViewDependencies, game: GameState) -> d
     result["in_party"] = any(entry.get("id") == companion.get("id") for entry in game.player.party)
     result["can_invite_party"] = bool(
         is_free(companion) and companion.get("world") == game.player.world
-        and not result["in_party"]
+        and not result["in_party"] and not in_enemy_service(game, companion.get("id"))
         and len(game.player.party) < int(WORLD_SYSTEMS["party"]["max_companions"])
     )
     result["can_invite_faction"] = deps._relationship_can_join_faction(game, companion)
@@ -173,6 +174,7 @@ def _public_dao_friends(deps: CharacterViewDependencies, game: GameState) -> lis
         row["in_party"] = any(entry.get("id") == row.get("id") for entry in game.player.party)
         row["can_invite_party"] = bool(
             is_free(row) and row.get("world") == game.player.world and not row["in_party"]
+            and not in_enemy_service(game, row.get("id"))
             and len(game.player.party) < int(WORLD_SYSTEMS["party"]["max_companions"])
         )
         row["can_invite_faction"] = deps._relationship_can_join_faction(game, friend)
