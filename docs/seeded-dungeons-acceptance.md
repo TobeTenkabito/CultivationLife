@@ -1,6 +1,6 @@
 # 种子副本策划落地验收
 
-本记录对应 [V0.7 策划](seeded-dungeons-design.md) 与用户后续修订，代码入口和此前修复详见 [实施记录](seeded-dungeons-implementation.md)。本次交付为本地试玩修订，存档仍为结构 12；正式发布另按 [发行流程](release-workflow.md) 执行。
+本记录保留副本实装时的验收结果。规则与后续修订见[实施记录](seeded-dungeons-implementation.md)，当前版本和存档要求见[文档索引](README.md)。
 
 ## 2026-11-20 境界限制、外界队伍、主动灭杀与名声验收
 

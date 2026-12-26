@@ -35,4 +35,4 @@ Debug通过独立会话和临时引擎复用正式结算，正式引擎不得反
 
 三项开发门禁是跨界状态合同、模块依赖和文档检查；它们不能代替玩法测试。按修改领域运行pytest与独立浏览器专项，涉及跨界、旧事件和提交时遵守根AGENTS要求。架构回归保留 `test_session_reconciliation`、`test_persistence_pipeline`、`test_architecture_stage2`、`test_architecture_stage3` 及固定种子回放工具。
 
-正式发布须以最终代码重建Windows EXE与签名Android包，完成要求的全仓、浏览器及双端验收。当前说明见[3.11.0](release-3110.md)，发布与远程资产校验见[发行流程](release-workflow.md)。历史测试数字和旧包不能代替新版本验收；原始验收清单、日志与哈希继续保留。
+正式发布须以最终代码重建Windows EXE与签名Android包，完成发行脚本要求的回归、浏览器及双端验收。当前版本见[文档索引](README.md)，发布与远程资产校验见[发行流程](release-workflow.md)。历史测试数字和旧包不能代替新版本验收；原始验收清单、日志与哈希继续保留。

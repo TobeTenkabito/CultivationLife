@@ -20,8 +20,13 @@ DUNGEON_ART_TESTS = [
     'tests/test_dungeon_spatial_exploration.py', 'tests/test_pixel_assets.py',
     'tests/test_release_301.py', 'tests/test_combat_replay.py', 'tests/test_visual_release.py',
     'tests/test_base_game_version.py', 'tests/test_release_212.py',
+    'tests/test_visual_selection.py', 'tests/test_visual_catalog_scope.py',
 ]
-DUNGEON_ART_BROWSERS = ['browser_combat_mechanisms', 'browser_handbook_revision', 'browser_seeded_dungeons', 'browser_release_301', 'browser_combat_replay', 'browser_events_212']
+DUNGEON_ART_BROWSERS = [
+    'browser_combat_mechanisms', 'browser_handbook_revision', 'browser_seeded_dungeons',
+    'browser_release_301', 'browser_combat_replay', 'browser_events_212',
+    'browser_duelist_cast', 'browser_combat_groups',
+]
 
 SOCIETY_TESTS = [
     'tests/test_local_race_council.py', 'tests/test_npc_founder_races.py',

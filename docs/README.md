@@ -1,21 +1,10 @@
 # 项目文档索引
 
-**本体 v3.21.0 / 存档结构 13**。读取和导入均要求结构 13。结构 1–12 的旧档请保留原文件，在本版新建角色。
+**本体 v3.21.1 / 存档结构 13**。读取和导入均要求结构 13。结构 1–12 的旧档请保留原文件，在本版新建角色。
 
+- [v3.21.1 九位斗法修士立绘重绘](release-3211.md)
 - [v3.21.0 随行斗法、空间裂缝与战后和约](release-3210.md)
-- [v3.20.2 单人亲征与军令复核](release-3202.md)
-- [v3.20.1 征战与和谈修复](release-3201.md)
-- [v3.20.0 松风笺与月下青岚](release-3200.md)
-- [v3.19.0 修士行装与同境斗法](release-3190.md)
-- [v3.18.0 斗法画稿与法宝器纹](release-3180.md)
-- [v3.17.0 人物情报与属性攻防](release-3170.md)
-- [v3.16.0 特质传承与属性斗法](release-3160.md)
-- [v3.15.0 诸宗会商与故人来信](release-3150.md)
-- [v3.14.1 斗法战报与遗境行记](release-3141.md)
-- [v3.14.0 遗境山水与初行新装](release-3140.md)
-- [v3.13.0 遗境舆图与阵前追逐发行说明](release-3130.md)
-- [v3.12.0 探幽寻宝与同行博弈发行说明](release-3120.md)
-- [v3.11.0 分身、风岚与霜剑发行说明](release-3110.md)
+- [历史发行说明与安装包](https://github.com/TobeTenkabito/CultivationLife/releases)
 - [全仓历史文档与设计清查](documentation-cleanup.md)：逐项处置清单、旧发行／设计清理、现行规则合并与恢复位置。
 
 - [GitHub Release发行流程](release-workflow.md)：正式包上传、双端验收、远程哈希校验与本地安装包清理。
@@ -26,7 +15,7 @@
 - [3888部功法完整重命名](technique-name-rewrite-3888/README.md)：逐项完整书名、旧名新名对照、全目录重名校验与原效果保持。
 - [固定4258部功法实战接入](fixed-technique-combat.md)：逐书V3配方、玩家与原NPC法力、七部斗法配置、太元归墟剑升级及对抗测试。
 - [斗法资源与混合费用](combat-resource-costs.md)：低阶固定、同阶比例、越阶混合；普通出手、弱敌伤害与HP上限收益。
-- [特质与战斗属性策划案 V0.2（待审）](trait-and-combat-attributes-design.md)
+- [特质传承、战斗属性与抗性](trait-and-combat-attributes-design.md)
 - [新增 101 项特质的效果、功法与法宝来源](trait-repertoire-catalog.md)
 - [修罗第二轮完整实现](asura-protocols.md)：军权、追责、迁署、盟约、战后整合与验证。
 
@@ -171,7 +160,6 @@
 - [邻域效果与主战资格](combat-effects.md)
 - [战斗语义 V3](combat-semantics.md)
 - [本体种子随机异闻](generated-events.md)：情境生成、真实选择结算、存档与后续副本复用。
-- [种子副本、邀约信箱与修士博弈策划案](seeded-dungeons-design.md)：V0.7 设计基线，实装状态见实施记录；示意页可体验途中结伴、行为线索与离队，队伍／日志同步且不揭露目的；包含双名声、具体博弈数值与传奇合练成品。
 - [万象试境 DLC 实现](trial-sites.md)：十一界 7／14／22 层、独立 DLC 开关、可视化试境与快捷入口、零时间状态及真实守关领奖。
 - [仙界道统与养成](doctrines.md)
 - [功法效果基础层与道统种子生成](technique-effects-foundation.md)：冻结配方、实付资源、有限预算、双方战斗及续战校验。

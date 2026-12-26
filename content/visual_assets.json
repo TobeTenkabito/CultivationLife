@@ -9914,7 +9914,7 @@
     },
     "base.duelist_manifest": {
       "file": "/assets/pixel/duel-art/manifest.json",
-      "sha256": "e08ac410434c320722d409751dc44bd01b815edc53fc125825260a4dfea049f1",
+      "sha256": "e68c104d1443f72ac45847919756e473cdd965e93f523439e76c97d3e281420f",
       "requires": [],
       "combat_actors": [
         "duelist-reed-sword",

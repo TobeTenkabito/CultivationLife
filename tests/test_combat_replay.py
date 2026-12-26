@@ -23,6 +23,48 @@ SUPPORT_ART = {
 }
 
 
+def test_duelist_atlases_preserve_choreography_and_visible_cast_points():
+    catalog = json.loads((ROOT / 'content/visual_assets.json').read_bytes())['assets']
+    entry = catalog['base.duelist_manifest']
+    raw = (ROOT / 'web' / entry['file'].lstrip('/')).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == entry['sha256']
+    actors = json.loads(raw)['actors']
+    assert set(actors) == set(entry['combat_actors'])
+    repainted = {'stone-gauntlet', 'red-gourd', 'tortoise-shield', 'clay-seal',
+                 'bell-monk', 'twin-hooks', 'wheelwright', 'jade-rings', 'copper-abacus'}
+    for name in repainted:
+        actor = actors['duelist-' + name]
+        clips = actor['animations']
+        filename = '/assets/pixel/duel-art/' + name + '.png'
+        path = ROOT / 'web' / filename.lstrip('/')
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        frames = {}
+        with Image.open(path) as sheet:
+            alpha = sheet.getchannel('A')
+            for clip in clips.values():
+                assert clip['sheet'] == filename and clip['sha256'] == digest
+                assert tuple(clip['size']) == sheet.size
+                assert len(clip['rects']) == len(clip['poses']) == clip['frames']
+                for pose, rect in zip(clip['poses'], clip['rects']):
+                    assert frames.setdefault(pose, rect) == rect
+            assert set(frames) == {'idle', 'gather', 'release', 'recover', 'hit', 'fall', 'land', 'down'}
+            assert frames['idle'][3] == 176
+            assert frames['down'][2] > frames['down'][3]
+            for x, y, w, h, left, top in frames.values():
+                assert 0 <= x < x+w <= sheet.width and 0 <= y < y+h <= sheet.height
+                assert top+h == actor['anchor'][1] and left <= actor['anchor'][0] < left+w
+                assert alpha.crop((x, y, x+w, y+h)).getbbox()
+            x, y, _, _, left, top = frames['release']
+            u, v = actor['release_point']
+            assert alpha.getpixel((x+u-left, y+v-top)), name
+        variant = actors.get('duelist-demonic-' + name)
+        if variant:
+            assert variant['release_point'] == actor['release_point']
+            for clip in variant['animations'].values():
+                assert clip['sheet'] == filename and clip['sha256'] == digest
+                assert clip['rects'] == [frames[pose] for pose in clip['poses']]
+
+
 @pytest.fixture(scope='module')
 def engine(tmp_path_factory):
     return GameEngine(ROOT, tmp_path_factory.mktemp('combat-replay') / 'saves')
